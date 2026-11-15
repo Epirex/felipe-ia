@@ -3,688 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Felipe — Panel Administrativo</title>
+  <title>Felipe — Panel de consultas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="/assets/felipe-m3.css">
+  <script>try{var t=localStorage.getItem("felipe_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-    <style>
-    /* ══════════════════════════════════════════════════════════
-       MATERIAL DESIGN 3 — SISTEMA COMPLETO DE TOKENS
-       Tema: Celeste Municipal · Panel Administrativo Felipe
-    ══════════════════════════════════════════════════════════ */
+  <style>
+    /* Estilos propios del panel (el sistema base está en /assets/felipe-m3.css) */
+    .page { max-width: var(--page-max); margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+    @media (max-width: 680px) { .page { padding: 16px 16px 48px; gap: 16px; } }
+    .slot:empty { display: none; }
+    #status-pill { min-height: 40px; padding: 0 16px 0 12px; font-size: 15px; }
 
-    :root {
-      /* ── Color Scheme (Light) ── */
-      --md-sys-color-primary:                  #00658e;
-      --md-sys-color-on-primary:               #ffffff;
-      --md-sys-color-primary-container:        #c7e7ff;
-      --md-sys-color-on-primary-container:     #001e2e;
-      --md-sys-color-secondary:                #4f606e;
-      --md-sys-color-on-secondary:             #ffffff;
-      --md-sys-color-secondary-container:      #d2e4f5;
-      --md-sys-color-on-secondary-container:   #0b1d29;
-      --md-sys-color-tertiary:                 #61587c;
-      --md-sys-color-on-tertiary:              #ffffff;
-      --md-sys-color-tertiary-container:       #e7deff;
-      --md-sys-color-on-tertiary-container:    #1e1535;
-      --md-sys-color-error:                    #ba1a1a;
-      --md-sys-color-on-error:                 #ffffff;
-      --md-sys-color-error-container:          #ffdad6;
-      --md-sys-color-on-error-container:       #410002;
-      --md-sys-color-background:               #f6f9fb;
-      --md-sys-color-on-background:            #191c1d;
-      --md-sys-color-surface:                  #fbfdfd;
-      --md-sys-color-on-surface:               #191c1d;
-      --md-sys-color-surface-variant:          #dee3ea;
-      --md-sys-color-on-surface-variant:       #42474e;
-      --md-sys-color-outline:                  #72777f;
-      --md-sys-color-outline-variant:          #c2c7ce;
-      --md-sys-color-inverse-surface:          #2e3132;
-      --md-sys-color-inverse-on-surface:       #eff1f2;
-      --md-sys-color-inverse-primary:          #82cfff;
-      --md-sys-color-scrim:                    #000000;
-      --md-sys-color-surface-container-lowest: #ffffff;
-      --md-sys-color-surface-container-low:    #f4f7f8;
-      --md-sys-color-surface-container:        #eef1f2;
-      --md-sys-color-surface-container-high:   #e8ebec;
-      --md-sys-color-surface-container-highest:#e2e5e6;
-      --md-sys-color-success:                  #146c2e;
-      --md-sys-color-success-container:        #c4eed0;
-      --md-sys-color-on-success-container:     #072711;
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px 16px; flex-wrap: wrap; }
+    .page-title { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0; }
+    .page-head .s-sub { margin: 0; }
 
-      /* ── Elevation (Tonal Surface Overlay) ── */
-      --md-sys-elevation-level0: var(--md-sys-color-surface);
-      --md-sys-elevation-level1: color-mix(in srgb, var(--md-sys-color-primary)  5%, var(--md-sys-color-surface));
-      --md-sys-elevation-level2: color-mix(in srgb, var(--md-sys-color-primary)  8%, var(--md-sys-color-surface));
-      --md-sys-elevation-level3: color-mix(in srgb, var(--md-sys-color-primary) 11%, var(--md-sys-color-surface));
-      --md-sys-elevation-shadow-0: none;
-      --md-sys-elevation-shadow-1: 0px 1px 2px rgba(0,0,0,.3), 0px 1px 3px 1px rgba(0,0,0,.15);
-      --md-sys-elevation-shadow-2: 0px 1px 2px rgba(0,0,0,.3), 0px 2px 6px 2px rgba(0,0,0,.15);
-      --md-sys-elevation-shadow-3: 0px 4px 8px 3px rgba(0,0,0,.15), 0px 1px 3px rgba(0,0,0,.3);
+    .spin { animation: girar .8s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
 
-      /* ── Shape Scale ── */
-      --md-sys-shape-extra-small: 4px;
-      --md-sys-shape-small:       8px;
-      --md-sys-shape-medium:      12px;
-      --md-sys-shape-large:       16px;
-      --md-sys-shape-extra-large: 28px;
-      --md-sys-shape-full:        9999px;
+    /* Números del resumen */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px 24px; }
+    .stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .stat dt { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    .stat dd.num { font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .stat dd.sub { font-size: 15px; line-height: 22px; color: var(--md-sys-color-on-surface-variant); }
+    .stats-main .num { font-size: 40px; line-height: 48px; }
+    .stats-sec .num { font-size: 28px; line-height: 36px; }
+    .grupo-t { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin: 28px 0 12px; padding-top: 20px; border-top: 1px solid var(--md-sys-color-outline-variant); }
 
-      /* ── TypeScale ── */
-      --md-sys-font: 'Roboto', sans-serif;
-      --md-typescale-headline-small-size:        24px;
-      --md-typescale-headline-small-line-height: 32px;
-      --md-typescale-headline-small-weight:      400;
-      --md-typescale-title-large-size:           22px;
-      --md-typescale-title-large-line-height:    28px;
-      --md-typescale-title-large-weight:         400;
-      --md-typescale-title-medium-size:          16px;
-      --md-typescale-title-medium-line-height:   24px;
-      --md-typescale-title-medium-weight:        500;
-      --md-typescale-title-medium-tracking:      0.15px;
-      --md-typescale-title-small-size:           14px;
-      --md-typescale-title-small-line-height:    20px;
-      --md-typescale-title-small-weight:         500;
-      --md-typescale-title-small-tracking:       0.1px;
-      --md-typescale-body-large-size:            16px;
-      --md-typescale-body-large-line-height:     24px;
-      --md-typescale-body-medium-size:           14px;
-      --md-typescale-body-medium-line-height:    20px;
-      --md-typescale-body-medium-tracking:       0.25px;
-      --md-typescale-body-small-size:            12px;
-      --md-typescale-body-small-line-height:     16px;
-      --md-typescale-body-small-tracking:        0.4px;
-      --md-typescale-label-large-size:           14px;
-      --md-typescale-label-large-line-height:    20px;
-      --md-typescale-label-large-weight:         500;
-      --md-typescale-label-large-tracking:       0.1px;
-      --md-typescale-label-medium-size:          12px;
-      --md-typescale-label-medium-line-height:   16px;
-      --md-typescale-label-medium-weight:        500;
-      --md-typescale-label-medium-tracking:      0.5px;
+    /* Selector de período (botones segmentados) */
+    .seg { display: inline-flex; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-full); overflow: hidden; max-width: 100%; }
+    .seg-btn {
+      position: relative; min-height: 44px; padding: 0 20px; border: 0; background: transparent;
+      color: var(--md-sys-color-on-surface); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--md-sys-color-outline); }
+    .seg-btn[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .seg-btn:focus-visible { outline-offset: -3px; }
+    @media (max-width: 480px) { .seg-btn { padding: 0 12px; font-size: 14px; } }
 
-      /* ── Motion ── */
-      --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-      --md-sys-motion-duration-medium:   300ms;
+    .chart-box { position: relative; height: 300px; width: 100%; }
+    .chart-box.sm { height: 260px; }
+    .row-charts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
+    .row-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (max-width: 1000px) { .row-charts, .row-two { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .row-charts, .row-two { gap: 16px; } .chart-box { height: 260px; } }
 
-      /* ── Internal aliases ── */
-      --_header-bg: var(--md-sys-color-primary);
-      --_header-fg: var(--md-sys-color-on-primary);
-    }
+    /* Listas */
+    .lista li { padding: 14px 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .lista li:first-child { border-top: 0; padding-top: 0; }
+    .ranking li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+    .rank { font-size: 16px; font-weight: 700; color: var(--md-sys-color-primary); font-variant-numeric: tabular-nums; }
+    .tema-nombre { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+    .barra { height: 6px; margin-top: 8px; border-radius: var(--md-sys-shape-full); background: var(--md-sys-color-secondary-container); overflow: hidden; }
+    .barra > span { display: block; height: 100%; border-radius: inherit; background: var(--md-sys-color-primary); }
+    .pregunta { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; justify-content: space-between; }
+    .p-txt { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    .p-q { font-size: 16px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .vacio-txt { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--md-sys-color-on-surface-variant); font-size: 16px; }
+    .vacio-txt .material-symbols-outlined { color: var(--md-sys-color-success); }
+    .tabla td.msg { max-width: 420px; overflow-wrap: anywhere; }
 
-    [data-theme="dark"] {
-      --md-sys-color-primary:                  #82cfff;
-      --md-sys-color-on-primary:               #00344c;
-      --md-sys-color-primary-container:        #004c6d;
-      --md-sys-color-on-primary-container:     #c7e7ff;
-      --md-sys-color-secondary:                #b6c8d9;
-      --md-sys-color-on-secondary:             #21323f;
-      --md-sys-color-secondary-container:      #374956;
-      --md-sys-color-on-secondary-container:   #d2e4f5;
-      --md-sys-color-tertiary:                 #cabeff;
-      --md-sys-color-on-tertiary:              #322849;
-      --md-sys-color-tertiary-container:       #493f61;
-      --md-sys-color-on-tertiary-container:    #e7deff;
-      --md-sys-color-error:                    #ffb4ab;
-      --md-sys-color-on-error:                 #690005;
-      --md-sys-color-error-container:          #93000a;
-      --md-sys-color-on-error-container:       #ffdad6;
-      --md-sys-color-background:               #0f1417;
-      --md-sys-color-on-background:            #e1e3e4;
-      --md-sys-color-surface:                  #12171a;
-      --md-sys-color-on-surface:               #e1e3e4;
-      --md-sys-color-surface-variant:          #2b3338;
-      --md-sys-color-on-surface-variant:       #c1c7ce;
-      --md-sys-color-outline:                  #8b9198;
-      --md-sys-color-outline-variant:          #41484d;
-      --md-sys-color-inverse-surface:          #e1e3e4;
-      --md-sys-color-inverse-on-surface:       #2e3132;
-      --md-sys-color-inverse-primary:          #00658e;
-      --md-sys-color-surface-container-lowest: #0a0f12;
-      --md-sys-color-surface-container-low:    #161c20;
-      --md-sys-color-surface-container:        #1b2226;
-      --md-sys-color-surface-container-high:   #20282c;
-      --md-sys-color-surface-container-highest:#283136;
-      --md-sys-color-success:                  #6dd58c;
-      --md-sys-color-success-container:        #0f5223;
-      --md-sys-color-on-success-container:     #c4eed0;
-      --_header-bg: #0e1e28;
-      --_header-fg: #e1e3e4;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: var(--md-sys-font);
-      font-size: var(--md-typescale-body-medium-size);
-      line-height: var(--md-typescale-body-medium-line-height);
-      letter-spacing: var(--md-typescale-body-medium-tracking);
-      background: var(--md-sys-color-background);
-      color: var(--md-sys-color-on-background);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s, color 0.25s;
-    }
-
-    /* ── Ripple ── */
-    .ripple-surface { position: relative; overflow: hidden; }
-    .ripple {
-      position: absolute; border-radius: 50%; transform: scale(0);
-      animation: ripple 600ms linear;
-      background-color: rgba(128,128,128,0.2); pointer-events: none;
-    }
-    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
-
-    /* ── State Layer (::before) ── */
-    .md-state { position: relative; }
-    .md-state::before {
-      content: ''; position: absolute; inset: 0; border-radius: inherit;
-      background: transparent; transition: background 200ms; pointer-events: none;
-    }
-    .md-state:hover::before     { background: color-mix(in srgb, currentColor 8%,  transparent); }
-    .md-state:focus-visible::before { background: color-mix(in srgb, currentColor 12%, transparent); }
-    .md-state:active::before    { background: color-mix(in srgb, currentColor 12%, transparent); }
-
-    /* ── TOP APP BAR M3 ── */
-    header {
-      background: var(--_header-bg);
-      color: var(--_header-fg);
-      padding: 0 24px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: var(--md-sys-elevation-shadow-2);
-      transition: background 0.25s, box-shadow 0.25s;
-    }
-    @media (max-width: 680px) { header { height: auto; padding: 12px 16px; } }
-
-    .header-left { display: flex; align-items: center; gap: 14px; }
-    .avatar {
-      width: 40px; height: 40px;
-      background: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-      border-radius: var(--md-sys-shape-full);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .avatar .material-symbols-outlined { font-size: 24px; }
-
-    header h1 {
-      font-size: var(--md-typescale-title-large-size);
-      line-height: var(--md-typescale-title-large-line-height);
-      font-weight: var(--md-typescale-title-large-weight);
-      letter-spacing: 0;
-    }
-    header .sub {
-      font-size: var(--md-typescale-body-medium-size);
-      opacity: 0.85; margin-top: 2px;
-    }
-
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .header-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,0.12);
-      color: var(--_header-fg);
-      border: 1px solid rgba(255,255,255,0.28);
-      padding: 0 16px; height: 40px;
-      border-radius: var(--md-sys-shape-full);
-      font-family: inherit;
-      font-size: var(--md-typescale-label-large-size);
-      font-weight: var(--md-typescale-label-large-weight);
-      letter-spacing: var(--md-typescale-label-large-tracking);
-      cursor: pointer; text-decoration: none;
-      position: relative; overflow: hidden;
-      transition: background 200ms;
-    }
-    .header-btn::before {
-      content: ''; position: absolute; inset: 0; border-radius: inherit;
-      background: transparent; transition: background 200ms; pointer-events: none;
-    }
-    .header-btn:hover::before  { background: rgba(255,255,255,0.08); }
-    .header-btn:active::before { background: rgba(255,255,255,0.12); }
-    .header-btn .material-symbols-outlined { font-size: 18px; }
-    .header-btn.qr-highlight {
-      background: var(--md-sys-color-surface-container-lowest);
-      color: var(--md-sys-color-primary);
-      border-color: transparent;
-      font-weight: 600;
-      box-shadow: var(--md-sys-elevation-shadow-1);
-    }
-    .header-btn.qr-highlight:hover::before {
-      background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
-    }
-
-    .status-pill {
-      display: flex; align-items: center; gap: 8px;
-      background: color-mix(in srgb, var(--md-sys-color-primary-container) 55%, var(--_header-bg));
-      color: var(--_header-fg);
-      padding: 0 14px; height: 36px;
-      border-radius: var(--md-sys-shape-full);
-      font-size: var(--md-typescale-label-large-size);
-      font-weight: var(--md-typescale-label-large-weight);
-      letter-spacing: var(--md-typescale-label-large-tracking);
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--md-sys-color-error); flex-shrink: 0; }
-    .dot.online { background: #34d399; animation: blink 2.4s ease-in-out infinite; }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
-
-    .spin { animation: spin 0.7s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── MAIN LAYOUT ── */
-    main { max-width: 1280px; margin: 0 auto; padding: 24px; }
-    .top-bar-info {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 20px;
-      font-size: var(--md-typescale-body-small-size);
-      line-height: var(--md-typescale-body-small-line-height);
-      letter-spacing: var(--md-typescale-body-small-tracking);
-      color: var(--md-sys-color-on-surface-variant);
-      flex-wrap: wrap; gap: 8px;
-    }
-
-    /* ── CARDS M3 (Level 1 Tonal Surface) ── */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 12px; margin-bottom: 24px;
-    }
-    .card {
-      background: var(--md-sys-elevation-level1);
-      border-radius: var(--md-sys-shape-large);
-      padding: 16px;
-      box-shadow: var(--md-sys-elevation-shadow-1);
-      display: flex; flex-direction: column;
-      position: relative; overflow: hidden;
-      transition: box-shadow 300ms var(--md-sys-motion-easing-emphasized),
-                  transform 300ms var(--md-sys-motion-easing-emphasized);
-    }
-    .card::before {
-      content: ''; position: absolute; inset: 0; border-radius: inherit;
-      background: transparent; transition: background 200ms; pointer-events: none;
-    }
-    .card:hover { box-shadow: var(--md-sys-elevation-shadow-2); transform: translateY(-1px); }
-    .card:hover::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); }
-
-    .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .card-icon {
-      color: var(--md-sys-color-on-primary-container);
-      font-size: 20px;
-      background: var(--md-sys-color-primary-container);
-      padding: 8px; border-radius: var(--md-sys-shape-medium);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .card .label {
-      font-size: var(--md-typescale-label-medium-size);
-      font-weight: var(--md-typescale-label-medium-weight);
-      letter-spacing: var(--md-typescale-label-medium-tracking);
-      line-height: var(--md-typescale-label-medium-line-height);
-      color: var(--md-sys-color-on-surface-variant);
-    }
-    .card .value {
-      font-size: var(--md-typescale-headline-small-size);
-      line-height: var(--md-typescale-headline-small-line-height);
-      font-weight: 700;
-      color: var(--md-sys-color-on-surface);
-      margin-top: auto; padding-top: 4px;
-    }
-    .card .sub {
-      font-size: var(--md-typescale-body-small-size);
-      line-height: var(--md-typescale-body-small-line-height);
-      letter-spacing: var(--md-typescale-body-small-tracking);
-      color: var(--md-sys-color-on-surface-variant);
-      margin-top: 2px;
-    }
-
-    /* ── SECTIONS (Elevated Card M3) ── */
-    .section {
-      background: var(--md-sys-elevation-level1);
-      border-radius: var(--md-sys-shape-extra-large);
-      padding: 24px;
-      box-shadow: var(--md-sys-elevation-shadow-1);
-      margin-bottom: 24px;
-    }
-    .section-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
-    }
-    .section-title { display: flex; align-items: center; gap: 10px; }
-    .section-title h2 {
-      font-size: var(--md-typescale-title-medium-size);
-      line-height: var(--md-typescale-title-medium-line-height);
-      font-weight: var(--md-typescale-title-medium-weight);
-      letter-spacing: var(--md-typescale-title-medium-tracking);
-      color: var(--md-sys-color-on-surface);
-    }
-    .section-title .material-symbols-outlined { color: var(--md-sys-color-primary); font-size: 22px; }
-
-    /* ── TABS M3 ── */
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid var(--md-sys-color-outline-variant);
-      margin-bottom: 20px; overflow-x: auto; scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      background: transparent; border: none;
-      padding: 0 16px; height: 48px;
-      font-family: inherit;
-      font-size: var(--md-typescale-title-small-size);
-      font-weight: var(--md-typescale-title-small-weight);
-      letter-spacing: var(--md-typescale-title-small-tracking);
-      color: var(--md-sys-color-on-surface-variant);
-      cursor: pointer; position: relative; white-space: nowrap;
-      display: inline-flex; align-items: center; transition: color 200ms;
-    }
-    .tab::before {
-      content: ''; position: absolute; inset: 0;
-      background: transparent; transition: background 200ms; pointer-events: none;
-    }
-    .tab:hover { color: var(--md-sys-color-on-surface); }
-    .tab:hover::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
-    .tab.active { color: var(--md-sys-color-primary); }
-    .tab.active::after {
-      content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
-      height: 3px; background: var(--md-sys-color-primary); border-radius: 3px 3px 0 0;
-    }
-
-    /* ── GRIDS ── */
-    .two-col    { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .charts-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
-    @media (max-width: 960px) { .two-col, .charts-grid { grid-template-columns: 1fr; } }
-
-    /* ── TABLES M3 ── */
-    .table-container { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th {
-      text-align: left; padding: 12px 16px;
-      font-size: var(--md-typescale-label-medium-size);
-      font-weight: var(--md-typescale-label-medium-weight);
-      letter-spacing: var(--md-typescale-label-medium-tracking);
-      color: var(--md-sys-color-on-surface-variant);
-      border-bottom: 1px solid var(--md-sys-color-outline-variant);
-      white-space: nowrap;
-    }
-    td {
-      padding: 14px 16px;
-      font-size: var(--md-typescale-body-medium-size);
-      line-height: var(--md-typescale-body-medium-line-height);
-      border-bottom: 1px solid var(--md-sys-color-surface-variant);
-      color: var(--md-sys-color-on-surface); vertical-align: middle;
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); }
-
-    /* ── CHIPS / BADGES M3 ── */
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      height: 28px; padding: 0 12px;
-      border-radius: var(--md-sys-shape-small);
-      background: var(--md-sys-color-secondary-container);
-      color: var(--md-sys-color-on-secondary-container);
-      font-size: var(--md-typescale-label-medium-size);
-      font-weight: var(--md-typescale-label-medium-weight);
-      letter-spacing: var(--md-typescale-label-medium-tracking);
-      white-space: nowrap;
-    }
-    .badge.ok {
-      background: var(--md-sys-color-success-container);
-      color: var(--md-sys-color-on-success-container);
-    }
-    .badge.err {
-      background: var(--md-sys-color-error-container);
-      color: var(--md-sys-color-on-error-container);
-    }
-    .badge.neutral {
-      background: var(--md-sys-color-surface-container-highest);
-      color: var(--md-sys-color-on-surface-variant);
-    }
-
-    /* ── BUTTONS M3 (Text Button para .btn-action) ── */
-    .btn-action {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: transparent; color: var(--md-sys-color-primary);
-      border: none; padding: 0 12px; height: 36px;
-      border-radius: var(--md-sys-shape-full);
-      font-family: inherit;
-      font-size: var(--md-typescale-label-large-size);
-      font-weight: var(--md-typescale-label-large-weight);
-      letter-spacing: var(--md-typescale-label-large-tracking);
-      cursor: pointer; position: relative; overflow: hidden;
-    }
-    .btn-action::before {
-      content: ''; position: absolute; inset: 0; border-radius: inherit;
-      background: transparent; transition: background 200ms; pointer-events: none;
-    }
-    .btn-action:hover::before  { background: color-mix(in srgb, var(--md-sys-color-primary) 8%,  transparent); }
-    .btn-action:active::before { background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent); }
-    .btn-action .material-symbols-outlined { font-size: 16px; }
-
-    /* ── MISC ── */
-    .no-data {
-      font-size: var(--md-typescale-body-medium-size);
-      color: var(--md-sys-color-on-surface-variant);
-      font-style: italic; text-align: center; padding: 40px 16px;
-    }
-    .rank {
-      font-size: var(--md-typescale-title-small-size);
-      font-weight: 700; color: var(--md-sys-color-primary); width: 36px;
-    }
-    .bar-bg {
-      height: 4px; background: var(--md-sys-color-surface-variant);
-      border-radius: var(--md-sys-shape-full); overflow: hidden; min-width: 60px;
-    }
-    .bar-fill { height: 100%; background: var(--md-sys-color-primary); border-radius: var(--md-sys-shape-full); }
-    .chart-container    { position: relative; height: 270px; width: 100%; }
-    .chart-container-sm { position: relative; height: 240px; width: 100%; }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: var(--md-typescale-body-small-size);
-      color: var(--md-sys-color-on-surface-variant);
-    }
+    /* Tarjetas fijas de alerta (salud mental / violencia de género) */
+    .alerta { border-radius: var(--md-sys-shape-large); padding: 20px 24px; background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); }
+    @media (max-width: 680px) { .alerta { padding: 16px; } }
+    .alerta.salud     { --acento: var(--md-sys-color-error);    --sobre-acento: var(--md-sys-color-on-error); }
+    .alerta.violencia { --acento: var(--md-sys-color-tertiary); --sobre-acento: var(--md-sys-color-on-tertiary); }
+    .alerta.salud.pend     { background: var(--md-sys-color-error-container);    color: var(--md-sys-color-on-error-container);    border-color: transparent; }
+    .alerta.violencia.pend { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); border-color: transparent; }
+    .alerta-cab { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+    .alerta-cab .material-symbols-outlined { font-size: 28px; color: var(--acento); }
+    .alerta.pend .alerta-cab .material-symbols-outlined { color: inherit; }
+    .alerta-cab h2 { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: 0; }
+    .alerta-cab .cuenta { margin-left: auto; font-size: 16px; font-weight: 500; }
+    .alerta .vacio { margin-top: 8px; font-size: 16px; color: var(--md-sys-color-on-surface-variant); }
+    .caso { position: relative; display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 0 4px; margin-top: 16px; }
+    .caso::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .22; }
+    .caso-datos { flex: 1 1 240px; min-width: 0; }
+    .caso .tel { font-size: 26px; line-height: 34px; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+    .caso .tel-lid { font-size: 16px; }
+    .caso-meta { margin-top: 2px; font-size: 15px; line-height: 22px; opacity: .92; }
+    .caso-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+    .caso.atendido .tel { font-size: 18px; line-height: 26px; font-weight: 500; }
+    .alerta .btn-accion { background: var(--acento); color: var(--sobre-acento); }
+    .alerta .btn-outlined { color: inherit; border-color: currentColor; }
+    .hist { margin-top: 16px; }
+    .hist > summary { min-height: 48px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; font-weight: 500; }
   </style>
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
 
-<header>
-  <div class="header-left">
-    <h1>Felipe Dashboard</h1>
-  </div>
-  <div class="header-actions">
-    <a href="/qr" id="qr-btn" class="header-btn qr-highlight" style="display: none;">
-      <span class="material-symbols-outlined">qr_code_scanner</span> Vincular WhatsApp
-    </a>
-    <a href="/reclamos" class="header-btn" title="Ver los reclamos cargados">
-      <span class="material-symbols-outlined">campaign</span> Reclamos
-    </a>
-    <a href="/api/export/csv" class="header-btn" title="Descargar historial en CSV para Excel">
-      <span class="material-symbols-outlined">download</span> Exportar CSV
-    </a>
-    <a href="/api/backup/descargar" class="header-btn" title="Descargar una copia de seguridad completa de la base de datos">
-      <span class="material-symbols-outlined">backup</span> Backup
-    </a>
-    <form method="POST" action="/logout" style="margin:0"><button type="submit" class="header-btn" title="Cerrar sesión"><span class="material-symbols-outlined">logout</span> Salir</button></form>
-    <button class="header-btn" id="refresh-btn" onclick="refrescarManual()" title="Actualizar datos ahora">
-      <span class="material-symbols-outlined" id="refresh-icon">refresh</span> Actualizar
-    </button>
-    <button class="header-btn" id="theme-btn" onclick="alternarTema()" title="Cambiar modo claro / oscuro">
-      <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
-    </button>
-    <div class="status-pill" id="status-pill">
-      <span class="dot" id="dot"></span>
-      <span id="status-text">Cargando...</span>
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="brand">
+      <div class="brand-logo"><span class="material-symbols-outlined" aria-hidden="true">forum</span></div>
+      <div class="brand-txt">
+        <h1>Felipe</h1>
+        <p>Consultas de vecinos · Valle Viejo</p>
+      </div>
     </div>
+    <nav class="appbar-actions" aria-label="Acciones del panel">
+      <div class="etiqueta" id="status-pill" role="status">
+        <span class="material-symbols-outlined" id="status-icon" aria-hidden="true">sync</span>
+        <span id="status-text">Conectando…</span>
+      </div>
+      <a class="btn btn-tonal con-icono" href="/reclamos" title="Ver los reclamos cargados">
+        <span class="material-symbols-outlined" aria-hidden="true">campaign</span> Reclamos
+      </a>
+      <button type="button" class="icon-btn" id="refresh-btn" onclick="refrescarManual()" title="Actualizar los datos ahora" aria-label="Actualizar los datos ahora">
+        <span class="material-symbols-outlined" id="refresh-icon" aria-hidden="true">refresh</span>
+      </button>
+      <details class="menu">
+        <summary class="icon-btn" title="Más opciones" aria-label="Más opciones"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></summary>
+        <div class="menu-list">
+          <a class="menu-item" href="/api/export/csv" title="Descargar el historial de consultas para abrirlo en Excel">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar historial (Excel)
+          </a>
+          <a class="menu-item" href="/api/backup/descargar" title="Descargar una copia de seguridad completa de la base de datos">
+            <span class="material-symbols-outlined" aria-hidden="true">backup</span> Copia de seguridad
+          </a>
+          <button type="button" class="menu-item" data-alternar-tema>
+            <span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span>
+          </button>
+        </div>
+      </details>
+      <form method="POST" action="/logout" style="margin:0">
+        <button type="submit" class="btn con-icono" title="Cerrar sesión"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
+      </form>
+    </nav>
   </div>
 </header>
 
-<main>
-  <div id="sesion-cerrada-alert" style="display: none; background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); padding: 14px 18px; border-radius: 12px; margin-bottom: 20px; font-weight: 500; align-items: center; gap: 12px;">
-    <span class="material-symbols-outlined">warning</span>
-    <div>La sesión de WhatsApp está cerrada (logged out). Hacé clic en <strong>"Vincular WhatsApp"</strong> arriba a la derecha para escanear el QR.</div>
+<main id="contenido" class="page">
+  <div id="aviso-desconexion" class="banner" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+    <p id="aviso-texto"></p>
+    <a class="btn btn-filled con-icono" href="/qr"><span class="material-symbols-outlined" aria-hidden="true">qr_code_scanner</span> Vincular WhatsApp</a>
   </div>
 
-  <div class="top-bar-info">
-    <div>Actualización automática cada 30 segundos</div>
-    <div id="updated">Cargando información...</div>
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">Resumen de consultas</h2>
+      <p class="s-sub">Los datos se actualizan solos cada 30 segundos.</p>
+    </div>
+    <p class="s-sub" id="updated">Cargando información…</p>
   </div>
 
-  <!-- Tarjeta fija de salud mental (siempre visible; las atendidas quedan en el historial) -->
-  <div id="alertas-salud" style="margin-bottom:20px;"></div>
-  <!-- Tarjeta fija de violencia de género (violeta) -->
-  <div id="alertas-violencia" style="margin-bottom:20px;"></div>
+  <!-- Tarjetas fijas de alerta: con casos pendientes suben arriba de todo; sin pendientes quedan debajo de los gráficos -->
+  <div id="alertas-violencia" class="slot"></div>
+  <div id="alertas-salud" class="slot"></div>
 
-  <!-- Cards de resumen -->
-  <div class="cards">
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">forum</span><div class="label">Total mensajes</div></div>
-      <div class="value" id="c-total">—</div><div class="sub">histórico recibido</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">group</span><div class="label">Vecinos únicos</div></div>
-      <div class="value" id="c-usuarios">—</div><div class="sub">contactos distintos</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">mark_chat_unread</span><div class="label">Sin respuesta</div></div>
-      <div class="value" id="c-sin">—</div><div class="sub" id="c-sin-sub">del total</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">mic</span><div class="label">Notas de voz</div></div>
-      <div class="value" id="c-audios">—</div><div class="sub">audios transcriptos</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">today</span><div class="label">Hoy</div></div>
-      <div class="value" id="c-hoy">—</div><div class="sub">mensajes</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">date_range</span><div class="label">Últimos 7 días</div></div>
-      <div class="value" id="c-semana">—</div><div class="sub">mensajes</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">calendar_month</span><div class="label">Este mes</div></div>
-      <div class="value" id="c-mes">—</div><div class="sub">mensajes</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="material-symbols-outlined card-icon">calendar_today</span><div class="label">Este año</div></div>
-      <div class="value" id="c-anio">—</div><div class="sub">mensajes</div>
-    </div>
-  </div>
+  <section class="surface" aria-labelledby="h-resumen">
+    <h2 class="s-title" id="h-resumen" style="margin-bottom:16px">Mensajes recibidos</h2>
+    <dl class="stats stats-main">
+      <div class="stat"><dt>Hoy</dt><dd class="num" id="c-hoy">—</dd></div>
+      <div class="stat"><dt>Últimos 7 días</dt><dd class="num" id="c-semana">—</dd></div>
+      <div class="stat"><dt>Este mes</dt><dd class="num" id="c-mes">—</dd></div>
+      <div class="stat"><dt>Este año</dt><dd class="num" id="c-anio">—</dd></div>
+    </dl>
+    <h3 class="grupo-t">Desde que Felipe empezó a funcionar</h3>
+    <dl class="stats stats-sec">
+      <div class="stat"><dt>Mensajes en total</dt><dd class="num" id="c-total">—</dd></div>
+      <div class="stat"><dt>Vecinos distintos</dt><dd class="num" id="c-usuarios">—</dd><dd class="sub">personas que escribieron</dd></div>
+      <div class="stat"><dt>Notas de voz</dt><dd class="num" id="c-audios">—</dd><dd class="sub">audios que Felipe escuchó</dd></div>
+      <div class="stat"><dt>Sin respuesta</dt><dd class="num" id="c-sin">—</dd><dd class="sub" id="c-sin-sub">del total de mensajes</dd></div>
+    </dl>
+  </section>
 
-  <!-- Gráfico principal de evolución -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">
-        <span class="material-symbols-outlined">bar_chart</span>
-        <h2>Evolución de mensajes</h2>
+  <section class="surface" aria-labelledby="h-evo">
+    <div class="s-head">
+      <h2 class="s-title" id="h-evo">Mensajes a lo largo del tiempo</h2>
+      <div class="seg" role="group" aria-label="Período del gráfico">
+        <button type="button" class="seg-btn" data-periodo="dia" aria-pressed="true" onclick="cambiarPeriodo('dia', this)">Últimos 30 días</button>
+        <button type="button" class="seg-btn" data-periodo="semana" aria-pressed="false" onclick="cambiarPeriodo('semana', this)">Por semana</button>
+        <button type="button" class="seg-btn" data-periodo="mes" aria-pressed="false" onclick="cambiarPeriodo('mes', this)">Por mes</button>
       </div>
     </div>
-    <div class="tabs">
-      <button class="tab active" data-periodo="dia" onclick="cambiarPeriodo('dia', this)">Últimos 30 días</button>
-      <button class="tab" data-periodo="semana" onclick="cambiarPeriodo('semana', this)">Por semana</button>
-      <button class="tab" data-periodo="mes" onclick="cambiarPeriodo('mes', this)">Por mes</button>
-    </div>
-    <div class="chart-container">
-      <canvas id="chart"></canvas>
-    </div>
+    <div class="chart-box"><canvas id="chart" role="img" aria-label="Gráfico de barras con los mensajes recibidos"></canvas></div>
+  </section>
+
+  <div class="row-charts">
+    <section class="surface" aria-labelledby="h-horas">
+      <div class="s-head"><h2 class="s-title" id="h-horas">¿A qué hora consultan más?</h2></div>
+      <div class="chart-box sm"><canvas id="chart-horas" role="img" aria-label="Gráfico de barras con las consultas por hora del día"></canvas></div>
+    </section>
+    <section class="surface" aria-labelledby="h-dist">
+      <div class="s-head"><h2 class="s-title" id="h-dist">Tipos de mensajes</h2></div>
+      <div class="chart-box sm"><canvas id="chart-dist" role="img" aria-label="Gráfico circular con los tipos de mensajes recibidos"></canvas></div>
+    </section>
   </div>
 
-  <!-- Fila de gráficos secundarios: Horarios pico + Distribución -->
-  <div class="charts-grid">
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <span class="material-symbols-outlined">schedule</span>
-          <h2>Horarios pico (consultas por hora)</h2>
+  <div class="row-two">
+    <section class="surface" aria-labelledby="h-faqs">
+      <div class="s-head"><h2 class="s-title" id="h-faqs">Temas más consultados</h2></div>
+      <ol class="lista ranking" id="lista-faqs"><li><span class="vacio-txt">Cargando…</span></li></ol>
+    </section>
+
+    <section class="surface" aria-labelledby="h-no">
+      <div class="s-head">
+        <div>
+          <h2 class="s-title" id="h-no">Preguntas que Felipe no supo responder</h2>
+          <p class="s-sub">Cuando una ya esté resuelta, marcala para sacarla de la lista.</p>
         </div>
-      </div>
-      <div class="chart-container-sm">
-        <canvas id="chart-horas"></canvas>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <span class="material-symbols-outlined">donut_large</span>
-          <h2>Distribución de mensajes</h2>
-        </div>
-      </div>
-      <div class="chart-container-sm">
-        <canvas id="chart-dist"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tablas: Top FAQs y Preguntas sin respuesta -->
-  <div class="two-col">
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <span class="material-symbols-outlined">star</span>
-          <h2>Temas municipales más consultados</h2>
-        </div>
-      </div>
-      <div class="table-container">
-        <table>
-          <thead><tr><th>#</th><th>Tema / Área</th><th>Consultas</th></tr></thead>
-          <tbody id="tabla-faqs"><tr><td colspan="3" class="no-data">Cargando...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <span class="material-symbols-outlined">help</span>
-          <h2>Preguntas sin respuesta (pendientes)</h2>
-        </div>
-        <button class="btn-action" id="btn-limpiar-todas" style="display: none;" onclick="descartarTodas()">
-          <span class="material-symbols-outlined">done_all</span> Limpiar todas
+        <button type="button" class="btn btn-outlined con-icono" id="btn-limpiar-todas" style="display:none" onclick="descartarTodas()">
+          <span class="material-symbols-outlined" aria-hidden="true">done_all</span> Marcar todas como resueltas
         </button>
       </div>
-      <div class="table-container">
-        <table>
-          <thead><tr><th>#</th><th>Pregunta del vecino</th><th>Veces</th><th>Acción</th></tr></thead>
-          <tbody id="tabla-no"><tr><td colspan="4" class="no-data">Cargando...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
+      <ul class="lista" id="lista-no"><li><span class="vacio-txt">Cargando…</span></li></ul>
+    </section>
   </div>
 
-  <!-- Historial en vivo -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">
-        <span class="material-symbols-outlined">history</span>
-        <h2>Últimas 20 consultas en vivo</h2>
-      </div>
-    </div>
-    <div class="table-container">
-      <table>
+  <section class="surface" aria-labelledby="h-ult">
+    <div class="s-head"><h2 class="s-title" id="h-ult">Últimas consultas</h2></div>
+    <div class="tabla-wrap">
+      <table class="tabla apilar">
         <thead>
-          <tr>
-            <th>Fecha y hora</th>
-            <th>Vecino</th>
-            <th>Mensaje recibido</th>
-            <th>Tema detectado</th>
-            <th>Estado</th>
-          </tr>
+          <tr><th scope="col">Fecha y hora</th><th scope="col">Vecino</th><th scope="col">Mensaje recibido</th><th scope="col">Tema</th><th scope="col">Estado</th></tr>
         </thead>
-        <tbody id="tabla-ultimos">
-          <tr><td colspan="5" class="no-data">Cargando...</td></tr>
-        </tbody>
+        <tbody id="tabla-ultimos"><tr><td>Cargando…</td></tr></tbody>
       </table>
     </div>
-  </div>
+  </section>
 </main>
 
+<script src="/assets/felipe-ui.js"></script>
 <script>
   let chart = null;
   let chartHoras = null;
@@ -692,93 +239,54 @@
   let periodos = null;
   let ultimaDistribucion = null;
 
-  // ── Mapa de nombres amigables para las FAQs ──────────────────
+  // ── Nombres amigables para los temas (sin emojis: el texto alcanza) ──
   const NOMBRES_FAQ = {
-    "horario":              "🕐 Horarios de atención",
-    "direccion":            "📍 Ubicación municipal",
-    "tramite":              "📄 Trámites (menú)",
-    "tramites_1":           "🚛 Camión atmosférico",
-    "camion atmosferico":   "🚛 Camión atmosférico",
-    "tramites_2":           "🚗 Licencia de conducir",
-    "licencia":             "🚗 Licencia de conducir",
-    "reclamo":              "📢 Reclamos",
-    "turismo":              "🏞️ Turismo (menú)",
-    "turismo_1":            "🏔️ Hostería Cuesta del Portezuelo",
-    "hosteria":             "🏔️ Hostería Cuesta del Portezuelo",
-    "turismo_2":            "🎭 Cine Teatro Valle Viejo",
-    "cine teatro":          "🎭 Cine Teatro Valle Viejo",
-    "turismo_3":            "🛒 El Portal",
-    "el portal":            "🛒 El Portal",
-    "turismo_4":            "🎨 Paseo de los Artesanos",
-    "paseo artesanos":      "🎨 Paseo de los Artesanos",
-    "deporte":              "⚽ Deporte",
-    "taller":               "🎨 Talleres municipales",
-    "medio ambiente":       "🌿 Medio Ambiente",
-    "casa de la juventud":  "🏠 Casa de la Juventud",
-    "conviviendo":          "🤝 Conviviendo",
-    "posta":                "🏥 Postas Sanitarias",
-    "saludo especial":      "🎙️ Saludo especial",
-    "contacto":             "📞 Contacto",
-    "bienvenida":           "👋 Menú de bienvenida",
-    "volver":               "↩️ Volver al menú",
-    "nombre":               "😊 Presentación",
-    "media_sin_texto":      "📷 Imagen / video",
+    "horario":              "Horarios de atención",
+    "direccion":            "Ubicación municipal",
+    "tramite":              "Trámites (menú)",
+    "tramites_1":           "Camión atmosférico",
+    "camion atmosferico":   "Camión atmosférico",
+    "tramites_2":           "Licencia de conducir",
+    "licencia":             "Licencia de conducir",
+    "reclamo":              "Reclamos",
+    "turismo":              "Turismo (menú)",
+    "turismo_1":            "Hostería Cuesta del Portezuelo",
+    "hosteria":             "Hostería Cuesta del Portezuelo",
+    "turismo_2":            "Cine Teatro Valle Viejo",
+    "cine teatro":          "Cine Teatro Valle Viejo",
+    "turismo_3":            "El Portal",
+    "el portal":            "El Portal",
+    "turismo_4":            "Paseo de los Artesanos",
+    "paseo artesanos":      "Paseo de los Artesanos",
+    "deporte":              "Deporte",
+    "taller":               "Talleres municipales",
+    "medio ambiente":       "Medio Ambiente",
+    "casa de la juventud":  "Casa de la Juventud",
+    "conviviendo":          "Conviviendo",
+    "posta":                "Postas Sanitarias",
+    "saludo especial":      "Saludo especial",
+    "contacto":             "Contacto",
+    "bienvenida":           "Menú de bienvenida",
+    "volver":               "Volver al menú",
+    "nombre":               "Presentación",
+    "media_sin_texto":      "Imagen o video",
   };
 
   function nombreLegibleFaq(codigo) {
     if (!codigo) return "—";
     if (NOMBRES_FAQ[codigo]) return NOMBRES_FAQ[codigo];
-    if (codigo.startsWith("charla:")) {
-      const sub = codigo.slice(7);
-      return `💬 Charla (${sub})`;
-    }
+    if (codigo.startsWith("charla:")) return `Charla (${codigo.slice(7)})`;
     return codigo;
   }
-
-  // ── Tema Claro / Oscuro ──────────────────────────────────────
-  function aplicarTema(tema) {
-    document.documentElement.setAttribute("data-theme", tema);
-    const icon = document.getElementById("theme-icon");
-    if (icon) icon.textContent = tema === "dark" ? "light_mode" : "dark_mode";
-    if (periodos) {
-      const activeTab = document.querySelector(".tab.active");
-      const tipo = activeTab ? activeTab.dataset.periodo : "dia";
-      const map = { dia: periodos.porDia, semana: periodos.porSemana, mes: periodos.porMes };
-      renderChart(map[tipo], tipo);
-      renderChartHoras(periodos.porHora);
-    }
-    if (ultimaDistribucion) {
-      renderChartDist(ultimaDistribucion);
-    }
-  }
-
-  window.alternarTema = function() {
-    const actual = document.documentElement.getAttribute("data-theme") || "light";
-    const nuevo = actual === "dark" ? "light" : "dark";
-    localStorage.setItem("felipe_theme", nuevo);
-    aplicarTema(nuevo);
-  };
-
-  (function initTema() {
-    const guardado = localStorage.getItem("felipe_theme") || "light";
-    document.documentElement.setAttribute("data-theme", guardado);
-    window.addEventListener("DOMContentLoaded", () => {
-      const icon = document.getElementById("theme-icon");
-      if (icon) icon.textContent = guardado === "dark" ? "light_mode" : "dark_mode";
-    });
-  })();
 
   // ── Helpers ──────────────────────────────────────────────────
   function escapeHtml(str) {
     if (str == null) return "";
     return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
-
+  const $ = (id) => document.getElementById(id);
   function fmt(n) { return Number(n || 0).toLocaleString("es-AR"); }
 
   function fmtDuracion(seg) {
@@ -793,24 +301,16 @@
 
   function fmtFechaCorta(fechaSql) {
     if (!fechaSql) return "—";
-    // formato esperado: YYYY-MM-DD HH:MM:SS
-    const partes = fechaSql.split(" ");
+    const partes = fechaSql.split(" ");           // YYYY-MM-DD HH:MM:SS
     if (partes.length < 2) return fechaSql;
     const [, m, d] = partes[0].split("-");
-    const hora = partes[1].slice(0, 5);
-    return `${d}/${m} ${hora}`;
+    return `${d}/${m} ${partes[1].slice(0, 5)}`;
   }
 
   function fmtLabel(tipo, val) {
     if (!val) return "";
-    if (tipo === "dia") {
-      const [, m, d] = val.split("-");
-      return `${d}/${m}`;
-    }
-    if (tipo === "semana") {
-      const [, w] = val.split("-W");
-      return `Sem ${w}`;
-    }
+    if (tipo === "dia") { const [, m, d] = val.split("-"); return `${d}/${m}`; }
+    if (tipo === "semana") { const [, w] = val.split("-W"); return `Sem ${w}`; }
     if (tipo === "mes") {
       const meses = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
       const [y, m] = val.split("-");
@@ -822,10 +322,7 @@
   // ── Carga de datos ────────────────────────────────────────────
   async function cargar() {
     try {
-      const [statusRes, statsRes] = await Promise.all([
-        fetch("/api/status"),
-        fetch("/api/stats"),
-      ]);
+      const [statusRes, statsRes] = await Promise.all([fetch("/api/status"), fetch("/api/stats")]);
       const status = await statusRes.json();
       const stats  = await statsRes.json();
 
@@ -834,373 +331,333 @@
 
       renderStatus(status);
       renderCards(stats.resumen);
-
-      const activeTab = document.querySelector(".tab.active");
-      const tipoActual = activeTab ? activeTab.dataset.periodo : "dia";
-      const map = { dia: periodos.porDia, semana: periodos.porSemana, mes: periodos.porMes };
-
-      renderChart(map[tipoActual], tipoActual);
-      renderChartHoras(periodos.porHora);
-      renderChartDist(stats.distribucion);
-
-      renderTablaFaqs(stats.topFaqs);
-      renderTablaNo(stats.noRespondidos);
+      renderTodosLosGraficos();
+      renderListaFaqs(stats.topFaqs);
+      renderListaNo(stats.noRespondidos);
       renderTablaUltimos(stats.ultimos);
 
-      document.getElementById("updated").textContent =
-        "Última actualización: " + new Date().toLocaleTimeString("es-AR");
+      $("updated").textContent = "Última actualización: " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
     } catch (e) {
       console.error("Error al cargar datos", e);
+      $("updated").textContent = "No se pudo actualizar. Se vuelve a intentar solo.";
     }
   }
 
-  window.refrescarManual = async function() {
-    const icon = document.getElementById("refresh-icon");
-    if (icon) icon.classList.add("spin");
+  window.refrescarManual = async function () {
+    const icon = $("refresh-icon");
+    icon.classList.add("spin");
     await cargar();
-    setTimeout(() => { if (icon) icon.classList.remove("spin"); }, 450);
+    setTimeout(() => icon.classList.remove("spin"), 450);
   };
 
-  // ── Renders ───────────────────────────────────────────────────
+  // ── Estado de WhatsApp ────────────────────────────────────────
   function renderStatus(s) {
-    const dot = document.getElementById("dot");
-    const txt = document.getElementById("status-text");
-    const qrBtn = document.getElementById("qr-btn");
-    const alertSesion = document.getElementById("sesion-cerrada-alert");
-
+    const pill = $("status-pill");
+    const aviso = $("aviso-desconexion");
     if (s.online) {
-      dot.classList.add("online");
-      const up = s.uptime ? ` · ${fmtDuracion(s.uptime)}` : "";
-      txt.textContent = "En línea" + up;
-      qrBtn.style.display = "none";
-      alertSesion.style.display = "none";
+      pill.className = "etiqueta ok";
+      $("status-icon").textContent = "check_circle";
+      $("status-text").textContent = "Felipe en línea" + (s.uptime ? ` · ${fmtDuracion(s.uptime)}` : "");
+      aviso.hidden = true;
     } else {
-      dot.classList.remove("online");
-      qrBtn.style.display = "inline-flex";
-
-      let tiempoStr = "";
+      let tiempo = "";
       if (s.ultimaDesconexion) {
         const min = Math.floor((Date.now() - s.ultimaDesconexion) / 60000);
-        tiempoStr = min > 0 ? ` (hace ${min} min)` : " (recién)";
+        tiempo = min > 0 ? ` (hace ${min} min)` : " (recién)";
       }
-      txt.textContent = "Desconectado" + tiempoStr;
-      alertSesion.style.display = s.sesionCerrada ? "flex" : "none";
+      pill.className = "etiqueta mal";
+      $("status-icon").textContent = "error";
+      $("status-text").textContent = "Desconectado" + tiempo;
+      $("aviso-texto").textContent = s.sesionCerrada
+        ? "La sesión de WhatsApp se cerró. Hacé clic en «Vincular WhatsApp» y escaneá el código con el celular del municipio."
+        : "WhatsApp está desconectado y Felipe no puede responder mensajes. Si no se reconecta en unos minutos, vinculá WhatsApp de nuevo.";
+      aviso.hidden = false;
     }
   }
 
   function renderCards(r) {
-    document.getElementById("c-total").textContent    = fmt(r.totalMensajes);
-    document.getElementById("c-usuarios").textContent = fmt(r.usuariosUnicos);
-    const pct = r.totalMensajes > 0
-      ? Math.round((r.sinRespuesta / r.totalMensajes) * 100) + "%"
-      : "0%";
-    document.getElementById("c-sin").textContent      = pct;
-    document.getElementById("c-sin-sub").textContent  = `${fmt(r.sinRespuesta)} pendientes`;
-    document.getElementById("c-audios").textContent   = fmt(r.audios);
-    document.getElementById("c-hoy").textContent      = fmt(r.hoy);
-    document.getElementById("c-semana").textContent   = fmt(r.estaSemana);
-    document.getElementById("c-mes").textContent      = fmt(r.esteMes);
-    document.getElementById("c-anio").textContent     = fmt(r.esteAnio);
+    $("c-total").textContent    = fmt(r.totalMensajes);
+    $("c-usuarios").textContent = fmt(r.usuariosUnicos);
+    $("c-audios").textContent   = fmt(r.audios);
+    $("c-hoy").textContent      = fmt(r.hoy);
+    $("c-semana").textContent   = fmt(r.estaSemana);
+    $("c-mes").textContent      = fmt(r.esteMes);
+    $("c-anio").textContent     = fmt(r.esteAnio);
+    const pct = r.totalMensajes > 0 ? Math.round((r.sinRespuesta / r.totalMensajes) * 100) : 0;
+    $("c-sin").textContent      = fmt(r.sinRespuesta);
+    $("c-sin-sub").textContent  = `${pct}% del total de mensajes`;
   }
 
+  // ── Gráficos (los colores salen de los tokens del tema) ───────
   function coloresTema() {
-    const rootStyles = getComputedStyle(document.documentElement);
+    const css = getComputedStyle(document.documentElement);
+    const v = (n, d) => css.getPropertyValue(n).trim() || d;
     return {
-      primary: rootStyles.getPropertyValue("--md-sys-color-primary").trim() || "#00658e",
-      grid:    rootStyles.getPropertyValue("--md-sys-color-surface-variant").trim() || "#dee3ea",
-      text:    rootStyles.getPropertyValue("--md-sys-color-on-surface-variant").trim() || "#42474e",
+      primary:   v("--md-sys-color-primary", "#415f91"),
+      tertiary:  v("--md-sys-color-tertiary", "#705575"),
+      success:   v("--md-sys-color-success", "#1e7a36"),
+      error:     v("--md-sys-color-error", "#ba1a1a"),
+      grid:      v("--md-sys-color-outline-variant", "#c4c6d0"),
+      text:      v("--md-sys-color-on-surface-variant", "#44474e"),
+      tipBg:     v("--md-sys-color-inverse-surface", "#2e3036"),
+      tipText:   v("--md-sys-color-inverse-on-surface", "#f0f0f7"),
     };
   }
 
+  function baseChart(col) {
+    Chart.defaults.font.family = "Roboto, system-ui, sans-serif";
+    Chart.defaults.font.size = 14;
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: FelipeUI.movimientoReducido() ? false : { duration: 300 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: col.tipBg, titleColor: col.tipText, bodyColor: col.tipText,
+          padding: 12, cornerRadius: 8, titleFont: { size: 14 }, bodyFont: { size: 14 },
+        },
+      },
+    };
+  }
+
+  function ejesBarras(col, opciones = {}) {
+    return {
+      y: { beginAtZero: true, grid: { color: col.grid }, border: { display: false }, ticks: { precision: 0, color: col.text } },
+      x: { grid: { display: false }, ticks: { color: col.text, maxRotation: 0, autoSkip: true, ...opciones } },
+    };
+  }
+
+  function describir(canvasId, nombre, valores) {
+    const total = valores.reduce((a, b) => a + b, 0);
+    $(canvasId).setAttribute("aria-label", `${nombre}. Total: ${fmt(total)}.`);
+  }
+
   function renderChart(data, tipo) {
-    const ctx = document.getElementById("chart").getContext("2d");
     if (chart) chart.destroy();
     if (!data) return;
-
-    const labels = data.map(d => fmtLabel(tipo, d.dia || d.semana || d.mes));
-    const values = data.map(d => d.total);
     const col = coloresTema();
-
-    chart = new Chart(ctx, {
+    const labels = data.map((d) => fmtLabel(tipo, d.dia || d.semana || d.mes));
+    const values = data.map((d) => d.total);
+    describir("chart", "Gráfico de barras de mensajes recibidos", values);
+    const base = baseChart(col);
+    base.plugins.tooltip.callbacks = { label: (c) => ` ${fmt(c.parsed.y)} mensajes` };
+    chart = new Chart($("chart").getContext("2d"), {
       type: "bar",
-      data: {
-        labels,
-        datasets: [{
-          data: values,
-          backgroundColor: col.primary,
-          borderRadius: 6,
-          maxBarThickness: 38,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: "#191c1d",
-            padding: 10,
-            cornerRadius: 8,
-            callbacks: { label: c => ` ${c.parsed.y} mensajes` },
-          },
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: { color: col.grid, drawBorder: false },
-            ticks: { precision: 0, color: col.text },
-          },
-          x: {
-            grid: { display: false },
-            ticks: { color: col.text },
-          },
-        },
-      },
+      data: { labels, datasets: [{ data: values, backgroundColor: col.primary, borderRadius: 6, maxBarThickness: 40 }] },
+      options: { ...base, scales: ejesBarras(col, { maxTicksLimit: 15 }) },
     });
   }
 
   function renderChartHoras(data) {
-    const ctx = document.getElementById("chart-horas").getContext("2d");
     if (chartHoras) chartHoras.destroy();
     if (!data) return;
-
     const col = coloresTema();
-    chartHoras = new Chart(ctx, {
+    const values = data.map((d) => d.total);
+    describir("chart-horas", "Gráfico de barras de consultas por hora", values);
+    const base = baseChart(col);
+    base.plugins.tooltip.callbacks = { title: (it) => `A las ${it[0].label}`, label: (c) => ` ${fmt(c.parsed.y)} consultas` };
+    chartHoras = new Chart($("chart-horas").getContext("2d"), {
       type: "bar",
-      data: {
-        labels: data.map(d => d.hora.slice(0, 2) + "h"),
-        datasets: [{
-          data: data.map(d => d.total),
-          backgroundColor: col.primary,
-          borderRadius: 4,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: "#191c1d",
-            callbacks: { label: c => ` ${c.parsed.y} consultas` },
-          },
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: { color: col.grid, drawBorder: false },
-            ticks: { precision: 0, color: col.text },
-          },
-          x: {
-            grid: { display: false },
-            ticks: { color: col.text, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 },
-          },
-        },
-      },
+      data: { labels: data.map((d) => d.hora.slice(0, 2) + " h"), datasets: [{ data: values, backgroundColor: col.primary, borderRadius: 4 }] },
+      options: { ...base, scales: ejesBarras(col, { maxTicksLimit: 12 }) },
     });
   }
 
   function renderChartDist(dist) {
-    const ctx = document.getElementById("chart-dist").getContext("2d");
     if (chartDist) chartDist.destroy();
     if (!dist) return;
-
     const col = coloresTema();
-    chartDist = new Chart(ctx, {
+    const valores = [dist.municipales || 0, dist.menu || 0, dist.charla || 0, dist.sinRespuesta || 0];
+    const nombres = ["Trámites y áreas", "Menú y bienvenida", "Charla casual", "Sin respuesta"];
+    describir("chart-dist", "Gráfico circular de tipos de mensajes", valores);
+    const base = baseChart(col);
+    base.cutout = "60%";
+    base.plugins.legend = {
+      display: true,
+      position: window.innerWidth < 600 ? "bottom" : "right",
+      labels: { color: col.text, boxWidth: 14, boxHeight: 14, padding: 14, font: { size: 14 } },
+    };
+    base.plugins.tooltip.callbacks = { label: (c) => ` ${c.label}: ${fmt(c.parsed)}` };
+    chartDist = new Chart($("chart-dist").getContext("2d"), {
       type: "doughnut",
       data: {
-        labels: ["Trámites y áreas", "Menú / Bienvenida", "Charla casual", "Sin respuesta"],
-        datasets: [{
-          data: [dist.municipales || 0, dist.menu || 0, dist.charla || 0, dist.sinRespuesta || 0],
-          backgroundColor: ["#00658e", "#38bdf8", "#10b981", "#ef4444"],
-          borderWidth: 0,
-        }],
+        labels: nombres.map((n, i) => `${n} (${fmt(valores[i])})`),
+        datasets: [{ data: valores, backgroundColor: [col.primary, col.tertiary, col.success, col.error], borderWidth: 0 }],
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "62%",
-        plugins: {
-          legend: {
-            position: "right",
-            labels: { color: col.text, boxWidth: 12, padding: 14, font: { size: 12 } },
-          },
-        },
-      },
+      options: base,
     });
   }
 
-  window.cambiarPeriodo = function(tipo, btn) {
-    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+  function renderTodosLosGraficos() {
+    if (!periodos) return;
+    const activo = document.querySelector(".seg-btn[aria-pressed='true']");
+    const tipo = activo ? activo.dataset.periodo : "dia";
+    const map = { dia: periodos.porDia, semana: periodos.porSemana, mes: periodos.porMes };
+    renderChart(map[tipo], tipo);
+    renderChartHoras(periodos.porHora);
+    renderChartDist(ultimaDistribucion);
+  }
+
+  FelipeUI.onTema(renderTodosLosGraficos);
+
+  window.cambiarPeriodo = function (tipo, btn) {
+    document.querySelectorAll(".seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
     if (!periodos) return;
     const map = { dia: periodos.porDia, semana: periodos.porSemana, mes: periodos.porMes };
     renderChart(map[tipo], tipo);
   };
 
-  function renderTablaFaqs(faqs) {
-    const tbody = document.getElementById("tabla-faqs");
+  // ── Listas y tablas ───────────────────────────────────────────
+  function renderListaFaqs(faqs) {
+    const ol = $("lista-faqs");
     if (!faqs || !faqs.length) {
-      tbody.innerHTML = '<tr><td colspan="3" class="no-data">Sin datos todavía</td></tr>';
+      ol.innerHTML = '<li><span class="vacio-txt">Todavía no hay consultas registradas.</span></li>';
       return;
     }
-    const max = Math.max(...faqs.map(f => f.total), 1);
-    tbody.innerHTML = faqs.map((f, i) => {
+    const max = Math.max(...faqs.map((f) => f.total), 1);
+    ol.innerHTML = faqs.map((f, i) => {
       const pct = Math.round((f.total / max) * 100);
-      const nombre = escapeHtml(nombreLegibleFaq(f.faq_disparada));
       return `
-        <tr>
-          <td class="rank">${i + 1}</td>
-          <td>
-            <div style="margin-bottom: 4px; font-weight: 500;">${nombre}</div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </td>
-          <td style="text-align: right;"><span class="badge">${fmt(f.total)}</span></td>
-        </tr>
-      `;
+        <li>
+          <span class="rank">${i + 1}</span>
+          <div>
+            <div class="tema-nombre">${escapeHtml(nombreLegibleFaq(f.faq_disparada))}</div>
+            <div class="barra" aria-hidden="true"><span style="width:${pct}%"></span></div>
+          </div>
+          <span class="etiqueta info">${fmt(f.total)} ${f.total === 1 ? "consulta" : "consultas"}</span>
+        </li>`;
     }).join("");
   }
 
-  function renderTablaNo(items) {
-    const tbody = document.getElementById("tabla-no");
-    const btnLimpiar = document.getElementById("btn-limpiar-todas");
+  function renderListaNo(items) {
+    const ul = $("lista-no");
+    const btnLimpiar = $("btn-limpiar-todas");
     if (!items || !items.length) {
       btnLimpiar.style.display = "none";
-      tbody.innerHTML = '<tr><td colspan="4" class="no-data">¡Sin preguntas pendientes! 🎉</td></tr>';
+      ul.innerHTML = '<li><span class="vacio-txt"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> No hay preguntas pendientes. Felipe pudo responder todo.</span></li>';
       return;
     }
     btnLimpiar.style.display = "inline-flex";
-    tbody.innerHTML = items.map((it, i) => {
-      const preguntaRaw = it.pregunta.length > 50
-        ? it.pregunta.slice(0, 50) + "…"
-        : it.pregunta;
-      const pregunta = escapeHtml(preguntaRaw);
-      const tooltip  = escapeHtml(it.pregunta);
-      // La pregunta va escapada en un data-attribute (sin onclick inline): el clic se maneja con delegación
+    // La pregunta va escapada en un data-attribute (sin onclick inline): el clic se maneja con delegación
+    ul.innerHTML = items.map((it) => {
+      const pregunta = escapeHtml(it.pregunta);
       return `
-        <tr>
-          <td class="rank">${i + 1}</td>
-          <td title="${tooltip}">${pregunta}</td>
-          <td><span class="badge err">${fmt(it.total)}</span></td>
-          <td>
-            <button class="btn-action" data-accion="descartar" data-pregunta="${tooltip}" title="Marcar como resuelta">
-              <span class="material-symbols-outlined">check</span> Resuelta
-            </button>
-          </td>
-        </tr>
-      `;
+        <li class="pregunta">
+          <div class="p-txt">
+            <p class="p-q" title="${pregunta}">${pregunta}</p>
+            <span class="etiqueta mal">${fmt(it.total)} ${it.total === 1 ? "vez" : "veces"}</span>
+          </div>
+          <button type="button" class="btn btn-tonal con-icono" data-accion="descartar" data-pregunta="${pregunta}">
+            <span class="material-symbols-outlined" aria-hidden="true">check</span> Ya está resuelta
+          </button>
+        </li>`;
     }).join("");
   }
 
   function renderTablaUltimos(items) {
-    const tbody = document.getElementById("tabla-ultimos");
+    const tbody = $("tabla-ultimos");
     if (!items || !items.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="no-data">Aún no se registraron consultas</td></tr>';
+      tbody.innerHTML = '<tr><td>Todavía no se registraron consultas.</td></tr>';
       return;
     }
-    tbody.innerHTML = items.map(it => {
+    tbody.innerHTML = items.map((it) => {
       const fecha = escapeHtml(fmtFechaCorta(it.fecha));
       const hash  = escapeHtml((it.usuario_hash || "").slice(0, 6));
-      const pregRaw = it.pregunta.length > 70 ? it.pregunta.slice(0, 70) + "…" : it.pregunta;
-      const preg  = escapeHtml(pregRaw);
-      const full  = escapeHtml(it.pregunta);
-      const tema  = escapeHtml(nombreLegibleFaq(it.faq_disparada));
-
-      let estadoBadge = '<span class="badge ok">Respondido</span>';
-      if (it.respondido === 0) estadoBadge = '<span class="badge err">Sin respuesta</span>';
-      else if (it.respondido === 2) estadoBadge = '<span class="badge neutral">Resuelta</span>';
-
+      const pregRaw = it.pregunta.length > 140 ? it.pregunta.slice(0, 140) + "…" : it.pregunta;
+      let estado = '<span class="etiqueta ok"><span class="material-symbols-outlined" aria-hidden="true">check</span>Respondido</span>';
+      if (it.respondido === 0) estado = '<span class="etiqueta mal"><span class="material-symbols-outlined" aria-hidden="true">help</span>Sin respuesta</span>';
+      else if (it.respondido === 2) estado = '<span class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Resuelta</span>';
       return `
         <tr>
-          <td class="mono">${fecha}</td>
-          <td class="mono">#${hash}</td>
-          <td title="${full}">${preg}</td>
-          <td>${tema}</td>
-          <td>${estadoBadge}</td>
-        </tr>
-      `;
+          <td data-label="Fecha y hora">${fecha}</td>
+          <td data-label="Vecino">#${hash}</td>
+          <td class="msg" data-label="Mensaje" title="${escapeHtml(it.pregunta)}">${escapeHtml(pregRaw)}</td>
+          <td data-label="Tema">${escapeHtml(nombreLegibleFaq(it.faq_disparada))}</td>
+          <td data-label="Estado">${estado}</td>
+        </tr>`;
     }).join("");
   }
 
-  document.getElementById("tabla-no").addEventListener("click", (ev) => {
+  $("lista-no").addEventListener("click", (ev) => {
     const btn = ev.target.closest('button[data-accion="descartar"]');
     if (btn) descartarUna(btn.dataset.pregunta);
   });
 
-  window.descartarUna = async function(pregunta) {
+  window.descartarUna = async function (pregunta) {
     try {
       await fetch("/api/no-respondidos/descartar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pregunta }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta }),
       });
+      FelipeUI.avisar("Listo: la pregunta quedó marcada como resuelta.");
       await cargar();
     } catch (e) {
       console.error("No se pudo descartar:", e);
+      FelipeUI.avisar("No se pudo guardar el cambio. Probá de nuevo.");
     }
   };
 
-  window.descartarTodas = async function() {
-    if (!confirm("¿Marcar todas las preguntas sin respuesta actuales como resueltas?")) return;
+  window.descartarTodas = async function () {
+    const ok = await FelipeUI.confirmar({
+      titulo: "¿Marcar todas como resueltas?",
+      texto: "Todas las preguntas sin respuesta que hay ahora van a salir de la lista.",
+      aceptar: "Sí, marcar todas",
+    });
+    if (!ok) return;
     try {
       await fetch("/api/no-respondidos/descartar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ todas: true }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ todas: true }),
       });
+      FelipeUI.avisar("Listo: se marcaron todas como resueltas.");
       await cargar();
     } catch (e) {
       console.error("No se pudieron descartar todas:", e);
+      FelipeUI.avisar("No se pudo guardar el cambio. Probá de nuevo.");
     }
   };
 
   // ── Tarjetas fijas de alertas (salud mental / violencia de género) ──
   const TARJETAS_ALERTA = {
     salud: {
-      el: () => document.getElementById("alertas-salud"),
+      el: () => $("alertas-salud"), clase: "salud",
       api: "/api/alertas-salud", titulo: "Salud mental", icono: "favorite",
-      color: "var(--md-sys-color-error)", colorTexto: "var(--md-sys-color-on-error)",
-      vacio: "Cuando un vecino pida ayuda, su contacto aparecerá acá.", pend: false,
+      vacio: "Cuando un vecino pida ayuda, su contacto va a aparecer acá.", pend: false,
     },
     violencia: {
-      el: () => document.getElementById("alertas-violencia"),
+      el: () => $("alertas-violencia"), clase: "violencia",
       api: "/api/alertas-violencia", titulo: "Violencia de género", icono: "shield_person",
-      color: "#7b1fa2", colorTexto: "#ffffff",
-      vacio: "Cuando una persona pida ayuda por violencia de género, su contacto aparecerá acá.", pend: false,
+      vacio: "Cuando una persona pida ayuda por violencia de género, su contacto va a aparecer acá.", pend: false,
     },
   };
 
-  // Con pendientes: arriba de todo (violencia primero). Sin pendientes: debajo de la fila de Horarios pico.
+  // Con pendientes: arriba de todo (violencia primero). Sin pendientes: debajo de los gráficos de horarios y tipos.
   function acomodarTarjetasAlerta() {
     const { salud, violencia } = TARJETAS_ALERTA;
     const arriba = [violencia, salud].filter((t) => t.pend).map((t) => t.el());
     const abajo = [salud, violencia].filter((t) => !t.pend).map((t) => t.el());
-    arriba.forEach((n) => (n.style.margin = "0 0 20px"));
-    abajo.forEach((n) => (n.style.margin = "20px 0"));
-    if (arriba.length) document.querySelector(".top-bar-info").after(...arriba);
-    if (abajo.length) document.querySelector(".charts-grid").after(...abajo);
+    if (arriba.length) document.querySelector(".page-head").after(...arriba);
+    if (abajo.length) document.querySelector(".row-charts").after(...abajo);
   }
 
-  function renderAlerta(t, a) {
+  function renderCaso(a) {
     const tel = escapeHtml(a.telefono);
     const atendida = a.atendida === 1;
     const numero = a.es_lid
-      ? `<span style="font-size:.85rem">⚠️ WhatsApp no informó el teléfono real. Identificador: <strong>${tel}</strong></span>`
-      : `<a href="https://wa.me/${tel}" target="_blank" rel="noopener" style="color:inherit;font-size:${atendida ? "1rem" : "1.4rem"};font-weight:700;text-decoration:underline">+${tel}</a>`;
-    const veces = a.veces > 1 ? ` · escribió ${a.veces} veces` : "";
-    const estado = atendida ? ` · ✅ atendida ${escapeHtml(a.fecha_atencion || "")}` : "";
-    const bg = atendida ? "var(--md-sys-color-surface-container-high, rgba(128,128,128,.15))" : t.color;
-    const fg = atendida ? "inherit" : t.colorTexto;
-    const btn = atendida
-      ? `<button data-reabrir="${Number(a.id)}" style="background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;padding:6px 12px;cursor:pointer">Reabrir</button>`
-      : `<button data-atender="${Number(a.id)}" style="background:${t.colorTexto};color:${t.color};border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer">Marcar como atendida</button>`;
+      ? `<span class="tel tel-lid">WhatsApp no informó el teléfono real. Identificador: <strong>${tel}</strong></span>`
+      : `<a class="tel" href="https://wa.me/${tel}" target="_blank" rel="noopener">+${tel}</a>`;
+    const veces = Number(a.veces) > 1 ? ` · escribió ${Number(a.veces)} veces` : "";
+    const estado = atendida ? ` · atendida ${escapeHtml(a.fecha_atencion || "")}` : "";
+    const acciones = atendida
+      ? `<button type="button" class="btn btn-outlined" data-reabrir="${Number(a.id)}">Reabrir</button>`
+      : `${a.es_lid ? "" : `<a class="btn btn-outlined con-icono" href="https://wa.me/${tel}" target="_blank" rel="noopener"><span class="material-symbols-outlined" aria-hidden="true">chat</span> Abrir WhatsApp</a>`}
+         <button type="button" class="btn btn-accion" data-atender="${Number(a.id)}">Marcar como atendida</button>`;
     return `
-      <div style="background:${bg};color:${fg};padding:${atendida ? "10px 14px" : "14px 16px"};border-radius:12px;margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:220px">
+      <div class="caso${atendida ? " atendido" : ""}">
+        <div class="caso-datos">
           <div>${numero}</div>
-          <div style="font-size:.8rem;opacity:.9">${escapeHtml(a.fecha)}${veces}${estado}</div>
+          <div class="caso-meta">${escapeHtml(a.fecha)}${veces}${estado}</div>
         </div>
-        ${btn}
+        <div class="caso-acc">${acciones}</div>
       </div>`;
   }
 
@@ -1213,19 +670,18 @@
       const pend = alertas.filter((a) => a.atendida !== 1);
       const hist = alertas.filter((a) => a.atendida === 1);
       const abierto = cont.querySelector("details")?.open;
-      const hayPend = pend.length > 0;
-      t.pend = hayPend;
-      const borde = hayPend ? t.color : "var(--md-sys-color-outline-variant, #8884)";
+      t.pend = pend.length > 0;
+      const cuenta = t.pend ? `${pend.length} ${pend.length > 1 ? "pendientes" : "pendiente"}` : "Sin alertas pendientes";
       cont.innerHTML = `
-        <div style="border:2px solid ${borde};border-radius:16px;padding:16px 18px;background:var(--md-sys-color-surface-container, transparent)">
-          <div style="display:flex;align-items:center;gap:10px;font-weight:700">
-            <span class="material-symbols-outlined" style="font-size:28px;color:${hayPend ? t.color : "inherit"}">${t.icono}</span>
-            <span>${t.titulo}</span>
-            <span style="margin-left:auto;font-size:.85rem;font-weight:600">${hayPend ? `${pend.length} pendiente${pend.length > 1 ? "s" : ""}` : "Sin alertas pendientes"}</span>
+        <section class="alerta ${t.clase}${t.pend ? " pend" : ""}" aria-label="${t.titulo}">
+          <div class="alerta-cab">
+            <span class="material-symbols-outlined" aria-hidden="true">${t.icono}</span>
+            <h2>${t.titulo}</h2>
+            <span class="cuenta">${cuenta}</span>
           </div>
-          ${hayPend ? pend.map((a) => renderAlerta(t, a)).join("") : `<div style="margin-top:8px;font-size:.9rem;opacity:.8">${t.vacio}</div>`}
-          ${hist.length ? `<details style="margin-top:12px" ${abierto ? "open" : ""}><summary style="cursor:pointer;font-size:.9rem;font-weight:600">Historial de atendidas (${hist.length})</summary>${hist.map((a) => renderAlerta(t, a)).join("")}</details>` : ""}
-        </div>`;
+          ${t.pend ? pend.map(renderCaso).join("") : `<p class="vacio">${t.vacio}</p>`}
+          ${hist.length ? `<details class="hist"${abierto ? " open" : ""}><summary>Historial de atendidas (${hist.length})</summary>${hist.map(renderCaso).join("")}</details>` : ""}
+        </section>`;
       acomodarTarjetasAlerta();
     } catch (e) {
       console.error("Error al cargar alertas", t.api, e);
@@ -1242,19 +698,27 @@
       const reabrir = ev.target.closest("button[data-reabrir]");
       const btn = atender || reabrir;
       if (!btn) return;
-      if (atender && !confirm("¿Marcar esta alerta como atendida? Quedará en el historial de la tarjeta.")) return;
+      if (atender) {
+        const ok = await FelipeUI.confirmar({
+          titulo: "¿Marcar como atendida?",
+          texto: "La alerta va a pasar al historial de esta tarjeta. Si hace falta, la podés reabrir.",
+          aceptar: "Sí, ya la atendí",
+        });
+        if (!ok) return;
+      }
       try {
         await fetch(`${t.api}/${atender ? "atender" : "reabrir"}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: Number(btn.dataset.atender ?? btn.dataset.reabrir) }),
         });
         await cargarTarjetaAlerta(t);
       } catch (e) {
         console.error("No se pudo actualizar la alerta:", e);
+        FelipeUI.avisar("No se pudo guardar el cambio. Probá de nuevo.");
       }
     });
   }
+
   // ── Iniciar y auto-refrescar cada 30 s ───────────────────────
   cargar();
   cargarAlertasSalud();

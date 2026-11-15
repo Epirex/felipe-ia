@@ -4,774 +4,327 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Felipe — Reclamos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+<link rel="stylesheet" href="/assets/felipe-m3.css">
+<script>try{var t=localStorage.getItem("felipe_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-  /* ══════════════════════════════════════════════════════════
-     MATERIAL DESIGN 3 — SISTEMA COMPLETO DE TOKENS
-     Tema: Celeste Municipal · Panel Reclamos Felipe
-  ══════════════════════════════════════════════════════════ */
+  /* Estilos propios de reclamos (el sistema base está en /assets/felipe-m3.css) */
+  .page { max-width: var(--page-max); margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 20px; }
+  @media (max-width: 680px) { .page { padding: 16px 16px 48px; } }
 
-  :root {
-    /* ── Color Scheme (Light) ── */
-    --md-sys-color-primary:                  #00658e;
-    --md-sys-color-on-primary:               #ffffff;
-    --md-sys-color-primary-container:        #c7e7ff;
-    --md-sys-color-on-primary-container:     #001e2e;
-    --md-sys-color-secondary:                #4f606e;
-    --md-sys-color-on-secondary:             #ffffff;
-    --md-sys-color-secondary-container:      #d2e4f5;
-    --md-sys-color-on-secondary-container:   #0b1d29;
-    --md-sys-color-tertiary:                 #61587c;
-    --md-sys-color-on-tertiary:              #ffffff;
-    --md-sys-color-tertiary-container:       #e7deff;
-    --md-sys-color-on-tertiary-container:    #1e1535;
-    --md-sys-color-error:                    #ba1a1a;
-    --md-sys-color-on-error:                 #ffffff;
-    --md-sys-color-error-container:          #ffdad6;
-    --md-sys-color-on-error-container:       #410002;
-    --md-sys-color-background:               #f6f9fb;
-    --md-sys-color-on-background:            #191c1d;
-    --md-sys-color-surface:                  #fbfdfd;
-    --md-sys-color-on-surface:               #191c1d;
-    --md-sys-color-surface-variant:          #dee3ea;
-    --md-sys-color-on-surface-variant:       #42474e;
-    --md-sys-color-outline:                  #72777f;
-    --md-sys-color-outline-variant:          #c2c7ce;
-    --md-sys-color-inverse-surface:          #2e3132;
-    --md-sys-color-inverse-on-surface:       #eff1f2;
-    --md-sys-color-inverse-primary:          #82cfff;
-    --md-sys-color-scrim:                    #000000;
-    --md-sys-color-surface-container-lowest: #ffffff;
-    --md-sys-color-surface-container-low:    #f4f7f8;
-    --md-sys-color-surface-container:        #eef1f2;
-    --md-sys-color-surface-container-high:   #e8ebec;
-    --md-sys-color-surface-container-highest:#e2e5e6;
+  .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+  .page-head h2 { font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: 0; }
+  .page-head .acc { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .btn-lg { min-height: 56px; padding: 0 24px 0 20px; font-size: 16px; }
 
-    /* ── Elevation ── */
-    --md-sys-elevation-level0: var(--md-sys-color-surface);
-    --md-sys-elevation-level1: color-mix(in srgb, var(--md-sys-color-primary)  5%, var(--md-sys-color-surface));
-    --md-sys-elevation-level2: color-mix(in srgb, var(--md-sys-color-primary)  8%, var(--md-sys-color-surface));
-    --md-sys-elevation-level3: color-mix(in srgb, var(--md-sys-color-primary) 11%, var(--md-sys-color-surface));
-    --md-sys-elevation-shadow-0: none;
-    --md-sys-elevation-shadow-1: 0px 1px 2px rgba(0,0,0,.3), 0px 1px 3px 1px rgba(0,0,0,.15);
-    --md-sys-elevation-shadow-2: 0px 1px 2px rgba(0,0,0,.3), 0px 2px 6px 2px rgba(0,0,0,.15);
-    --md-sys-elevation-shadow-3: 0px 4px 8px 3px rgba(0,0,0,.15), 0px 1px 3px rgba(0,0,0,.3);
-
-    /* ── Shape Scale ── */
-    --md-sys-shape-extra-small: 4px;
-    --md-sys-shape-small:       8px;
-    --md-sys-shape-medium:      12px;
-    --md-sys-shape-large:       16px;
-    --md-sys-shape-extra-large: 28px;
-    --md-sys-shape-full:        9999px;
-
-    /* ── TypeScale ── */
-    --md-sys-font: 'Roboto', sans-serif;
-    --md-typescale-headline-small-size:        24px;
-    --md-typescale-headline-small-line-height: 32px;
-    --md-typescale-headline-small-weight:      400;
-    --md-typescale-title-large-size:           22px;
-    --md-typescale-title-large-line-height:    28px;
-    --md-typescale-title-large-weight:         400;
-    --md-typescale-title-medium-size:          16px;
-    --md-typescale-title-medium-line-height:   24px;
-    --md-typescale-title-medium-weight:        500;
-    --md-typescale-title-medium-tracking:      0.15px;
-    --md-typescale-title-small-size:           14px;
-    --md-typescale-title-small-line-height:    20px;
-    --md-typescale-title-small-weight:         500;
-    --md-typescale-title-small-tracking:       0.1px;
-    --md-typescale-body-large-size:            16px;
-    --md-typescale-body-large-line-height:     24px;
-    --md-typescale-body-medium-size:           14px;
-    --md-typescale-body-medium-line-height:    20px;
-    --md-typescale-body-medium-tracking:       0.25px;
-    --md-typescale-body-small-size:            12px;
-    --md-typescale-body-small-line-height:     16px;
-    --md-typescale-body-small-tracking:        0.4px;
-    --md-typescale-label-large-size:           14px;
-    --md-typescale-label-large-line-height:    20px;
-    --md-typescale-label-large-weight:         500;
-    --md-typescale-label-large-tracking:       0.1px;
-    --md-typescale-label-medium-size:          12px;
-    --md-typescale-label-medium-line-height:   16px;
-    --md-typescale-label-medium-weight:        500;
-    --md-typescale-label-medium-tracking:      0.5px;
-
-    /* ── Motion ── */
-    --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-    --md-sys-motion-duration-medium:   300ms;
-
-    /* ── Internal aliases ── */
-    --_header-bg: var(--md-sys-color-primary);
-    --_header-fg: var(--md-sys-color-on-primary);
-  }
-
-  [data-theme="dark"] {
-    --md-sys-color-primary:                  #82cfff;
-    --md-sys-color-on-primary:               #00344c;
-    --md-sys-color-primary-container:        #004c6d;
-    --md-sys-color-on-primary-container:     #c7e7ff;
-    --md-sys-color-secondary:                #b6c8d9;
-    --md-sys-color-on-secondary:             #21323f;
-    --md-sys-color-secondary-container:      #374956;
-    --md-sys-color-on-secondary-container:   #d2e4f5;
-    --md-sys-color-tertiary:                 #cabeff;
-    --md-sys-color-on-tertiary:              #322849;
-    --md-sys-color-tertiary-container:       #493f61;
-    --md-sys-color-on-tertiary-container:    #e7deff;
-    --md-sys-color-error:                    #ffb4ab;
-    --md-sys-color-on-error:                 #690005;
-    --md-sys-color-error-container:          #93000a;
-    --md-sys-color-on-error-container:       #ffdad6;
-    --md-sys-color-background:               #0f1417;
-    --md-sys-color-on-background:            #e1e3e4;
-    --md-sys-color-surface:                  #12171a;
-    --md-sys-color-on-surface:               #e1e3e4;
-    --md-sys-color-surface-variant:          #2b3338;
-    --md-sys-color-on-surface-variant:       #c1c7ce;
-    --md-sys-color-outline:                  #8b9198;
-    --md-sys-color-outline-variant:          #41484d;
-    --md-sys-color-inverse-surface:          #e1e3e4;
-    --md-sys-color-inverse-on-surface:       #2e3132;
-    --md-sys-color-inverse-primary:          #00658e;
-    --md-sys-color-surface-container-lowest: #0a0f12;
-    --md-sys-color-surface-container-low:    #161c20;
-    --md-sys-color-surface-container:        #1b2226;
-    --md-sys-color-surface-container-high:   #20282c;
-    --md-sys-color-surface-container-highest:#283136;
-    --_header-bg: #0e1e28;
-    --_header-fg: #e1e3e4;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-
-  body {
-    margin: 0;
-    font-family: var(--md-sys-font);
-    font-size: var(--md-typescale-body-medium-size);
-    line-height: var(--md-typescale-body-medium-line-height);
-    letter-spacing: var(--md-typescale-body-medium-tracking);
-    background: var(--md-sys-color-background);
-    color: var(--md-sys-color-on-background);
-    -webkit-font-smoothing: antialiased;
-    transition: background-color 0.25s, color 0.25s;
-  }
-
-  /* ── TOP APP BAR M3 ── */
-  header {
-    background: var(--_header-bg);
-    color: var(--_header-fg);
-    padding: 10px 24px;
-    min-height: 64px;
-    display: flex; align-items: center;
-    justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    position: sticky; top: 0; z-index: 20;
-    box-shadow: var(--md-sys-elevation-shadow-2);
-    transition: background 0.25s, box-shadow 0.25s;
-  }
-  @media (max-width: 680px) { header { padding: 12px 16px; } }
-  /* El título se achica (con "…") y nunca empuja los botones fuera del encabezado */
-  header > div:first-child { flex: 1 1 260px; min-width: 0; }
-  header .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #acciones-header { justify-content: flex-end; }
-
-  header h1 {
-    margin: 0;
-    font-size: var(--md-typescale-title-large-size);
-    line-height: var(--md-typescale-title-large-line-height);
-    font-weight: var(--md-typescale-title-large-weight);
-    letter-spacing: 0;
-  }
-  header .sub {
-    font-size: var(--md-typescale-body-medium-size);
-    opacity: .85; margin-top: 2px;
-  }
-
-  /* M3 Button para header */
-  .btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.12);
-    color: var(--_header-fg);
-    border: 1px solid rgba(255,255,255,0.28);
-    padding: 0 16px; height: 40px;
+  /* Búsqueda */
+  .search {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 56px; padding: 0 20px; max-width: 760px;
     border-radius: var(--md-sys-shape-full);
-    text-decoration: none; cursor: pointer;
-    font-family: inherit;
-    font-size: var(--md-typescale-label-large-size);
-    font-weight: var(--md-typescale-label-large-weight);
-    letter-spacing: var(--md-typescale-label-large-tracking);
-    position: relative; overflow: hidden;
-    transition: background 200ms;
-  }
-  .btn::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: transparent; transition: background 200ms; pointer-events: none;
-  }
-  .btn:hover::before  { background: rgba(255,255,255,0.08); }
-  .btn:active::before { background: rgba(255,255,255,0.12); }
-  .btn .material-symbols-outlined { font-size: 18px; }
-
-  main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
-
-  /* ── LOGIN ── */
-  #login {
-    min-height: calc(100vh - 64px); display: grid; place-items: center; padding: 20px;
-    position: relative; overflow: hidden;
-    background:
-      radial-gradient(circle at 15% 20%, color-mix(in srgb, #4fc3f7 45%, transparent) 0, transparent 40%),
-      radial-gradient(circle at 85% 80%, color-mix(in srgb, #7e57c2 35%, transparent) 0, transparent 45%),
-      radial-gradient(circle at 80% 15%, color-mix(in srgb, #26a69a 30%, transparent) 0, transparent 35%),
-      linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
-  }
-  [data-theme="dark"] #login {
-    background:
-      radial-gradient(circle at 15% 20%, rgba(2,136,209,.35) 0, transparent 40%),
-      radial-gradient(circle at 85% 80%, rgba(126,87,194,.30) 0, transparent 45%),
-      radial-gradient(circle at 80% 15%, rgba(38,166,154,.22) 0, transparent 35%),
-      linear-gradient(135deg, #0b1820 0%, #171226 100%);
-  }
-  /* Burbujas decorativas animadas */
-  #login::before, #login::after {
-    content: ''; position: absolute; border-radius: 50%; filter: blur(2px); opacity: .5;
-    animation: flotar 14s ease-in-out infinite alternate; pointer-events: none;
-  }
-  #login::before { width: 320px; height: 320px; left: -80px; bottom: -100px;
-    background: linear-gradient(135deg, #00658e, #4fc3f7); }
-  #login::after { width: 220px; height: 220px; right: -60px; top: 40px;
-    background: linear-gradient(135deg, #7e57c2, #f06292); animation-delay: -7s; }
-  @keyframes flotar { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,-30px) scale(1.08); } }
-  @media (prefers-reduced-motion: reduce) { #login::before, #login::after { animation: none; } }
-
-  .login-card {
-    position: relative; z-index: 1;
-    background: color-mix(in srgb, var(--md-sys-color-surface) 78%, transparent);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid color-mix(in srgb, #fff 55%, transparent);
-    border-radius: var(--md-sys-shape-extra-large);
-    padding: 36px 32px 32px;
-    width: min(400px, 94vw);
-    box-shadow: 0 20px 50px rgba(0, 40, 70, .25);
-    display: flex; flex-direction: column; gap: 16px;
-  }
-  [data-theme="dark"] .login-card { border-color: rgba(255,255,255,.08); }
-  .login-logo {
-    width: 64px; height: 64px; border-radius: 20px; align-self: center;
-    display: grid; place-items: center; color: #fff;
-    background: linear-gradient(135deg, #00658e, #4fc3f7);
-    box-shadow: 0 8px 20px rgba(0, 101, 142, .4);
-  }
-  .login-logo .material-symbols-outlined { font-size: 34px; }
-  .login-card h2, .login-card > p { text-align: center; }
-  .login-card .b1 { justify-content: center; height: 48px; font-size: 16px; margin-top: 4px; }
-  .login-card h2 {
-    margin: 0;
-    font-size: var(--md-typescale-headline-small-size);
-    line-height: var(--md-typescale-headline-small-line-height);
-    font-weight: var(--md-typescale-headline-small-weight);
-    color: var(--md-sys-color-on-surface);
-  }
-  .login-card p {
-    margin: 0;
-    font-size: var(--md-typescale-body-medium-size);
+    background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface-variant);
   }
+  .search:focus-within { outline: 3px solid var(--md-sys-color-primary); outline-offset: 0; }
+  .search input {
+    flex: 1 1 auto; min-width: 0; min-height: 56px;
+    border: 0; background: transparent; outline: none;
+    font: inherit; font-size: 16px; color: var(--md-sys-color-on-surface);
+  }
+  .search input::placeholder { color: var(--md-sys-color-on-surface-variant); }
 
-  /* ── CARDS DE RESUMEN M3 (Level 1) ── */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px; margin-bottom: 20px;
+  /* Filtros */
+  .filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .filtros .lbl { font-size: 15px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-right: 4px; }
+  .filtros .sep { width: 1px; height: 28px; background: var(--md-sys-color-outline-variant); margin: 0 8px; }
+  @media (max-width: 680px) { .filtros .sep { display: none; } }
+  .fchip {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 16px 0 12px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-small);
+    background: transparent; color: var(--md-sys-color-on-surface);
+    font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; position: relative; overflow: hidden;
   }
-  .card {
-    background: var(--md-sys-elevation-level1);
-    border-radius: var(--md-sys-shape-large);
-    padding: 16px 18px;
-    box-shadow: var(--md-sys-elevation-shadow-1);
-    display: flex; align-items: center; gap: 14px;
-    cursor: default; position: relative; overflow: hidden;
-    transition: box-shadow 300ms var(--md-sys-motion-easing-emphasized),
-                transform 300ms var(--md-sys-motion-easing-emphasized);
+  .fchip[aria-pressed="true"] { border-color: transparent; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .fchip .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .filtros select {
+    min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-small);
+    background: transparent; color: var(--md-sys-color-on-surface);
+    font: inherit; font-size: 15px; cursor: pointer;
   }
-  .card::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: transparent; transition: background 200ms; pointer-events: none;
-  }
-  .card.click { cursor: pointer; }
-  .card.click:hover { box-shadow: var(--md-sys-elevation-shadow-2); transform: translateY(-1px); }
-  .card.click:hover::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); }
+  .filtros select option { background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); }
+  .count { margin-left: auto; font-size: 15px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+  @media (max-width: 680px) { .count { margin-left: 0; width: 100%; } }
 
-  .card .ico {
-    width: 44px; height: 44px;
-    border-radius: var(--md-sys-shape-medium);
-    display: grid; place-items: center; color: #fff; flex-shrink: 0;
+  /* Estados del reclamo: etiqueta tonal + punto (el texto siempre acompaña al color) */
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--d, var(--md-sys-color-on-surface-variant)); }
+  .s-pendiente { --bg: var(--md-sys-color-warning-container); --fg: var(--md-sys-color-on-warning-container); --d: var(--md-sys-color-warning); }
+  .s-curso     { --bg: var(--md-sys-color-primary-container); --fg: var(--md-sys-color-on-primary-container); --d: var(--md-sys-color-primary); }
+  .s-resuelto  { --bg: var(--md-sys-color-success-container); --fg: var(--md-sys-color-on-success-container); --d: var(--md-sys-color-success); }
+  .s-rechazado { --bg: var(--md-sys-color-surface-container-highest); --fg: var(--md-sys-color-on-surface); --d: var(--md-sys-color-outline); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 32px; padding: 0 12px; border-radius: var(--md-sys-shape-small);
+    font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap;
+    background: var(--bg, transparent); color: var(--fg, var(--md-sys-color-on-surface));
   }
-  .card .num {
-    font-size: var(--md-typescale-headline-small-size);
-    line-height: var(--md-typescale-headline-small-line-height);
-    font-weight: 700; line-height: 1;
-  }
-  .card .lbl {
-    font-size: var(--md-typescale-label-medium-size);
-    font-weight: var(--md-typescale-label-medium-weight);
-    letter-spacing: var(--md-typescale-label-medium-tracking);
-    color: var(--md-sys-color-on-surface-variant); margin-top: 4px;
-  }
+  .chip .dot { width: 8px; height: 8px; }
+  .chip.cat { border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: var(--md-sys-color-on-surface); }
 
-  /* ── CHARTS PANELS M3 ── */
-  .charts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 12px; margin-bottom: 20px;
-  }
-  .panel {
-    background: var(--md-sys-elevation-level1);
-    border-radius: var(--md-sys-shape-extra-large);
-    padding: 20px;
-    box-shadow: var(--md-sys-elevation-shadow-1);
-  }
-  .panel h2 {
-    margin: 0 0 16px;
-    font-size: var(--md-typescale-title-medium-size);
-    line-height: var(--md-typescale-title-medium-line-height);
-    font-weight: var(--md-typescale-title-medium-weight);
-    letter-spacing: var(--md-typescale-title-medium-tracking);
-    color: var(--md-sys-color-on-surface);
-  }
-
-  /* Barras de categoría */
-  .barra {
-    display: grid; grid-template-columns: 130px 1fr 36px;
-    align-items: center; gap: 10px; margin-bottom: 10px;
-    font-size: var(--md-typescale-body-small-size); cursor: pointer;
-  }
-  .barra:hover .nombre { text-decoration: underline; }
-  .barra .track {
-    background: var(--md-sys-color-surface-variant);
-    border-radius: var(--md-sys-shape-full); height: 8px; overflow: hidden;
-  }
-  .barra .fill { height: 100%; border-radius: var(--md-sys-shape-full); transition: width .4s; }
-  .barra .n { text-align: right; font-weight: 500; }
-
-  /* Mini bar chart de días */
-  .dias { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 10px; }
-  .dia {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-end; height: 100%;
-    font-size: var(--md-typescale-label-small-size, 11px);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .dia .col {
-    width: 100%; max-width: 28px;
-    background: var(--md-sys-color-primary);
-    border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small) 0 0;
-    min-height: 2px;
-  }
-  .dia .v { margin-bottom: 3px; color: var(--md-sys-color-on-surface); font-weight: 500; }
-  .vacio-chart {
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-typescale-body-medium-size);
-    padding: 20px 0; text-align: center;
-  }
-
-  /* ── TOOLBAR M3 ── */
-  .toolbar {
-    display: flex; gap: 12px; align-items: center;
-    flex-wrap: wrap; margin-bottom: 14px;
-  }
-  .toolbar input, .toolbar select, input.f, select.f, textarea.f {
-    padding: 10px 16px;
+  /* Tabla de reclamos */
+  .lista-wrap { padding: 0; overflow: hidden; }
+  .lista-wrap .tabla-wrap { overflow-x: auto; }
+  .lista-wrap .tabla th { padding: 14px 16px; background: var(--md-sys-color-surface-container-low); }
+  .tabla tbody tr.clic { cursor: pointer; }
+  .tabla td.detalle { min-width: 240px; max-width: 380px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tabla td.nowrap { white-space: nowrap; }
+  .tabla td[data-label="Vecino"], .tabla td[data-label="Domicilio"] { min-width: 170px; }
+  .tabla td strong { font-weight: 500; font-size: 17px; }
+  .via {
+    display: inline-block; margin-top: 6px; font-size: 14px; line-height: 20px; font-weight: 500; padding: 0 8px;
     border-radius: var(--md-sys-shape-extra-small);
-    border: 1px solid var(--md-sys-color-outline);
-    background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--md-typescale-body-large-size);
-    font-family: inherit;
-    width: 100%;
-    transition: border-color 200ms, box-shadow 200ms;
+    background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant);
   }
-  .toolbar input:focus, .toolbar select:focus, input.f:focus, select.f:focus, textarea.f:focus {
-    outline: none;
-    border-color: var(--md-sys-color-primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
+  .resp {
+    display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; max-width: 260px;
+    font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant);
+    white-space: pre-wrap; overflow-wrap: anywhere;
   }
-  .toolbar input { flex: 1; min-width: 220px; border-radius: var(--md-sys-shape-full); width: auto; }
-  .toolbar select { width: auto; }
-  .count {
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-typescale-body-medium-size);
-  }
-
-  /* ── TABLE WRAPPER M3 ── */
-  .wrap {
-    background: var(--md-sys-elevation-level1);
-    border-radius: var(--md-sys-shape-extra-large);
-    box-shadow: var(--md-sys-elevation-shadow-1);
-    overflow-x: auto;
-  }
-  table { width: 100%; border-collapse: collapse; }
-  th, td {
-    padding: 12px 16px; text-align: left;
-    border-bottom: 1px solid var(--md-sys-color-outline-variant);
-    vertical-align: top;
-  }
-  th {
-    background: color-mix(in srgb, var(--md-sys-color-primary) 6%, var(--md-sys-elevation-level1));
-    position: sticky; top: 0; white-space: nowrap;
-    font-size: var(--md-typescale-label-medium-size);
-    font-weight: var(--md-typescale-label-medium-weight);
-    letter-spacing: var(--md-typescale-label-medium-tracking);
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  td {
-    font-size: var(--md-typescale-body-medium-size);
-    line-height: var(--md-typescale-body-medium-line-height);
-    color: var(--md-sys-color-on-surface);
-    border-bottom: 1px solid var(--md-sys-color-surface-variant);
-  }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent); }
-  td.detalle { min-width: 200px; white-space: pre-wrap; word-break: break-word; }
-  td.nowrap   { white-space: nowrap; }
-  /* Tabla compacta: entra sin scroll horizontal en pantallas comunes */
-  .wrap th, .wrap td { padding: 10px 12px; }
-  .wrap td .sec { font-size: var(--md-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
-  .wrap td .via { display: inline-block; margin-top: 4px; font-size: 11px; padding: 1px 8px; border-radius: 9999px;
-    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); }
-  /* La columna de acciones queda siempre visible, aunque haya scroll */
-  .wrap th.col-acc, .wrap td.col-acc {
+  .resp .material-symbols-outlined { font-size: 18px; margin-top: 1px; }
+  /* Las acciones quedan siempre visibles aunque la tabla tenga scroll horizontal */
+  .tabla th.col-acc, .tabla td.col-acc {
     position: sticky; right: 0; z-index: 2;
-    background: var(--md-sys-elevation-level1);
-    box-shadow: -6px 0 8px -6px rgba(0,0,0,.25);
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow: -8px 0 8px -8px rgba(0,0,0,.25);
   }
-  .wrap th.col-acc { z-index: 3; background: color-mix(in srgb, var(--md-sys-color-primary) 6%, var(--md-sys-elevation-level1)); }
-  .acciones { flex-wrap: nowrap; }
-  .ib.estado { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
-
-  /* ── Botón destacado "Nuevo reclamo" ── */
-  .btn.nuevo {
-    background: #fff; color: var(--md-sys-color-primary);
-    border-color: #fff; font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  .tabla th.col-acc { background: var(--md-sys-color-surface-container-low); }
+  .tabla tbody tr:hover td.col-acc { background: var(--md-sys-color-surface-container-low); }
+  .acciones { display: flex; gap: 4px; flex-wrap: nowrap; }
+  @media (max-width: 760px) {
+    .tabla th.col-acc, .tabla td.col-acc { position: static; box-shadow: none; background: transparent; }
+    .tabla td.detalle { max-width: none; min-width: 0; }
+    .tabla td.col-acc { padding-top: 8px; }
+    .tabla tbody tr.clic { padding: 16px; }
+    .tabla tbody tr.clic + tr.clic { border-top: 1px solid var(--md-sys-color-outline-variant); }
   }
-  .btn.nuevo::before { display: none; }
-  .btn.nuevo:hover { background: #eaf6ff; }
-  .b1.grande { height: 48px; padding: 0 24px 0 18px; gap: 8px; font-size: 16px; box-shadow: var(--md-sys-elevation-shadow-2); }
-  .b1.grande .material-symbols-outlined { font-size: 24px; }
+  .vacio { padding: 56px 24px; text-align: center; color: var(--md-sys-color-on-surface-variant); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .vacio .material-symbols-outlined { font-size: 40px; }
+  .vacio p { font-size: 16px; }
 
-  /* ── Campo de contraseña con ojito ── */
-  .pass-wrap { position: relative; display: flex; align-items: center; }
-  .pass-wrap input.f { padding-right: 48px; }
-  .ojo {
-    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-    width: 36px; height: 36px; border: none; background: transparent; cursor: pointer;
-    border-radius: 50%; display: grid; place-items: center;
-    color: var(--md-sys-color-on-surface-variant);
+  /* Resumen (gráficos propios, sin librería) */
+  .resumen-t { font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; margin-top: 8px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; }
+  .charts .s-title { margin-bottom: 16px; }
+  .barra {
+    display: grid; grid-template-columns: minmax(110px, 160px) 1fr 44px; align-items: center; gap: 12px;
+    width: 100%; min-height: 48px; padding: 4px 8px; margin: 0 -8px; border: 0; border-radius: var(--md-sys-shape-small);
+    background: transparent; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer;
   }
-  .ojo:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+  .barra .track { background: var(--md-sys-color-secondary-container); border-radius: 4px; height: 10px; overflow: hidden; }
+  .barra .fill { height: 100%; border-radius: 4px; background: var(--md-sys-color-primary); }
+  .barra .n { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .dias { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 10px; }
+  .dia {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
+    font-size: 14px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; min-width: 0;
+  }
+  .dia .col { width: 100%; max-width: 28px; background: var(--md-sys-color-primary); border-radius: 6px 6px 0 0; min-height: 2px; }
+  .dia .v { margin-bottom: 4px; color: var(--md-sys-color-on-surface); font-weight: 500; }
+  .dia .lbl { margin-top: 6px; white-space: nowrap; }
+  @media (max-width: 680px) { .dia:nth-child(even) .lbl { visibility: hidden; } }
+  .vacio-chart { color: var(--md-sys-color-on-surface-variant); padding: 20px 0; text-align: center; }
 
-  /* ── Administración de usuarios ── */
-  dialog.ancho { width: min(860px, calc(100vw - 32px)); }
-  .u-tabla-wrap { overflow-x: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large); max-height: 300px; overflow-y: auto; }
-  .u-tabla-wrap table th { top: 0; }
-  .u-tabla-wrap td, .u-tabla-wrap th { padding: 10px 12px; }
-  .perm { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .perm span { font-size: 11px; padding: 1px 8px; border-radius: 9999px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  /* Ingreso */
+  #login { min-height: calc(100vh - 73px); display: grid; place-items: center; padding: 32px 16px; background: var(--md-sys-color-surface-container); }
+
+  /* Selector de estado: botones tipo píldora */
+  .estados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .estados label { flex-direction: row; gap: 0; color: inherit; font-size: 15px; }
+  .estados input { position: absolute; opacity: 0; pointer-events: none; }
+  .estados span {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 12px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-full);
+    color: var(--md-sys-color-on-surface); font-weight: 500; cursor: pointer;
+  }
+  .estados span::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--d); }
+  .estados input:checked + span { border-color: transparent; background: var(--bg); color: var(--fg); }
+  .estados input:focus-visible + span { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .dlg fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dlg legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 12px; }
+  .checks label { flex-direction: row; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; font-weight: 400; color: var(--md-sys-color-on-surface); }
+  .checks input { width: 20px; height: 20px; accent-color: var(--md-sys-color-primary); }
+
+  /* Usuarios (solo administrador) */
+  .u-tabla-wrap { overflow: auto; max-height: 320px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large); }
+  .u-tabla-wrap th { position: sticky; top: 0; z-index: 1; background: var(--md-sys-color-surface-container-high); }
+  .u-tabla-wrap td, .u-tabla-wrap th { padding: 12px 14px; font-size: 15px; }
+  .perm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .perm span {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; padding: 2px 8px; border-radius: var(--md-sys-shape-extra-small);
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+  }
   .perm span.no { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
-  .clave-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+  .perm span.cat { background: transparent; border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface); }
+  .perm .material-symbols-outlined { font-size: 16px; }
+  .clave-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
   .credenciales {
-    border: 2px solid var(--md-sys-color-primary); border-radius: var(--md-sys-shape-large);
-    padding: 12px 14px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    border-radius: var(--md-sys-shape-large); padding: 16px;
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
     display: flex; flex-direction: column; gap: 8px;
   }
   .credenciales .fila-c { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .credenciales code { font-size: 15px; font-weight: 700; background: rgba(255,255,255,.55); padding: 2px 8px; border-radius: 6px; }
-
-  /* ── CHIPS M3 (estado / categoría) ── */
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    height: 28px; padding: 0 12px;
-    border-radius: var(--md-sys-shape-small);
-    font-size: var(--md-typescale-label-medium-size);
-    font-weight: var(--md-typescale-label-medium-weight);
-    letter-spacing: var(--md-typescale-label-medium-tracking);
-    color: #fff; white-space: nowrap;
-    /* El background viene por JS (color semántico) */
-  }
-  .resp {
-    font-size: var(--md-typescale-body-small-size);
-    color: var(--md-sys-color-on-surface-variant);
-    margin-top: 6px; max-width: 220px;
-    white-space: pre-wrap; word-break: break-word;
-  }
-
-  /* ── ACTION BUTTONS en tabla ── */
-  .acciones { display: flex; gap: 6px; }
-  .ib {
-    border: 1px solid var(--md-sys-color-outline-variant);
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
-    border-radius: var(--md-sys-shape-small);
-    width: 36px; height: 36px;
-    display: grid; place-items: center; cursor: pointer;
-    position: relative; overflow: hidden;
-    transition: background 200ms, border-color 200ms;
-  }
-  .ib::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: transparent; transition: background 200ms; pointer-events: none;
-  }
-  .ib:hover { border-color: var(--md-sys-color-outline); }
-  .ib:hover::before { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
-  .ib.del { color: var(--md-sys-color-error); border-color: var(--md-sys-color-error-container); }
-  .ib.del:hover::before { background: color-mix(in srgb, var(--md-sys-color-error) 8%, transparent); }
-  .ib .material-symbols-outlined { font-size: 18px; }
-
-  .vacio {
-    padding: 48px; text-align: center;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-typescale-body-medium-size);
-  }
-
-  /* ── DIALOGS M3 ── */
-  dialog {
-    border: none;
-    border-radius: var(--md-sys-shape-extra-large);
-    padding: 0;
-    width: min(560px, calc(100vw - 48px));
-    background: var(--md-sys-elevation-level3);
-    color: var(--md-sys-color-on-surface);
-    box-shadow: var(--md-sys-elevation-shadow-3);
-    max-height: calc(100vh - 48px);
-    overflow: hidden;
-  }
-  dialog::backdrop {
-    background: color-mix(in srgb, var(--md-sys-color-scrim) 50%, transparent);
-  }
-  .dlg {
-    padding: 24px; display: flex; flex-direction: column; gap: 14px;
-    overflow-y: auto; max-height: calc(100vh - 96px);
-  }
-  .dlg h3 {
-    margin: 0 0 4px;
-    font-size: var(--md-typescale-title-large-size);
-    line-height: var(--md-typescale-title-large-line-height);
-    font-weight: 500;
-    color: var(--md-sys-color-on-surface);
-  }
-  .dlg label {
-    font-size: var(--md-typescale-label-medium-size);
-    font-weight: var(--md-typescale-label-medium-weight);
-    letter-spacing: var(--md-typescale-label-medium-tracking);
-    color: var(--md-sys-color-on-surface-variant);
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  textarea.f { min-height: 110px; resize: vertical; }
-  .dlg .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .dlg .pie {
-    display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;
-    padding-top: 8px; border-top: 1px solid var(--md-sys-color-outline-variant);
-  }
-
-  /* ── DIALOG BUTTONS M3 ── */
-  /* Text button */
-  .b2 {
-    padding: 0 24px; height: 40px;
-    border-radius: var(--md-sys-shape-full);
-    border: none;
-    background: transparent;
-    color: var(--md-sys-color-primary);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: var(--md-typescale-label-large-size);
-    font-weight: var(--md-typescale-label-large-weight);
-    letter-spacing: var(--md-typescale-label-large-tracking);
-    display: inline-flex; align-items: center;
-    position: relative; overflow: hidden;
-    transition: background 200ms;
-  }
-  .b2::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: transparent; transition: background 200ms; pointer-events: none;
-  }
-  .b2:hover::before  { background: color-mix(in srgb, var(--md-sys-color-primary) 8%,  transparent); }
-  .b2:active::before { background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent); }
-
-  /* Filled button */
-  .b1 {
-    padding: 0 24px; height: 40px;
-    border-radius: var(--md-sys-shape-full);
-    border: none;
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: var(--md-typescale-label-large-size);
-    font-weight: var(--md-typescale-label-large-weight);
-    letter-spacing: var(--md-typescale-label-large-tracking);
-    display: inline-flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-    box-shadow: var(--md-sys-elevation-shadow-0);
-    transition: box-shadow 200ms;
-  }
-  .b1::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: transparent; transition: background 200ms; pointer-events: none;
-  }
-  .b1:hover { box-shadow: var(--md-sys-elevation-shadow-1); }
-  .b1:hover::before  { background: color-mix(in srgb, var(--md-sys-color-on-primary) 8%,  transparent); }
-  .b1:active::before { background: color-mix(in srgb, var(--md-sys-color-on-primary) 12%, transparent); }
-  .b1.red {
-    background: var(--md-sys-color-error);
-    color: var(--md-sys-color-on-error);
-  }
-  .b1.red:hover::before  { background: color-mix(in srgb, var(--md-sys-color-on-error) 8%,  transparent); }
-
-  /* ── MISC ── */
-  .err {
-    color: var(--md-sys-color-error);
-    font-size: var(--md-typescale-body-small-size);
-    min-height: 16px;
-  }
-  .info {
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-typescale-body-small-size);
-  }
-  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-  .checks label {
-    flex-direction: row; align-items: center; gap: 8px;
-    font-size: var(--md-typescale-body-medium-size);
-    color: var(--md-sys-color-on-surface);
-    font-weight: 400; letter-spacing: 0;
-  }
-  .usuarios-lista {
-    display: flex; flex-direction: column; gap: 8px;
-    max-height: 220px; overflow-y: auto;
-  }
-  .usr {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-large);
-    padding: 10px 14px;
-    background: var(--md-sys-color-surface-container-low);
-  }
-  .usr .t { font-size: var(--md-typescale-body-medium-size); font-weight: 500; }
-  .usr .c { font-size: var(--md-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
-  hr { border: none; border-top: 1px solid var(--md-sys-color-outline-variant); width: 100%; margin: 4px 0; }
+  .credenciales code { font-size: 16px; font-weight: 700; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); padding: 2px 8px; border-radius: 6px; }
+  .credenciales .ib { color: inherit; }
+  hr { border: 0; border-top: 1px solid var(--md-sys-color-outline-variant); width: 100%; margin: 4px 0; }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>📢 Reclamos — Felipe</h1>
-    <div class="sub" id="quien" hidden></div>
-  </div>
-  <div id="acciones-header" style="display:flex;gap:10px;flex-wrap:wrap" hidden>
-    <button class="btn nuevo" onclick="abrirNuevo()"><span class="material-symbols-outlined">add_circle</span> Nuevo reclamo</button>
-    <a class="btn" id="btn-panel" href="/" hidden><span class="material-symbols-outlined">arrow_back</span> Panel principal</a>
-    <button class="btn" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined">group</span> Usuarios</button>
-    <button class="btn" onclick="cargar()"><span class="material-symbols-outlined">refresh</span> Actualizar</button>
-    <a class="btn" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined">download</span> Descargar Excel</a>
-    <button class="btn" onclick="cerrarSesion()"><span class="material-symbols-outlined">logout</span> Salir</button>
-    <button class="btn" id="theme-btn-r" onclick="alternarTemaR()" title="Cambiar modo claro / oscuro">
-      <span class="material-symbols-outlined" id="theme-icon-r">dark_mode</span>
-    </button>
+<a class="skip" href="#app">Saltar al contenido</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="brand">
+      <div class="brand-logo"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></div>
+      <div class="brand-txt">
+        <h1>Reclamos</h1>
+        <p id="quien">Municipalidad de Valle Viejo</p>
+      </div>
+    </div>
+    <nav class="appbar-actions" id="acciones-header" aria-label="Acciones de la sesión" hidden>
+      <a class="btn btn-tonal con-icono" id="btn-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Panel principal</a>
+      <button type="button" class="btn btn-tonal con-icono" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
+      <button type="button" class="icon-btn" onclick="cargar()" title="Actualizar la lista" aria-label="Actualizar la lista"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
+      <button type="button" class="icon-btn" data-alternar-tema title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro"><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span></button>
+      <button type="button" class="btn con-icono" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
+    </nav>
   </div>
 </header>
 
-<!-- Login -->
+<!-- Ingreso -->
 <section id="login" hidden>
-  <form class="login-card" onsubmit="iniciarSesion(event)">
-    <div class="login-logo"><span class="material-symbols-outlined">campaign</span></div>
-    <h2>Ingresar</h2>
-    <p>Acceso al seguimiento de reclamos. Cada área ve solo los reclamos que le corresponden.</p>
-    <input class="f" id="l-usuario" placeholder="Usuario" autocomplete="username" required>
-    <div class="pass-wrap">
-      <input class="f" id="l-pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-      <button type="button" class="ojo" onclick="verPass('l-pass', this)" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined">visibility</span></button>
-    </div>
-    <div class="err" id="l-err"></div>
-    <button class="b1" type="submit">Ingresar</button>
+  <form class="auth-card" onsubmit="iniciarSesion(event)">
+    <div class="auth-logo"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></div>
+    <h2>Panel de reclamos</h2>
+    <p class="lead">Municipalidad de Valle Viejo</p>
+    <label class="campo" for="l-usuario">Usuario
+      <input class="f" id="l-usuario" placeholder="Ejemplo: serviciospublicos" autocomplete="username" required>
+    </label>
+    <label class="campo" for="l-pass">Contraseña
+      <span class="pass-wrap">
+        <input class="f" id="l-pass" type="password" autocomplete="current-password" required>
+        <button type="button" class="ojo" data-ver-pass="l-pass" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
+      </span>
+    </label>
+    <div class="err" id="l-err" role="alert"></div>
+    <button class="btn btn-filled btn-block" type="submit">Ingresar</button>
+    <p class="ayuda">Cada área ve solo los reclamos que le corresponden. Si olvidaste tu contraseña, pedísela al administrador.</p>
   </form>
 </section>
 
-<main id="app" hidden>
-  <section class="cards" id="cards"></section>
+<main id="app" class="page" hidden>
+  <div class="page-head">
+    <h2>Reclamos de vecinos</h2>
+    <div class="acc">
+      <a class="btn btn-outlined con-icono" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
+      <button type="button" class="btn btn-filled btn-lg con-icono" onclick="abrirNuevo()"><span class="material-symbols-outlined" aria-hidden="true">add</span> Nuevo reclamo</button>
+    </div>
+  </div>
 
-  <section class="charts">
-    <div class="panel">
-      <h2>Reclamos por categoría</h2>
+  <label class="search" for="buscar">
+    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+    <input id="buscar" type="search" placeholder="Buscar por número, nombre o DNI" aria-label="Buscar un reclamo" oninput="render()">
+  </label>
+
+  <div class="filtros">
+    <span class="lbl">Estado</span>
+    <div id="chips-estado" role="group" aria-label="Filtrar por estado" style="display:contents"></div>
+    <span class="sep" aria-hidden="true"></span>
+    <label class="lbl" for="filtro-cat">Categoría</label>
+    <select id="filtro-cat" onchange="render()"><option value="">Todas las categorías</option></select>
+    <span class="count" id="contador" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="surface lista-wrap">
+    <div class="tabla-wrap">
+      <table class="tabla apilar">
+        <thead>
+          <tr><th scope="col">Reclamo</th><th scope="col">Estado</th><th scope="col">Categoría</th><th scope="col">Vecino</th><th scope="col">Domicilio o lugar</th><th scope="col">Detalle</th><th scope="col" class="col-acc">Acciones</th></tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <div class="vacio" id="vacio" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+      <p>No hay reclamos que coincidan con la búsqueda o los filtros.</p>
+      <button type="button" class="btn btn-tonal" onclick="limpiarFiltros()">Quitar filtros</button>
+    </div>
+  </div>
+
+  <h2 class="resumen-t">Resumen</h2>
+  <section class="charts" aria-label="Resumen de reclamos">
+    <div class="surface">
+      <h3 class="s-title">Reclamos por categoría</h3>
       <div id="chart-cat"></div>
     </div>
-    <div class="panel">
-      <h2>Últimos 14 días</h2>
+    <div class="surface">
+      <h3 class="s-title">Últimos 14 días</h3>
       <div id="chart-dias"></div>
     </div>
   </section>
-
-  <div class="toolbar">
-    <button class="b1 grande" onclick="abrirNuevo()"><span class="material-symbols-outlined">add_circle</span> Nuevo reclamo</button>
-    <input id="buscar" type="search" placeholder="Buscar por nombre, DNI, domicilio o detalle..." oninput="render()">
-    <select id="filtro-estado" onchange="render()"><option value="">Todos los estados</option></select>
-    <select id="filtro-cat" onchange="render()"><option value="">Todas las categorías</option></select>
-    <span class="count" id="contador"></span>
-  </div>
-  <div class="wrap">
-    <table>
-      <thead>
-        <tr><th>N° / Fecha</th><th>Estado</th><th>Categoría</th><th>Solicitante</th><th>Domicilio / lugar</th><th>Detalle</th><th class="col-acc">Acciones</th></tr>
-      </thead>
-      <tbody id="filas"></tbody>
-    </table>
-    <div class="vacio" id="vacio" hidden>No hay reclamos para mostrar.</div>
-  </div>
 </main>
 
 <!-- Cambiar estado (todos los usuarios) -->
-<dialog id="dlg-estado">
+<dialog id="dlg-estado" aria-labelledby="s-titulo">
   <form class="dlg" onsubmit="guardarEstado(event)">
     <h3 id="s-titulo">Cambiar estado</h3>
-    <label>Estado <select class="f" id="s-estado"></select></label>
-    <label>Comentario para el ciudadano (opcional)
-      <textarea class="f" id="s-respuesta" maxlength="500" placeholder="Ej: La cuadrilla pasa el jueves por la zona."></textarea>
+    <fieldset>
+      <legend>Estado del reclamo</legend>
+      <div class="estados" id="s-estados"></div>
+    </fieldset>
+    <label>Comentario para el vecino (opcional)
+      <textarea class="f" id="s-respuesta" maxlength="500" placeholder="Ejemplo: La cuadrilla pasa el jueves por la zona."></textarea>
     </label>
-    <div class="info">El ciudadano verá el estado y este comentario cuando consulte su reclamo por WhatsApp.</div>
-    <div class="info" id="s-ultimo"></div>
-    <div class="err" id="s-err"></div>
+    <p class="info">El vecino va a ver el estado y este comentario cuando consulte su reclamo por WhatsApp.</p>
+    <p class="info" id="s-ultimo"></p>
+    <div class="err" id="s-err" role="alert"></div>
     <div class="pie">
-      <button type="button" class="b2" onclick="document.getElementById('dlg-estado').close()">Cancelar</button>
-      <button type="submit" class="b1">Guardar</button>
+      <button type="button" class="btn" onclick="document.getElementById('dlg-estado').close()">Cancelar</button>
+      <button type="submit" class="btn btn-filled">Guardar</button>
     </div>
   </form>
 </dialog>
 
-<!-- Nuevo reclamo (admin y áreas) -->
-<dialog id="dlg-nuevo">
+<!-- Nuevo reclamo (administrador y áreas) -->
+<dialog id="dlg-nuevo" aria-labelledby="n-titulo">
   <form class="dlg" onsubmit="guardarNuevo(event)">
-    <h3>Nuevo reclamo</h3>
-    <div class="info">Para ciudadanos que prefieren que una persona les tome el reclamo.</div>
+    <h3 id="n-titulo">Nuevo reclamo</h3>
+    <p class="info">Para vecinos que prefieren que una persona les tome el reclamo.</p>
     <div class="fila">
       <label>Nombre completo <input class="f" id="n-nombre" maxlength="100" required></label>
       <label>DNI <input class="f" id="n-dni" maxlength="12" inputmode="numeric" required></label>
     </div>
     <div class="fila">
-      <label>Domicilio / lugar <input class="f" id="n-domicilio" maxlength="200" required></label>
+      <label>Domicilio o lugar <input class="f" id="n-domicilio" maxlength="200" required></label>
       <label>Categoría <select class="f" id="n-categoria"></select></label>
     </div>
-    <label>Teléfono de contacto <input class="f" id="n-telefono" maxlength="30"></label>
+    <label>Teléfono de contacto (opcional) <input class="f" id="n-telefono" maxlength="30" inputmode="tel"></label>
     <label>Detalle del reclamo <textarea class="f" id="n-detalle" maxlength="2000" required></textarea></label>
-    <div class="err" id="n-err"></div>
+    <div class="err" id="n-err" role="alert"></div>
     <div class="pie">
-      <button type="button" class="b2" onclick="document.getElementById('dlg-nuevo').close()">Cancelar</button>
-      <button type="submit" class="b1">Guardar reclamo</button>
+      <button type="button" class="btn" onclick="document.getElementById('dlg-nuevo').close()">Cancelar</button>
+      <button type="submit" class="btn btn-filled">Guardar reclamo</button>
     </div>
   </form>
 </dialog>
 
-<!-- Editar (solo admin) -->
-<dialog id="dlg-editar">
+<!-- Editar (solo administrador) -->
+<dialog id="dlg-editar" aria-labelledby="dlg-titulo">
   <form class="dlg" onsubmit="guardarEdicion(event)">
     <h3 id="dlg-titulo">Editar reclamo</h3>
     <div class="fila">
@@ -779,78 +332,79 @@
       <label>DNI <input class="f" id="e-dni" maxlength="20" required></label>
     </div>
     <div class="fila">
-      <label>Domicilio / lugar <input class="f" id="e-domicilio" maxlength="200" required></label>
+      <label>Domicilio o lugar <input class="f" id="e-domicilio" maxlength="200" required></label>
       <label>Categoría <select class="f" id="e-categoria"></select></label>
     </div>
-    <label>Teléfono <input class="f" id="e-telefono" maxlength="30"></label>
+    <label>Teléfono <input class="f" id="e-telefono" maxlength="30" inputmode="tel"></label>
     <label>Detalle del reclamo <textarea class="f" id="e-detalle" maxlength="2000" required></textarea></label>
-    <div class="err" id="e-err"></div>
+    <div class="err" id="e-err" role="alert"></div>
     <div class="pie">
-      <button type="button" class="b2" onclick="document.getElementById('dlg-editar').close()">Cancelar</button>
-      <button type="submit" class="b1">Guardar cambios</button>
+      <button type="button" class="btn" onclick="document.getElementById('dlg-editar').close()">Cancelar</button>
+      <button type="submit" class="btn btn-filled">Guardar cambios</button>
     </div>
   </form>
 </dialog>
 
-<!-- Eliminar (solo admin) -->
-<dialog id="dlg-eliminar">
+<!-- Eliminar (solo administrador) -->
+<dialog id="dlg-eliminar" aria-labelledby="del-titulo">
   <div class="dlg">
-    <h3>Eliminar reclamo</h3>
-    <div id="del-texto"></div>
-    <div class="err" id="d-err"></div>
+    <h3 id="del-titulo">¿Eliminar este reclamo?</h3>
+    <p id="del-texto"></p>
+    <div class="err" id="d-err" role="alert"></div>
     <div class="pie">
-      <button class="b2" onclick="document.getElementById('dlg-eliminar').close()">Cancelar</button>
-      <button class="b1 red" onclick="confirmarEliminar()">Eliminar</button>
+      <button type="button" class="btn" onclick="document.getElementById('dlg-eliminar').close()">Cancelar</button>
+      <button type="button" class="btn btn-danger" onclick="confirmarEliminar()">Sí, eliminar</button>
     </div>
   </div>
 </dialog>
 
-<!-- Usuarios (solo admin) -->
-<dialog id="dlg-usuarios" class="ancho">
+<!-- Usuarios (solo administrador) -->
+<dialog id="dlg-usuarios" class="ancho" aria-labelledby="u-titulo">
   <div class="dlg">
-    <h3>Usuarios por dirección / área</h3>
-    <div class="info">Solo vos (administrador) ves esta lista. Cada área ve únicamente sus categorías, puede cargar reclamos nuevos y cambiar el estado de los suyos; no puede editar ni eliminar.</div>
+    <h3 id="u-titulo">Usuarios por dirección o área</h3>
+    <p class="info">Solo vos (administrador) ves esta lista. Cada área ve únicamente sus categorías, puede cargar reclamos nuevos y cambiar el estado de los suyos; no puede editar ni eliminar.</p>
     <div class="credenciales" id="u-credenciales" hidden>
       <strong id="u-cred-titulo">Credenciales</strong>
       <div class="fila-c">Usuario: <code id="u-cred-user"></code></div>
       <div class="fila-c">Contraseña: <code id="u-cred-pass" data-oculta="1">••••••••</code>
-        <button type="button" class="ib" onclick="alternarCred()" title="Mostrar / ocultar"><span class="material-symbols-outlined" id="u-cred-ojo">visibility</span></button>
-        <button type="button" class="ib" onclick="copiarCred()" title="Copiar contraseña"><span class="material-symbols-outlined">content_copy</span></button>
+        <button type="button" class="ib" onclick="alternarCred()" title="Mostrar u ocultar" aria-label="Mostrar u ocultar la contraseña"><span class="material-symbols-outlined" id="u-cred-ojo" aria-hidden="true">visibility</span></button>
+        <button type="button" class="ib" onclick="copiarCred()" title="Copiar contraseña" aria-label="Copiar contraseña"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button>
       </div>
-      <div class="info" style="color:inherit">Anotala o copiala ahora: por seguridad no se vuelve a mostrar (si se pierde, usá “Restablecer contraseña”).</div>
+      <p class="info" style="color:inherit">Anotala o copiala ahora: por seguridad no se vuelve a mostrar (si se pierde, usá «Restablecer contraseña»).</p>
     </div>
     <div class="u-tabla-wrap">
-      <table>
-        <thead><tr><th>Usuario</th><th>Área</th><th>Categorías y permisos</th><th>Contraseña</th><th>Acciones</th></tr></thead>
+      <table class="tabla">
+        <thead><tr><th scope="col">Usuario</th><th scope="col">Área</th><th scope="col">Categorías y permisos</th><th scope="col">Contraseña</th><th scope="col">Acciones</th></tr></thead>
         <tbody id="u-lista"></tbody>
       </table>
     </div>
     <hr>
-    <form onsubmit="guardarUsuario(event)" style="display:flex;flex-direction:column;gap:12px">
-      <strong id="u-form-titulo">Nuevo usuario</strong>
+    <form onsubmit="guardarUsuario(event)" style="display:flex;flex-direction:column;gap:16px">
+      <strong id="u-form-titulo" style="font-size:18px">Nuevo usuario</strong>
       <div class="fila">
         <label>Usuario
-          <input class="f" id="u-usuario" maxlength="30" placeholder="ej: medioambiente" autocomplete="off" required></label>
+          <input class="f" id="u-usuario" maxlength="30" placeholder="Ejemplo: medioambiente" autocomplete="off" required></label>
         <label>Contraseña
-          <div class="pass-wrap">
-            <input class="f" id="u-pass" type="password" maxlength="100" placeholder="mínimo 8 caracteres" autocomplete="new-password">
-            <button type="button" class="ojo" onclick="verPass('u-pass', this)" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined">visibility</span></button>
-          </div></label>
+          <span class="pass-wrap">
+            <input class="f" id="u-pass" type="password" maxlength="100" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+            <button type="button" class="ojo" data-ver-pass="u-pass" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
+          </span></label>
       </div>
       <label>Nombre del área
-        <input class="f" id="u-nombre" maxlength="80" placeholder="ej: Dirección de Medio Ambiente" required></label>
-      <div class="info">Categorías que puede ver</div>
+        <input class="f" id="u-nombre" maxlength="80" placeholder="Ejemplo: Dirección de Medio Ambiente" required></label>
+      <p class="info">Categorías que puede ver</p>
       <div class="checks" id="u-cats"></div>
-      <div class="err" id="u-err"></div>
+      <div class="err" id="u-err" role="alert"></div>
       <div class="pie">
-        <button type="button" class="b2" id="u-cancelar-edicion" onclick="nuevoUsuario()" hidden>Cancelar edición</button>
-        <button type="button" class="b2" onclick="document.getElementById('dlg-usuarios').close()">Cerrar</button>
-        <button type="submit" class="b1" id="u-guardar">Crear usuario</button>
+        <button type="button" class="btn" id="u-cancelar-edicion" onclick="nuevoUsuario()" hidden>Cancelar edición</button>
+        <button type="button" class="btn" onclick="document.getElementById('dlg-usuarios').close()">Cerrar</button>
+        <button type="submit" class="btn btn-filled" id="u-guardar">Crear usuario</button>
       </div>
     </form>
   </div>
 </dialog>
 
+<script src="/assets/felipe-ui.js"></script>
 <script>
   const COLORES = {
     "Cloacas": "#6d4c41", "Bacheo": "#f57c00", "Tránsito": "#d32f2f", "Salud": "#388e3c",
@@ -859,10 +413,11 @@
   };
   const COLORES_ESTADO = { "Pendiente": "#f57c00", "En curso": "#0288d1", "Resuelto": "#388e3c", "Rechazado": "#757575" };
   const colorDe = (c) => COLORES[c] || "#78909c";
-  const colorEstado = (e) => COLORES_ESTADO[e] || "#757575";
+  const CLASE_ESTADO = { "Pendiente": "s-pendiente", "En curso": "s-curso", "Resuelto": "s-resuelto", "Rechazado": "s-rechazado" };
+  const claseEstado = (e) => CLASE_ESTADO[e] || "s-rechazado";
   const $ = (id) => document.getElementById(id);
 
-  let sesion = null, datos = [], stats = null, categorias = [], estados = [];
+  let sesion = null, datos = [], stats = null, categorias = [], estados = [], filtroEstado = "";
   let editandoId = null, eliminandoId = null, estadoId = null, usuarios = [], editandoUsuarioId = null;
   const esAdmin = () => sesion && sesion.rol === "admin";
 
@@ -885,13 +440,13 @@
 
   function mostrarLogin() {
     sesion = null;
-    $("login").hidden = false; $("app").hidden = true; $("acciones-header").hidden = true; $("quien").hidden = true;
+    $("login").hidden = false; $("app").hidden = true; $("acciones-header").hidden = true;
+    $("quien").textContent = "Municipalidad de Valle Viejo"; $("quien").title = "";
     $("l-pass").value = "";
   }
 
   function mostrarApp() {
     $("login").hidden = true; $("app").hidden = false; $("acciones-header").hidden = false;
-    $("quien").hidden = false;
     const cats = sesion.categorias || [];
     $("quien").textContent = esAdmin()
       ? "Administrador — acceso total"
@@ -941,36 +496,33 @@
       const lista = esAdmin() ? categorias : sesion.categorias;
       for (const c of lista) fc.add(new Option(c, c));
     }
-    const fe = $("filtro-estado");
-    if (fe.options.length <= 1) for (const e of estados) fe.add(new Option(e, e));
     const ec = $("e-categoria");
     if (!ec.options.length) for (const c of categorias) ec.add(new Option(c, c));
-    const se = $("s-estado");
-    if (!se.options.length) for (const e of estados) se.add(new Option(e, e));
+    const se = $("s-estados");
+    if (!se.children.length) for (const e of estados) {
+      const inp = el("input", { type: "radio", name: "s-estado", value: e });
+      se.appendChild(el("label", { className: claseEstado(e) }, [inp, el("span", { textContent: e })]));
+    }
+  }
+
+  function renderChipsEstado() {
+    const cont = $("chips-estado");
+    cont.replaceChildren();
+    const porEstado = stats ? Object.fromEntries(stats.porEstado.map((e) => [e.estado, e.total])) : {};
+    const items = [["", "Todos", stats ? stats.total : datos.length], ...estados.map((e) => [e, e, porEstado[e] || 0])];
+    for (const [valor, lbl, num] of items) {
+      const b = el("button", { type: "button", className: "fchip st " + (valor ? claseEstado(valor) : "") }, [
+        el("span", { className: "dot" }), lbl, el("span", { className: "n", textContent: String(num) }),
+      ]);
+      b.setAttribute("aria-pressed", String(filtroEstado === valor));
+      b.onclick = () => { filtroEstado = valor; renderChipsEstado(); render(); };
+      cont.appendChild(b);
+    }
   }
 
   function renderStats() {
-    const cards = $("cards");
-    cards.replaceChildren();
+    renderChipsEstado();
     if (!stats) return;
-    const porEstado = Object.fromEntries(stats.porEstado.map((e) => [e.estado, e.total]));
-    const items = [
-      ["Total", stats.total, "inbox", "#00658e", ""],
-      ["Pendientes", porEstado["Pendiente"] || 0, "schedule", COLORES_ESTADO["Pendiente"], "Pendiente"],
-      ["En curso", porEstado["En curso"] || 0, "engineering", COLORES_ESTADO["En curso"], "En curso"],
-      ["Resueltos", porEstado["Resuelto"] || 0, "task_alt", COLORES_ESTADO["Resuelto"], "Resuelto"],
-      ["Rechazados", porEstado["Rechazado"] || 0, "block", COLORES_ESTADO["Rechazado"], "Rechazado"],
-    ];
-    for (const [lbl, num, icono, color, filtro] of items) {
-      const ico = el("div", { className: "ico" }, [el("span", { className: "material-symbols-outlined", textContent: icono })]);
-      ico.style.background = color;
-      const c = el("div", { className: "card click", title: "Filtrar por este estado" }, [
-        ico,
-        el("div", {}, [el("div", { className: "num", textContent: String(num) }), el("div", { className: "lbl", textContent: lbl })]),
-      ]);
-      c.onclick = () => { $("filtro-estado").value = filtro; render(); };
-      cards.appendChild(c);
-    }
 
     // Por categoría (clic = filtrar la tabla)
     const cat = $("chart-cat");
@@ -980,13 +532,12 @@
     for (const c of stats.porCategoria) {
       const fill = el("div", { className: "fill" });
       fill.style.width = (c.total / max * 100) + "%";
-      fill.style.background = colorDe(c.categoria);
-      const fila = el("div", { className: "barra", title: "Filtrar por esta categoría" }, [
+      const fila = el("button", { type: "button", className: "barra st", title: "Filtrar por esta categoría" }, [
         el("span", { className: "nombre", textContent: c.categoria }),
         el("div", { className: "track" }, [fill]),
         el("span", { className: "n", textContent: String(c.total) }),
       ]);
-      fila.onclick = () => { $("filtro-cat").value = c.categoria; render(); };
+      fila.onclick = () => { $("filtro-cat").value = c.categoria; render(); $("buscar").scrollIntoView({ behavior: "smooth", block: "start" }); };
       cat.appendChild(fila);
     }
 
@@ -1007,20 +558,29 @@
       col.style.height = (s.total / maxD * 120) + "px";
       cont.appendChild(el("div", { className: "dia" }, [
         el("span", { className: "v", textContent: s.total ? String(s.total) : "" }), col,
-        el("span", { textContent: s.etiqueta }),
+        el("span", { className: "lbl", textContent: s.etiqueta }),
       ]));
     }
     dias.appendChild(cont);
   }
 
-  function celda(tr, texto, clase) {
-    tr.appendChild(el("td", { textContent: texto == null ? "" : String(texto), className: clase || "" }));
+  // En pantallas chicas cada fila se muestra como una ficha: data-label es el título de cada dato
+  function rotular(td, etiqueta) { td.setAttribute("data-label", etiqueta); return td; }
+  function celda(tr, texto, clase, etiqueta) {
+    const td = el("td", { textContent: texto == null ? "" : String(texto), className: clase || "" });
+    if (etiqueta) rotular(td, etiqueta);
+    tr.appendChild(td);
+  }
+
+  function limpiarFiltros() {
+    $("buscar").value = ""; $("filtro-cat").value = ""; filtroEstado = "";
+    renderChipsEstado(); render();
   }
 
   function render() {
     const q = $("buscar").value.trim().toLowerCase();
     const cat = $("filtro-cat").value;
-    const est = $("filtro-estado").value;
+    const est = filtroEstado;
     const lista = datos.filter((r) =>
       (!cat || r.categoria === cat) && (!est || r.estado === est) &&
       (!q || [r.numero, r.nombre, r.dni, r.domicilio, r.detalle, r.telefono, r.categoria, r.estado].join(" ").toLowerCase().includes(q)));
@@ -1028,38 +588,42 @@
     tbody.replaceChildren();
     for (const r of lista) {
       const tr = document.createElement("tr");
+      tr.className = "clic";
+      tr.title = "Ver y cambiar el estado";
+      tr.onclick = (ev) => { if (!ev.target.closest("button, a")) abrirEstado(r); };
       const tdN = el("td", { className: "nowrap" }, [
         el("strong", { textContent: "N° " + r.numero }),
         el("div", { className: "sec", textContent: r.fecha }),
         el("span", { className: "via", textContent: r.cargado_por ? "Funcionario" : (r.via_audio ? "Audio" : "Texto"), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
       ]);
-      tr.appendChild(tdN);
+      tr.appendChild(rotular(tdN, "Reclamo"));
 
-      const chipE = el("span", { className: "chip", textContent: r.estado });
-      chipE.style.background = colorEstado(r.estado);
+      const chipE = el("span", { className: "chip " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]);
       const tdE = el("td", {}, [chipE]);
-      if (r.respuesta) tdE.appendChild(el("div", { className: "resp", textContent: "💬 " + r.respuesta }));
-      tr.appendChild(tdE);
+      if (r.respuesta) tdE.appendChild(el("div", { className: "resp", title: "Comentario enviado al vecino" }, [
+        el("span", { className: "material-symbols-outlined", textContent: "chat" }), el("span", { textContent: r.respuesta }),
+      ]));
+      tr.appendChild(rotular(tdE, "Estado"));
 
-      const chip = el("span", { className: "chip", textContent: r.categoria });
-      chip.style.background = colorDe(r.categoria);
-      tr.appendChild(el("td", {}, [chip]));
+      const dotC = el("span", { className: "dot" });
+      dotC.style.background = colorDe(r.categoria);
+      tr.appendChild(rotular(el("td", {}, [el("span", { className: "chip cat" }, [dotC, r.categoria])]), "Categoría"));
       const tdS = el("td", {}, [el("div", { textContent: r.nombre })]);
       tdS.appendChild(el("div", { className: "sec", textContent: "DNI " + r.dni }));
-      if (r.telefono) tdS.appendChild(el("div", { className: "sec", textContent: "📞 " + r.telefono }));
-      tr.appendChild(tdS);
-      celda(tr, r.domicilio);
-      celda(tr, r.detalle, "detalle");
+      if (r.telefono) tdS.appendChild(el("div", { className: "sec", textContent: "Tel. " + r.telefono }));
+      tr.appendChild(rotular(tdS, "Vecino"));
+      celda(tr, r.domicilio, "", "Domicilio");
+      celda(tr, r.detalle, "detalle", "Detalle");
 
       // Todos pueden cambiar el estado; editar y eliminar solo el admin
       const acc = el("div", { className: "acciones" });
-      const bEs = el("button", { className: "ib estado", title: "Cambiar estado" }, [el("span", { className: "material-symbols-outlined", textContent: "published_with_changes" })]);
+      const bEs = el("button", { className: "ib estado st", title: "Cambiar estado", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "published_with_changes" })]);
       bEs.onclick = () => abrirEstado(r);
       acc.appendChild(bEs);
       if (esAdmin()) {
-        const bEd = el("button", { className: "ib", title: "Editar reclamo" }, [el("span", { className: "material-symbols-outlined", textContent: "edit" })]);
+        const bEd = el("button", { className: "ib st", title: "Editar reclamo", ariaLabel: "Editar reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "edit" })]);
         bEd.onclick = () => abrirEditar(r);
-        const bDel = el("button", { className: "ib del", title: "Eliminar reclamo" }, [el("span", { className: "material-symbols-outlined", textContent: "delete" })]);
+        const bDel = el("button", { className: "ib del st", title: "Eliminar reclamo", ariaLabel: "Eliminar reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "delete" })]);
         bDel.onclick = () => abrirEliminar(r);
         acc.appendChild(bEd); acc.appendChild(bDel);
       }
@@ -1100,8 +664,11 @@
         categoria: $("n-categoria").value, telefono: $("n-telefono").value, detalle: $("n-detalle").value,
       });
       $("dlg-nuevo").close();
-      alert("Reclamo guardado. N° de reclamo: " + j.numero + "\nInformáselo al ciudadano para que pueda consultarlo.");
       cargar();
+      await FelipeUI.informar({
+        titulo: "Reclamo guardado", destacado: "N° " + j.numero,
+        texto: "Informale este número al vecino para que pueda consultar su reclamo por WhatsApp.",
+      });
     } catch (e) { $("n-err").textContent = e.message; }
   }
 
@@ -1109,7 +676,7 @@
   function abrirEstado(r) {
     estadoId = r.id;
     $("s-titulo").textContent = "Estado del reclamo N° " + r.numero;
-    $("s-estado").value = r.estado;
+    for (const inp of document.querySelectorAll('input[name="s-estado"]')) inp.checked = inp.value === r.estado;
     $("s-respuesta").value = r.respuesta || "";
     $("s-ultimo").textContent = r.estado_fecha ? `Último cambio: ${r.estado_fecha}${r.estado_por ? " — " + r.estado_por : ""}` : "";
     $("s-err").textContent = "";
@@ -1119,7 +686,7 @@
   async function guardarEstado(ev) {
     ev.preventDefault();
     try {
-      await enviar("/api/reclamos/" + estadoId + "/estado", "PATCH", { estado: $("s-estado").value, respuesta: $("s-respuesta").value });
+      await enviar("/api/reclamos/" + estadoId + "/estado", "PATCH", { estado: (document.querySelector('input[name="s-estado"]:checked') || {}).value, respuesta: $("s-respuesta").value });
       $("dlg-estado").close(); cargar();
     } catch (e) { $("s-err").textContent = e.message; }
   }
@@ -1192,8 +759,10 @@
       const bDel = el("button", { className: "ib del", title: "Eliminar usuario" }, [el("span", { className: "material-symbols-outlined", textContent: "delete" })]);
       bDel.onclick = () => eliminarUsuario(u);
 
-      const cats = el("div", { className: "perm" }, u.categorias.map((cat) => { const s = el("span", { textContent: cat }); s.style.background = colorDe(cat); s.style.color = "#fff"; return s; }));
-      const perms = el("div", { className: "perm" }, PERMISOS_AREA.map(([t, ok]) => el("span", { className: ok ? "" : "no", textContent: (ok ? "✓ " : "✗ ") + t })));
+      const cats = el("div", { className: "perm" }, u.categorias.map((cat) => el("span", { className: "cat", textContent: cat })));
+      const perms = el("div", { className: "perm" }, PERMISOS_AREA.map(([t, ok]) => el("span", { className: ok ? "" : "no" }, [
+        el("span", { className: "material-symbols-outlined", textContent: ok ? "check" : "close" }), t,
+      ])));
       lista.appendChild(el("tr", {}, [
         el("td", {}, [el("strong", { textContent: u.usuario }), el("div", { className: "sec", textContent: "Creado " + (u.creado || "") })]),
         el("td", { textContent: u.nombre }),
@@ -1223,24 +792,20 @@
     $("u-cred-ojo").textContent = oculta ? "visibility_off" : "visibility";
   }
   async function copiarCred() {
-    try { await navigator.clipboard.writeText(credPass); alert("Contraseña copiada."); }
-    catch (e) { alert("No se pudo copiar. Mostrala con el ojito y copiala a mano."); }
+    try { await navigator.clipboard.writeText(credPass); FelipeUI.avisar("Contraseña copiada."); }
+    catch (e) { FelipeUI.avisar("No se pudo copiar. Mostrala con el ojito y copiala a mano."); }
   }
   async function restablecerClave(u) {
-    if (!confirm(`¿Generar una contraseña nueva para "${u.usuario}"? La anterior dejará de funcionar.`)) return;
+    const ok = await FelipeUI.confirmar({
+      titulo: "¿Generar una contraseña nueva?",
+      texto: `Se crea una contraseña nueva para «${u.usuario}». La anterior deja de funcionar.`,
+      aceptar: "Sí, generar",
+    });
+    if (!ok) return;
     try {
       const j = await enviar("/api/reclamos-usuarios/" + u.id + "/restablecer", "POST");
       mostrarCredenciales("Nueva contraseña de " + u.nombre, j.usuario, j.password);
     } catch (e) { $("u-err").textContent = e.message; }
-  }
-
-  // ── Ojito de contraseña ──
-  function verPass(id, btn) {
-    const inp = $(id);
-    const mostrar = inp.type === "password";
-    inp.type = mostrar ? "text" : "password";
-    btn.firstElementChild.textContent = mostrar ? "visibility_off" : "visibility";
-    btn.title = mostrar ? "Ocultar contraseña" : "Mostrar contraseña";
   }
 
   function marcarCats(sel) {
@@ -1283,29 +848,17 @@
   }
 
   async function eliminarUsuario(u) {
-    if (!confirm(`¿Eliminar el usuario "${u.usuario}" (${u.nombre})? Perderá el acceso de inmediato.`)) return;
+    const ok = await FelipeUI.confirmar({
+      titulo: "¿Eliminar este usuario?",
+      texto: `«${u.usuario}» (${u.nombre}) va a perder el acceso de inmediato.`,
+      aceptar: "Sí, eliminar", peligro: true,
+    });
+    if (!ok) return;
     try { await enviar("/api/reclamos-usuarios/" + u.id, "DELETE"); nuevoUsuario(); await cargarUsuarios(); }
     catch (e) { $("u-err").textContent = e.message; }
   }
 
   iniciar();
-
-  // ── Tema claro/oscuro (sincronizado con dashboard) ─────────
-  (function initTemaR() {
-    const guardado = localStorage.getItem('felipe_theme') || 'light';
-    document.documentElement.setAttribute('data-theme', guardado);
-    const icon = document.getElementById('theme-icon-r');
-    if (icon) icon.textContent = guardado === 'dark' ? 'light_mode' : 'dark_mode';
-  })();
-
-  window.alternarTemaR = function() {
-    const actual = document.documentElement.getAttribute('data-theme') || 'light';
-    const nuevo  = actual === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('felipe_theme', nuevo);
-    document.documentElement.setAttribute('data-theme', nuevo);
-    const icon = document.getElementById('theme-icon-r');
-    if (icon) icon.textContent = nuevo === 'dark' ? 'light_mode' : 'dark_mode';
-  };
 </script>
 </body>
 </html>
