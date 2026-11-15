@@ -18,6 +18,54 @@
     .slot:empty { display: none; }
     #status-pill { min-height: 40px; padding: 0 16px 0 12px; font-size: 15px; }
 
+    /* ── Menú lateral (solo este panel) ── */
+    .shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+    .nav {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px; padding: 20px 12px 16px;
+      background: var(--md-sys-color-surface-container);
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .nav-marca { display: flex; align-items: center; gap: 12px; padding: 0 8px 12px; }
+    .nav-titulo { font-size: 22px; line-height: 28px; font-weight: 500; }
+    .nav-sub { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .nav > .etiqueta { align-self: flex-start; margin: 0 8px 12px; }
+    .nav-lista { display: flex; flex-direction: column; gap: 4px; }
+    .nav-grupo { margin: 20px 16px 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    .nav-pie { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px;
+      border: 0; border-radius: var(--md-sys-shape-full); background: transparent;
+      color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: 16px; font-weight: 500;
+      text-align: left; text-decoration: none; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--md-sys-color-surface-container-high); }
+    .nav-item[aria-current="page"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .nav-item:focus-visible { outline-offset: -3px; }
+    .topbar { display: none; }
+    .scrim { display: none; }
+    .head-acc { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+
+    /* Pantallas chicas: el menú se abre como panel que se desliza desde la izquierda */
+    @media (max-width: 1023px) {
+      .shell { display: block; }
+      .topbar {
+        display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20;
+        min-height: 64px; padding: 8px 12px;
+        background: var(--md-sys-color-surface-container); border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .topbar-titulo { font-size: 22px; font-weight: 500; }
+      .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .4); }
+      .scrim[hidden] { display: none; }
+      .nav {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; width: min(300px, 86vw); height: auto;
+        border-right: 0; box-shadow: var(--md-sys-elevation-shadow-3);
+        transform: translateX(-100%); visibility: hidden;
+        transition: transform 250ms var(--md-sys-motion-easing), visibility 0s linear 250ms;
+      }
+      .nav.abierto { transform: none; visibility: visible; transition: transform 250ms var(--md-sys-motion-easing), visibility 0s; }
+    }
+
     .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px 16px; flex-wrap: wrap; }
     .page-title { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0; }
     .page-head .s-sub { margin: 0; }
@@ -98,46 +146,50 @@
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
-<header class="appbar">
-  <div class="appbar-in">
-    <div class="brand">
+<div class="shell">
+  <!-- Barra mínima: solo en pantallas chicas, para abrir el menú -->
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="nav-abrir" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu-lateral">
+      <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+    </button>
+    <span class="topbar-titulo">Felipe</span>
+  </header>
+  <div class="scrim" id="nav-scrim" hidden></div>
+
+  <aside class="nav" id="menu-lateral" aria-label="Menú principal">
+    <div class="nav-marca">
       <div class="brand-logo"><span class="material-symbols-outlined" aria-hidden="true">forum</span></div>
       <div class="brand-txt">
-        <h1>Felipe</h1>
-        <p>Consultas de vecinos · Valle Viejo</p>
+        <p class="nav-titulo">Felipe</p>
+        <p class="nav-sub">Consultas de vecinos · Valle Viejo</p>
       </div>
     </div>
-    <nav class="appbar-actions" aria-label="Acciones del panel">
-      <div class="etiqueta" id="status-pill" role="status">
-        <span class="material-symbols-outlined" id="status-icon" aria-hidden="true">sync</span>
-        <span id="status-text">Conectando…</span>
-      </div>
-      <a class="btn btn-tonal con-icono" href="/reclamos" title="Ver los reclamos cargados">
-        <span class="material-symbols-outlined" aria-hidden="true">campaign</span> Reclamos
-      </a>
-      <button type="button" class="icon-btn" id="refresh-btn" onclick="refrescarManual()" title="Actualizar los datos ahora" aria-label="Actualizar los datos ahora">
-        <span class="material-symbols-outlined" id="refresh-icon" aria-hidden="true">refresh</span>
-      </button>
-      <details class="menu">
-        <summary class="icon-btn" title="Más opciones" aria-label="Más opciones"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></summary>
-        <div class="menu-list">
-          <a class="menu-item" href="/api/export/csv" title="Descargar el historial de consultas para abrirlo en Excel">
-            <span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar historial (Excel)
-          </a>
-          <a class="menu-item" href="/api/backup/descargar" title="Descargar una copia de seguridad completa de la base de datos">
-            <span class="material-symbols-outlined" aria-hidden="true">backup</span> Copia de seguridad
-          </a>
-          <button type="button" class="menu-item" data-alternar-tema>
-            <span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span>
-          </button>
-        </div>
-      </details>
-      <form method="POST" action="/logout" style="margin:0">
-        <button type="submit" class="btn con-icono" title="Cerrar sesión"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
-      </form>
+    <div class="etiqueta" id="status-pill" role="status">
+      <span class="material-symbols-outlined" id="status-icon" aria-hidden="true">sync</span>
+      <span id="status-text">Conectando…</span>
+    </div>
+
+    <nav class="nav-lista" aria-label="Secciones">
+      <a class="nav-item" href="/" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Resumen</a>
+      <a class="nav-item" href="/reclamos" title="Ver los reclamos cargados"><span class="material-symbols-outlined" aria-hidden="true">campaign</span> Reclamos</a>
     </nav>
-  </div>
-</header>
+
+    <p class="nav-grupo">Herramientas</p>
+    <div class="nav-lista">
+      <a class="nav-item" href="/api/export/csv" title="Descargar el historial de consultas para abrirlo en Excel"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar historial</a>
+      <a class="nav-item" href="/api/backup/descargar" title="Descargar una copia de seguridad completa de la base de datos"><span class="material-symbols-outlined" aria-hidden="true">backup</span> Copia de seguridad</a>
+    </div>
+
+    <div class="nav-pie">
+      <button type="button" class="nav-item" data-alternar-tema>
+        <span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span>
+      </button>
+      <form method="POST" action="/logout" style="margin:0">
+        <button type="submit" class="nav-item" title="Cerrar sesión"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
+      </form>
+    </div>
+  </aside>
+
 
 <main id="contenido" class="page">
   <div id="aviso-desconexion" class="banner" hidden>
@@ -148,10 +200,15 @@
 
   <div class="page-head">
     <div>
-      <h2 class="page-title">Resumen de consultas</h2>
+      <h1 class="page-title">Resumen de consultas</h1>
       <p class="s-sub">Los datos se actualizan solos cada 30 segundos.</p>
     </div>
-    <p class="s-sub" id="updated">Cargando información…</p>
+    <div class="head-acc">
+      <p class="s-sub" id="updated">Cargando información…</p>
+      <button type="button" class="btn btn-tonal con-icono" id="refresh-btn" onclick="refrescarManual()" title="Actualizar los datos ahora">
+        <span class="material-symbols-outlined" id="refresh-icon" aria-hidden="true">refresh</span> Actualizar
+      </button>
+    </div>
   </div>
 
   <!-- Tarjetas fijas de alerta: con casos pendientes suben arriba de todo; sin pendientes quedan debajo de los gráficos -->
@@ -230,6 +287,7 @@
     </div>
   </section>
 </main>
+</div>
 
 <script src="/assets/felipe-ui.js"></script>
 <script>
@@ -718,6 +776,28 @@
       }
     });
   }
+
+  // ── Menú lateral: en pantallas chicas se abre y cierra como un panel ──
+  (function () {
+    const nav = $("menu-lateral"), btn = $("nav-abrir"), scrim = $("nav-scrim"), contenido = $("contenido");
+    const chico = window.matchMedia("(max-width: 1023px)");
+    function abrir() {
+      nav.classList.add("abierto"); scrim.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      if ("inert" in contenido) contenido.inert = true;
+      nav.querySelector(".nav-item").focus();
+    }
+    function cerrar(devolverFoco) {
+      nav.classList.remove("abierto"); scrim.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      if ("inert" in contenido) contenido.inert = false;
+      if (devolverFoco) btn.focus();
+    }
+    btn.addEventListener("click", abrir);
+    scrim.addEventListener("click", () => cerrar(true));
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && nav.classList.contains("abierto")) cerrar(true); });
+    chico.addEventListener("change", (ev) => { if (!ev.matches) cerrar(false); });
+  })();
 
   // ── Iniciar y auto-refrescar cada 30 s ───────────────────────
   cargar();
