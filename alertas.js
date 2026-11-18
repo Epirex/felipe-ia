@@ -11,13 +11,14 @@ const ALERT_EMAIL_TO  = process.env.ALERT_EMAIL_TO; // A quién llega la alerta
 const ultimaAlertaPorTipo = new Map();
 const THROTTLE_MS = 10 * 60 * 1000;
 
-async function notificarAlerta(tipo, mensaje, logger) {
-  if (!RESEND_API_KEY || !ALERT_EMAIL_TO) return;
+// opciones (opcional): { asunto, html } para personalizar el correo. Devuelve true si se envió.
+async function notificarAlerta(tipo, mensaje, logger, opciones = {}) {
+  if (!RESEND_API_KEY || !ALERT_EMAIL_TO) return false;
 
   const ultimo = ultimaAlertaPorTipo.get(tipo) || 0;
   if (Date.now() - ultimo < THROTTLE_MS) {
     if (logger) logger.warn(`[Alertas] '${tipo}' rate-limited, ignorando.`);
-    return;
+    return false;
   }
 
   try {
@@ -30,21 +31,24 @@ async function notificarAlerta(tipo, mensaje, logger) {
       body: JSON.stringify({
         from: "Felipe Bot <onboarding@resend.dev>",
         to:   [ALERT_EMAIL_TO],
-        subject: `[Alerta] Felipe — ${tipo.toUpperCase()}`,
+        subject: opciones.asunto || `[Alerta] Felipe — ${tipo.toUpperCase()}`,
         text: mensaje,
-        html: `<h3>⚠️ Alerta del Bot — Municipio de Valle Viejo</h3><p>${mensaje}</p>`,
+        html: opciones.html || `<h3>⚠️ Alerta del Bot — Municipio de Valle Viejo</h3><p>${mensaje}</p>`,
       }),
     });
 
     if (res.ok) {
       ultimaAlertaPorTipo.set(tipo, Date.now());
       if (logger) logger.info(`[Alertas] Correo enviado exitosamente (${tipo})`);
+      return true;
     } else {
       const body = await res.text();
       if (logger) logger.error(`[Alertas] Error de Resend (${res.status}): ${body}`);
+      return false;
     }
   } catch (err) {
     if (logger) logger.error(`[Alertas] Excepción enviando correo: ${err.message}`);
+    return false;
   }
 }
 

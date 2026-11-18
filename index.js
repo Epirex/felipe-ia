@@ -29,6 +29,7 @@ const { iniciarPanel }     = require("./panel");
 const botState             = require("./state");
 const { notificarAlerta }  = require("./alertas");
 const { iniciarBackups }    = require("./backup");
+const clima                = require("./clima");
 const { transcribirAudio, transcripcionDisponible, MAX_SEGUNDOS_AUDIO } = require("./transcripcion");
 
 // ── Configuración ────────────────────────────────────────────
@@ -431,6 +432,12 @@ async function enviarRespuesta(sock, jid, respuesta) {
     await sock.sendMessage(jid, {
       text: "📲 *¡Agendá mi número!* Así vas a poder ver mis *estados*, donde publico novedades del municipio, y no te perdés ninguna.",
     });
+    // Si el SMN tiene una alerta (amarilla/naranja/roja) para Valle Viejo, avisarle al vecino (una vez por conversación)
+    const avisoClima = clima.mensajeParaVecino(jid);
+    if (avisoClima) {
+      await new Promise((r) => setTimeout(r, 600));
+      await sock.sendMessage(jid, { text: avisoClima });
+    }
     return;
   }
 
@@ -934,6 +941,7 @@ async function iniciarBot(intentosReconexion = 0) {
   if (!panelIniciado) {
     iniciarPanel(logger);
     iniciarBackups(logger, notificarAlerta);
+    clima.iniciarClima(logger, notificarAlerta);
     panelIniciado = true;
   }
 }

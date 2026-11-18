@@ -27,6 +27,7 @@ const {
 } = require("./db");
 const { crearRouterReclamos } = require("./reclamosPanel");
 const botState = require("./state");
+const clima    = require("./clima");
 
 // ── Configuración ─────────────────────────────────────────────
 // Definí ADMIN_USER y ADMIN_PASS en las variables de entorno de Railway.
@@ -281,6 +282,11 @@ app.get("/api/status", (req, res) => {
     motivoDesconexion: botState.motivoDesconexion,
     sesionCerrada: botState.sesionCerrada
   });
+});
+
+// ── API: alertas meteorológicas del SMN para la zona ─────────
+app.get("/api/clima", (req, res) => {
+  res.json(clima.resumenPanel());
 });
 
 // ── API: estadísticas completas ───────────────────────────────

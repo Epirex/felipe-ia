@@ -140,6 +140,28 @@
     .alerta .btn-accion { background: var(--acento); color: var(--sobre-acento); }
     .alerta .btn-outlined { color: inherit; border-color: currentColor; }
     .hist { margin-top: 16px; }
+
+    /* Alerta meteorológica del SMN: colores oficiales de nivel (iguales en tema claro y oscuro) */
+    .clima { border-radius: var(--md-sys-shape-large); overflow: hidden; border: 2px solid var(--nivel); background: var(--md-sys-color-surface-container-lowest); }
+    .clima.amarilla, .clima-item.amarilla { --nivel: #f1c40f; --sobre-nivel: #1d1b16; }
+    .clima.naranja,  .clima-item.naranja  { --nivel: #e67e22; --sobre-nivel: #1d1b16; }
+    .clima.roja,     .clima-item.roja     { --nivel: #c0392b; --sobre-nivel: #ffffff; }
+    .clima-cab { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 14px 24px; background: var(--nivel); color: var(--sobre-nivel); }
+    .clima-cab .material-symbols-outlined { font-size: 28px; }
+    .clima-cab h2 { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: .02em; }
+    .clima-cab .cuando { margin-left: auto; font-size: 15px; font-weight: 500; }
+    .clima-cuerpo { padding: 4px 24px 20px; }
+    .clima-item { padding: 14px 0 0; }
+    .clima-item + .clima-item { margin-top: 14px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .clima-chip { display: inline-block; padding: 2px 10px; border-radius: var(--md-sys-shape-full); font-size: 14px; font-weight: 700; background: var(--nivel); color: var(--sobre-nivel); }
+    .clima-item h3 { display: inline; margin-left: 8px; font-size: 18px; line-height: 26px; font-weight: 500; }
+    .clima-vig { margin-top: 6px; font-size: 16px; font-weight: 500; }
+    .clima-desc { margin-top: 4px; font-size: 15px; line-height: 22px; color: var(--md-sys-color-on-surface-variant); }
+    .clima-fuente { margin-top: 6px; font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
+    .clima-fuente a { color: var(--md-sys-color-primary); }
+    .clima-ok { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; border-radius: var(--md-sys-shape-large); border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-lowest); font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
+    .clima-ok .material-symbols-outlined { color: var(--md-sys-color-success); }
+    @media (max-width: 680px) { .clima-cab, .clima-cuerpo { padding-left: 16px; padding-right: 16px; } .clima-cab .cuando { margin-left: 0; } }
     .hist > summary { min-height: 48px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; font-weight: 500; }
   </style>
 </head>
@@ -210,6 +232,9 @@
       </button>
     </div>
   </div>
+
+  <!-- Alerta meteorológica del SMN para Valle Viejo (siempre arriba de todo) -->
+  <div id="alerta-clima" class="slot" role="region" aria-label="Alertas meteorológicas"></div>
 
   <!-- Tarjetas fijas de alerta: con casos pendientes suben arriba de todo; sin pendientes quedan debajo de los gráficos -->
   <div id="alertas-violencia" class="slot"></div>
@@ -693,7 +718,7 @@
     const { salud, violencia } = TARJETAS_ALERTA;
     const arriba = [violencia, salud].filter((t) => t.pend).map((t) => t.el());
     const abajo = [salud, violencia].filter((t) => !t.pend).map((t) => t.el());
-    if (arriba.length) document.querySelector(".page-head").after(...arriba);
+    if (arriba.length) $("alerta-clima").after(...arriba);
     if (abajo.length) document.querySelector(".row-charts").after(...abajo);
   }
 
@@ -801,6 +826,48 @@
 
   // ── Iniciar y auto-refrescar cada 30 s ───────────────────────
   cargar();
+  // ── Alerta meteorológica del SMN ─────────────────────────────
+  function horaCorta(ms) {
+    return ms ? new Date(ms).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires" }) : "";
+  }
+  async function cargarClima() {
+    const el = $("alerta-clima");
+    try {
+      const r = await fetch("/api/clima");
+      if (!r.ok) return;
+      const d = await r.json();
+      const consultado = d.ultimaConsulta ? `Consultado a las ${horaCorta(d.ultimaConsulta)}` : "Todavía no se pudo consultar";
+      if (!d.alertas.length) {
+        el.innerHTML = `<div class="clima-ok"><span class="material-symbols-outlined" aria-hidden="true">${d.error && !d.ultimaConsulta ? "cloud_off" : "partly_cloudy_day"}</span>
+          <span>Sin alertas meteorológicas del SMN para ${escapeHtml(d.zona)}.</span><span>· ${escapeHtml(consultado)}</span></div>`;
+        return;
+      }
+      const orden = { amarilla: 1, naranja: 2, roja: 3 };
+      const peor = d.alertas.reduce((m, a) => (orden[a.color] > orden[m.color] ? a : m));
+      const ahora = d.alertas.some((a) => a.vigenteAhora);
+      el.innerHTML = `<section class="clima ${peor.color}" aria-labelledby="h-clima">
+        <div class="clima-cab">
+          <span class="material-symbols-outlined" aria-hidden="true">thunderstorm</span>
+          <h2 id="h-clima">ALERTA ${escapeHtml(peor.colorNombre)} · ${escapeHtml(d.zona)}</h2>
+          <span class="cuando">${ahora ? "Vigente ahora" : "Próxima"} · ${escapeHtml(consultado)}</span>
+        </div>
+        <div class="clima-cuerpo">${d.alertas.map((a) => `
+          <div class="clima-item ${a.color}">
+            <span class="clima-chip">${escapeHtml(a.colorNombre)}</span><h3>${escapeHtml(a.evento)}</h3>
+            <p class="clima-vig">${a.vigenteAhora ? "Vigente · " : "Próxima · "}${escapeHtml(a.vigencia)}</p>
+            <p class="clima-desc">${escapeHtml(a.descripcion)}</p>
+            <p class="clima-fuente">Fuente: SMN, emitida el ${escapeHtml(a.emitida)} · <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Ver XML CAP</a></p>
+          </div>`).join("")}
+          <p class="clima-fuente" style="margin-top:14px">Felipe se lo avisa a los vecinos que le escriben.</p>
+        </div>
+      </section>`;
+    } catch (e) {
+      console.error("No se pudo cargar el clima", e);
+    }
+  }
+
+  cargarClima();
+  setInterval(cargarClima, 60000);
   cargarAlertasSalud();
   setInterval(cargar, 30000);
   setInterval(cargarAlertasSalud, 30000);

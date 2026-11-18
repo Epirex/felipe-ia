@@ -55,6 +55,19 @@ Para que el bot funcione 24/7 en producción (Railway), debés configurar las si
 | `BACKUP_DIAS` | (Opcional) Cuántos backups diarios conservar. Por defecto `14`. |
 | `BACKUP_DIR` | (Opcional) Carpeta de los backups. Por defecto `backups/` junto a la base (dentro del volumen). |
 | `BACKUP_DESACTIVADO` | (Opcional) `1` para apagar los backups automáticos. |
+| `SMN_INTERVALO_MIN` | (Opcional) Cada cuántos minutos consultar las alertas del SMN. Por defecto `15` (mínimo 10). |
+| `SMN_PUNTOS` | (Opcional) Puntos `lat,lon;lat,lon` que representan al municipio. Por defecto, San Isidro (Valle Viejo) y alrededores. |
+| `SMN_ZONA_TEXTO` | (Opcional) Texto que se busca en la zona de los avisos de corto plazo. Por defecto `VALLE VIEJO`. |
+| `SMN_PROVINCIA` | (Opcional) Provincia de los avisos a corto plazo que se abren. Por defecto `CATAMARCA`. |
+| `SMN_DESACTIVADO` | (Opcional) `1` para apagar las alertas meteorológicas. |
+
+### Alertas meteorológicas del SMN
+Cada 15 minutos Felipe lee el feed oficial de alertas del SMN (`https://ssl.smn.gob.ar/CAP/AR.php`) y los archivos CAP de cada alerta. Si alguna alerta **amarilla, naranja o roja** (o un aviso a corto plazo) afecta a Valle Viejo:
+- Al vecino que inicia la conversación le manda un mensaje corto con el nivel, la vigencia en hora argentina y qué hacer (una vez por conversación).
+- El panel muestra un cartel arriba de todo con el color de la alerta.
+- Llega **un correo por alerta nueva** a `ALERT_EMAIL_TO` (requiere `RESEND_API_KEY`). Las ya avisadas se guardan en `data/clima-avisadas.json` para no repetir tras un reinicio.
+
+Las alertas del SMN no traen el nombre del departamento: la zona viene como polígono, por eso se usa la ubicación (`SMN_PUNTOS`). El SMN limita a 180 pedidos cada 10 minutos. Felipe se pone un **tope estricto de 90** (la mitad), contando también los reintentos; el registro de pedidos y los archivos ya leídos se guardan en `data/clima-cache.json`, así que ni los reinicios seguidos pueden superarlo. Solo baja los archivos nuevos, abre primero los avisos urgentes de Catamarca y, si el SMN avisa que se llegó al límite, hace una pausa de 15 minutos. Lo peor que puede tardar en detectar una alerta es unos 16 minutos.
 
 ### Backups de la base de datos
 El bot genera **una copia por día** de la base (reclamos, estadísticas, usuarios de áreas), comprimida (`bot-AAAA-MM-DD.db.gz`), y conserva los últimos `BACKUP_DIAS`. Si falta la del día (por un reinicio o deploy), la crea al arrancar. Si falla, avisa por correo.
