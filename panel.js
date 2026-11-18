@@ -109,6 +109,9 @@ function cabeceraComun(titulo, extra = "") {
   return `<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${titulo}</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 ${extra}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -207,6 +210,8 @@ function requerirSesion(req, res, next) {
 app.use("/audio", express.static(path.join(__dirname, "public", "audio")));
 // Estilos y scripts compartidos del panel (los usa también la pantalla de login, por eso son públicos)
 app.use("/assets", express.static(path.join(__dirname, "public", "assets")));
+// Los navegadores piden /favicon.ico por su cuenta: se manda el ícono de Felipe
+app.get("/favicon.ico", (req, res) => res.redirect(301, "/assets/favicon-32.png"));
 
 // ── Reclamos: login propio por usuario/dirección (NO usa la sesión del admin) ──
 // Va antes de requerirSesion a propósito; internamente exige sesión y filtra por categoría.
