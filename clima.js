@@ -321,8 +321,8 @@ function lineaResumen(a, ahora = Date.now()) {
 
 // Mensaje corto para el vecino. Devuelve null si no hay nada que avisar.
 function textoParaVecino(alertas, ahora = Date.now()) {
-  // Solo las vigentes y las que arrancan dentro de las próximas 24 h
-  const relevantes = alertas.filter((a) => a.vigenteAhora || a.inicio - ahora < 24 * 3600 * 1000).slice(0, 3);
+  // Las mismas que muestra el panel: vigentes y próximas (ya vienen ordenadas, primero las vigentes)
+  const relevantes = alertas.slice(0, 3);
   if (!relevantes.length) return null;
   const peor = relevantes.reduce((m, a) => (COLORES[a.color].orden > COLORES[m.color].orden ? a : m));
   const lineas = relevantes.map((a) => {
