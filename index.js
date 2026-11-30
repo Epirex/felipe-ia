@@ -369,8 +369,9 @@ async function responderTexto(sock, jid, texto) {
 // ── Despachador de respuestas según tipo ─────────────────────
 // Soporta: string (texto), { tipo: "ubicacion", ... }, { tipo: "lista", ... }
 // `pie` (opcional): texto que va al final de la respuesta ("Escribí menú para volver...").
-// Se pega en el mismo mensaje (o como epígrafe de la imagen/documento) para mandar
-// menos mensajes; solo va aparte cuando el último mensaje es un pin o un audio.
+// Se pega en el mismo mensaje (o como epígrafe del documento) para mandar menos
+// mensajes; va aparte cuando el último mensaje es un pin o un audio, y las
+// respuestas con imágenes no lo llevan.
 const PIE_VOLVER = "↩️ Escribí *menú* para volver al inicio o elegir otra opción.";
 const conPie = (texto, pie) => (pie ? `${texto}\n\n${pie}` : texto);
 
@@ -402,22 +403,20 @@ async function enviarRespuesta(sock, jid, respuesta, pie = null) {
       await sock.sendMessage(jid, { text: respuesta.texto });
       await new Promise((r) => setTimeout(r, 400));
     }
+    // Las respuestas con imágenes (Talleres, Postas Sanitarias...) van sin el pie de "volver al menú"
     const listaArchivos = respuesta.archivos || (respuesta.archivo ? [respuesta.archivo] : []);
-    for (const [i, arch] of listaArchivos.entries()) {
-      // El pie va como epígrafe de la última imagen
-      const piePropio = i === listaArchivos.length - 1 ? pie : null;
+    for (const arch of listaArchivos) {
       const imgPath = path.join(__dirname, "public", "docs", arch);
       if (fs.existsSync(imgPath)) {
-        await sock.sendMessage(jid, piePropio ? { image: { url: imgPath }, caption: piePropio } : { image: { url: imgPath } });
+        await sock.sendMessage(jid, { image: { url: imgPath } });
         await new Promise((r) => setTimeout(r, 400));
       } else {
         logger.error(`Falta el archivo ${imgPath}`);
         await sock.sendMessage(jid, {
-          text: conPie("⚠️ Por el momento no puedo enviarte la imagen. Consultalo en la web: https://valleviejo.gob.ar/", piePropio),
+          text: "⚠️ Por el momento no puedo enviarte la imagen. Consultalo en la web: https://valleviejo.gob.ar/",
         });
       }
     }
-    if (!listaArchivos.length) await enviarPieAparte(sock, jid, pie);
     return;
   }
 
