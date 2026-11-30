@@ -6,7 +6,7 @@
 
 // Baileys 7 es un módulo ESM: se carga con import() dinámico dentro de iniciarBot().
 let makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
-    downloadMediaMessage;
+    downloadMediaMessage, normalizeMessageContent;
 async function cargarBaileys() {
   if (makeWASocket) return;
   const b = await import("@whiskeysockets/baileys");
@@ -15,6 +15,7 @@ async function cargarBaileys() {
   DisconnectReason          = b.DisconnectReason;
   fetchLatestBaileysVersion = b.fetchLatestBaileysVersion;
   downloadMediaMessage      = b.downloadMediaMessage;
+  normalizeMessageContent   = b.normalizeMessageContent;
 }
 const qrcode         = require("qrcode-terminal");
 const QRCode         = require("qrcode");          // genera imagen PNG del QR para el panel
@@ -683,13 +684,29 @@ async function iniciarBot(intentosReconexion = 0) {
     const msg = messages[0];
     if (!msg.message || msg.key.fromMe) return;
 
-    // Ignorar estados de contactos (status@broadcast) para no responderlos
-    if (msg.key.remoteJid === "status@broadcast") return;
+    // Solo chats de personas: número de teléfono (@s.whatsapp.net) o identificador LID (@lid).
+    // Quedan afuera grupos, estados de otros (status@broadcast), canales (@newsletter) y cualquier otro tipo.
+    const remitente = msg.key.remoteJid || "";
+    if (!remitente.endsWith("@s.whatsapp.net") && !remitente.endsWith("@lid")) return;
 
-    // Solo responder en chats individuales, nunca en grupos
-    if (msg.key.remoteJid?.endsWith("@g.us")) return;
+    // Contenido real del mensaje (desarma envoltorios como mensajes temporales o de una sola vista)
+    const contenido = normalizeMessageContent(msg.message) || {};
 
-    const remitente = msg.key.remoteJid;
+    // Texto normal, selección de lista interactiva o epígrafe de una foto/video
+    let texto =
+      contenido.conversation ||
+      contenido.extendedTextMessage?.text ||
+      contenido.listResponseMessage?.singleSelectReply?.selectedRowId ||
+      contenido.imageMessage?.caption ||
+      contenido.videoMessage?.caption ||
+      "";
+    const esImagenOVideo = Boolean(contenido.imageMessage || contenido.videoMessage);
+    const audioMsg = contenido.audioMessage;
+
+    // Lo que no es un mensaje para responder (reacciones, mensajes borrados o editados, votos de
+    // encuestas, stickers...) se ignora del todo: sin ponerse en línea ni confirmar la lectura.
+    // La app oficial nunca marca como leída una reacción o un borrado.
+    if (!texto && !esImagenOVideo && !audioMsg) return;
 
     // ── Rate limiting ─────────────────────────────────────────
     const estadoVentana = controlarVentana(remitente);
@@ -709,18 +726,9 @@ async function iniciarBot(intentosReconexion = 0) {
     await ponerEnLinea();
     await sock.readMessages([msg.key]).catch((e) => logger.warn(`No se pudo marcar como leído: ${e.message}`));
 
-    // Captura texto normal Y selecciones de lista interactiva
-    let texto =
-      msg.message.conversation ||
-      msg.message.extendedTextMessage?.text ||
-      msg.message.listResponseMessage?.singleSelectReply?.selectedRowId ||
-      msg.message.imageMessage?.caption ||
-      msg.message.videoMessage?.caption ||
-      "";
-
     // ── Imágenes o videos sin texto ───────────────────────────
-    if (!texto && (msg.message.imageMessage || msg.message.videoMessage)) {
-      const esVideo = Boolean(msg.message.videoMessage);
+    if (!texto && esImagenOVideo) {
+      const esVideo = Boolean(contenido.videoMessage);
       logger.info(`📷 ${esVideo ? "Video" : "Imagen"} sin texto de ${remitente}`);
 
       // En medio de un reclamo: pedir la respuesta por texto o audio y mantener el paso actual
@@ -745,7 +753,6 @@ async function iniciarBot(intentosReconexion = 0) {
 
     // ── Notas de voz / audios: transcribir con Groq ───────────
     let esAudio = false;
-    const audioMsg = msg.message.audioMessage;
     if (!texto && audioMsg) {
       esAudio = true;
       const pedirTexto = "🎙️ ¡Perdón! No pude escuchar tu audio. ¿Me lo escribís? También podés escribir *menú* para ver las opciones.";
