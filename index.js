@@ -334,6 +334,38 @@ function buscarRespuesta(mensaje, jid) {
   return { respuesta: noEntendido, faq: null, respondido: false, enviarVolver: false };
 }
 
+// ── Ritmo "humano" de respuesta ──────────────────────────────
+// Contestar al instante delata al bot. Antes de cada respuesta Felipe:
+//  1) "lee" el mensaje: pausa al azar entre LECTURA_MS[0] y LECTURA_MS[1];
+//  2) muestra "escribiendo..." un tiempo según el largo de la respuesta,
+//     entre TIPEO_MIN_MS y TIPEO_MAX_MS, con una variación al azar de ±15%.
+// En total, entre unos 2 y 5 segundos (las respuestas más largas tardan más).
+const LECTURA_MS = [600, 1400];
+const TIPEO_MS_POR_CARACTER = 15;
+const TIPEO_MIN_MS = 1000;
+const TIPEO_MAX_MS = 3500;
+
+const azar = (min, max) => min + Math.random() * (max - min);
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function largoDeRespuesta(respuesta) {
+  if (typeof respuesta === "string") return respuesta.length;
+  return respuesta?.texto?.length || 150;
+}
+
+async function simularEscritura(sock, jid, largo) {
+  await dormir(azar(...LECTURA_MS));
+  await sock.sendPresenceUpdate("composing", jid).catch(() => {});
+  const tipeo = Math.min(TIPEO_MAX_MS, Math.max(TIPEO_MIN_MS, largo * TIPEO_MS_POR_CARACTER));
+  await dormir(tipeo * azar(0.85, 1.15));
+}
+
+// Respuesta corta de texto con el mismo ritmo
+async function responderTexto(sock, jid, texto) {
+  await simularEscritura(sock, jid, texto.length);
+  await sock.sendMessage(jid, { text: texto });
+}
+
 // ── Despachador de respuestas según tipo ─────────────────────
 // Soporta: string (texto), { tipo: "ubicacion", ... }, { tipo: "lista", ... }
 // `pie` (opcional): texto que va al final de la respuesta ("Escribí menú para volver...").
@@ -694,9 +726,8 @@ async function iniciarBot(intentosReconexion = 0) {
 
       // En medio de un reclamo: pedir la respuesta por texto o audio y mantener el paso actual
       if (reclamos.reclamoActivo(remitente)) {
-        await sock.sendMessage(remitente, {
-          text: `📷 Por ahora no puedo ver ${esVideo ? "videos" : "fotos"}. Respondeme con un *mensaje de texto o un audio* para seguir con tu reclamo, o escribí *cancelar* para salir.`,
-        });
+        await responderTexto(sock, remitente,
+          `📷 Por ahora no puedo ver ${esVideo ? "videos" : "fotos"}. Respondeme con un *mensaje de texto o un audio* para seguir con tu reclamo, o escribí *cancelar* para salir.`);
         return;
       }
       registrarRespuesta(remitente);
@@ -706,14 +737,10 @@ async function iniciarBot(intentosReconexion = 0) {
         faqDisparada: "media_sin_texto",
         respondido: true,
       });
-      await sock.sendPresenceUpdate("composing", remitente);
-      await new Promise((r) => setTimeout(r, 600));
-      await sock.sendMessage(remitente, {
-        text:
-          `📷 ¡Recibí tu ${esVideo ? "video" : "imagen"}! Por ahora no puedo ver ${esVideo ? "videos" : "fotos"}.\n\n` +
-          "Si es por un *reclamo*, escribí *4* y te ayudo a cargarlo.\n\n" +
-          "También podés escribirme tu consulta con texto o mandar *menú* para ver las opciones.",
-      });
+      await responderTexto(sock, remitente,
+        `📷 ¡Recibí tu ${esVideo ? "video" : "imagen"}! Por ahora no puedo ver ${esVideo ? "videos" : "fotos"}.\n\n` +
+        "Si es por un *reclamo*, escribí *4* y te ayudo a cargarlo.\n\n" +
+        "También podés escribirme tu consulta con texto o mandar *menú* para ver las opciones.");
       return;
     }
 
@@ -726,29 +753,27 @@ async function iniciarBot(intentosReconexion = 0) {
       const segundos = audioMsg.seconds || 0;
 
       if (!transcripcionDisponible()) {
-        await sock.sendMessage(remitente, { text: pedirTexto });
+        await responderTexto(sock, remitente, pedirTexto);
         return;
       }
       if (segundos > MAX_SEGUNDOS_AUDIO) {
-        await sock.sendMessage(remitente, {
-          text: `🎙️ Tu audio es un poco largo (más de ${MAX_SEGUNDOS_AUDIO} segundos). ¿Me lo podés mandar más cortito o escribirlo?`,
-        });
+        await responderTexto(sock, remitente,
+          `🎙️ Tu audio es un poco largo (más de ${MAX_SEGUNDOS_AUDIO} segundos). ¿Me lo podés mandar más cortito o escribirlo?`);
         return;
       }
 
       try {
-        await sock.sendPresenceUpdate("composing", remitente);
         const buffer = await downloadMediaMessage(msg, "buffer", {});
         texto = await transcribirAudio(buffer);
         logger.info(`🎙️ Audio de ${remitente} (${segundos}s) transcripto: ${reclamos.reclamoActivo(remitente) ? "[oculto: reclamo en curso]" : `"${texto}"`}`);
       } catch (err) {
         logger.error(`🎙️ Error transcribiendo audio de ${remitente}: ${err.message}`);
-        await sock.sendMessage(remitente, { text: pedirTexto });
+        await responderTexto(sock, remitente, pedirTexto);
         return;
       }
 
       if (!texto) {
-        await sock.sendMessage(remitente, { text: pedirTexto });
+        await responderTexto(sock, remitente, pedirTexto);
         return;
       }
     }
@@ -760,13 +785,11 @@ async function iniciarBot(intentosReconexion = 0) {
     if (reclamos.reclamoActivo(remitente)) {
       try {
         registrarRespuesta(remitente);
-        await sock.sendPresenceUpdate("composing", remitente);
-        await new Promise((r) => setTimeout(r, 800));
 
         if (reclamos.esCancelacion(texto)) {
           reclamos.cancelarReclamo(remitente);
           registrarMensaje({ jid: remitente, pregunta: "[Reclamo cancelado]", faqDisparada: "reclamo_cancelado", respondido: true });
-          await sock.sendMessage(remitente, { text: "❌ Cancelé tu reclamo. No se guardó nada." });
+          await responderTexto(sock, remitente, "❌ Cancelé tu reclamo. No se guardó nada.");
           await new Promise((r) => setTimeout(r, 600));
           await enviarRespuesta(sock, remitente, bienvenida);
           return;
@@ -780,7 +803,7 @@ async function iniciarBot(intentosReconexion = 0) {
             ? ["[Consulta de reclamo]", "reclamo_consulta"]
             : ["[Reclamo en curso]", "reclamo_paso"];
         registrarMensaje({ jid: remitente, pregunta: marca[0], faqDisparada: marca[1], respondido: true });
-        await sock.sendMessage(remitente, { text: mensaje });
+        await responderTexto(sock, remitente, mensaje);
         if (terminado && tipo === "alta") logger.info(`📢 Reclamo nuevo registrado desde ${remitente}.`);
       } catch (err) {
         logger.error(`Error en reclamo de ${remitente}:`, err.message);
@@ -816,8 +839,9 @@ async function iniciarBot(intentosReconexion = 0) {
         respondido,
       });
 
-      await sock.sendPresenceUpdate("composing", remitente);
-      await new Promise((r) => setTimeout(r, 800));
+      // Pausa de lectura + "escribiendo...". Si es un tema sensible (violencia, salud mental)
+      // se usa la pausa mínima: ahí importa responder rápido.
+      await simularEscritura(sock, remitente, sensible ? 0 : largoDeRespuesta(respuesta));
 
       // El "cómo volver al menú" va dentro de la misma respuesta (menos mensajes enviados)
       await enviarRespuesta(sock, remitente, respuesta, enviarVolver ? PIE_VOLVER : null);
