@@ -845,22 +845,32 @@
       const d = await r.json();
       const consultado = d.ultimaConsulta ? `Consultado a las ${horaCorta(d.ultimaConsulta)}` : "Todavía no se pudo consultar";
       if (!d.alertas.length) {
-        el.innerHTML = `<div class="clima-ok"><span class="material-symbols-outlined" aria-hidden="true">${d.error && !d.ultimaConsulta ? "cloud_off" : "partly_cloudy_day"}</span>
-          <span>Sin alertas meteorológicas del SMN para ${escapeHtml(d.zona)}.</span><span>· ${escapeHtml(consultado)}</span></div>`;
+        // No decir "sin alertas" a secas si todavía faltan archivos del SMN por revisar o si la última consulta falló
+        const icono = d.error && !d.ultimaConsulta ? "cloud_off" : d.pendientes ? "sync" : d.error ? "cloud_off" : "partly_cloudy_day";
+        const lugar = escapeHtml(d.provincia || d.zona);
+        const texto = d.pendientes
+          ? `Revisando avisos nuevos del SMN (faltan ${d.pendientes}). Por ahora, sin alertas en ${lugar}.`
+          : `Sin alertas meteorológicas del SMN en ${lugar}.`;
+        const fallo = d.error && d.ultimaConsulta ? `<span>· La última consulta falló; se reintenta sola.</span>` : "";
+        el.innerHTML = `<div class="clima-ok"><span class="material-symbols-outlined" aria-hidden="true">${icono}</span>
+          <span>${texto}</span><span>· ${escapeHtml(consultado)}</span>${fallo}</div>`;
         return;
       }
       const orden = { amarilla: 1, naranja: 2, roja: 3 };
       const peor = d.alertas.reduce((m, a) => (orden[a.color] > orden[m.color] ? a : m));
       const ahora = d.alertas.some((a) => a.vigenteAhora);
+      const local = d.alertas.some((a) => a.incluyeLocal);
       el.innerHTML = `<section class="clima ${peor.color}" aria-labelledby="h-clima">
         <div class="clima-cab">
           <span class="material-symbols-outlined" aria-hidden="true">thunderstorm</span>
-          <h2 id="h-clima">ALERTA ${escapeHtml(peor.colorNombre)} · ${escapeHtml(d.zona)}</h2>
-          <span class="cuando">${ahora ? "Vigente ahora" : "Próxima"} · ${escapeHtml(consultado)}</span>
+          <h2 id="h-clima">ALERTA ${escapeHtml(peor.colorNombre)} · ${escapeHtml(d.provincia || d.zona)}</h2>
+          <span class="cuando">${local ? `Incluye ${escapeHtml(d.zona)}` : `No incluye ${escapeHtml(d.zona)}`} · ${ahora ? "Vigente ahora" : "Próxima"} · ${escapeHtml(consultado)}</span>
         </div>
         <div class="clima-cuerpo">${d.alertas.map((a) => `
           <div class="clima-item ${a.color}">
             <span class="clima-chip">${escapeHtml(a.colorNombre)}</span><h3>${escapeHtml(a.evento)}</h3>
+            <p class="clima-vig">📍 ${escapeHtml(a.zonas || "")} · <strong>${a.incluyeLocal ? "Incluye" : "No incluye"} ${escapeHtml(d.zona)}</strong></p>
+            ${a.departamentos && a.departamentos.length > 6 ? `<p class="clima-fuente">Departamentos: ${escapeHtml(a.departamentos.join(", "))}</p>` : ""}
             <p class="clima-vig">${a.vigenteAhora ? "Vigente · " : "Próxima · "}${escapeHtml(a.vigencia)}</p>
             <p class="clima-desc">${escapeHtml(a.descripcion)}</p>
             <p class="clima-fuente">Fuente: SMN, emitida el ${escapeHtml(a.emitida)} · <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Ver XML CAP</a></p>

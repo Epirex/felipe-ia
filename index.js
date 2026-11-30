@@ -473,7 +473,8 @@ async function enviarRespuesta(sock, jid, respuesta, pie = null) {
     await sock.sendMessage(jid, {
       text: respuesta.texto + "\n\n📲 *¡Agendá mi número!* Así vas a poder ver mis *estados*, donde publico novedades del municipio, y no te perdés ninguna.",
     });
-    // Si el SMN tiene una alerta (amarilla/naranja/roja) para Valle Viejo, avisarle al vecino (una vez por conversación)
+    // Si el SMN tiene una alerta (amarilla/naranja/roja) en Catamarca, avisarle al vecino (una vez por conversación),
+    // aclarando qué departamentos toca y si incluye o no a Valle Viejo
     const avisoClima = clima.mensajeParaVecino(jid);
     if (avisoClima) {
       await new Promise((r) => setTimeout(r, 600));
