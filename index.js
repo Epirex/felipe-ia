@@ -6,7 +6,7 @@
 
 // Baileys 7 es un módulo ESM: se carga con import() dinámico dentro de iniciarBot().
 let makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
-    downloadMediaMessage, generateWAMessage;
+    downloadMediaMessage;
 async function cargarBaileys() {
   if (makeWASocket) return;
   const b = await import("@whiskeysockets/baileys");
@@ -15,7 +15,6 @@ async function cargarBaileys() {
   DisconnectReason          = b.DisconnectReason;
   fetchLatestBaileysVersion = b.fetchLatestBaileysVersion;
   downloadMediaMessage      = b.downloadMediaMessage;
-  generateWAMessage         = b.generateWAMessage;
 }
 const qrcode         = require("qrcode-terminal");
 const QRCode         = require("qrcode");          // genera imagen PNG del QR para el panel
@@ -24,7 +23,7 @@ const fs = require("fs");
 const path = require("path");
 const { faqs, charla, submenus, bienvenida, noEntendido } = require("./faqs");
 const reclamos = require("./reclamos");
-const { registrarMensaje, registrarContacto, getContactosConocidos, registrarAlertaSaludMental, registrarAlertaViolenciaGenero } = require("./db");
+const { registrarMensaje, registrarAlertaSaludMental, registrarAlertaViolenciaGenero } = require("./db");
 const { iniciarPanel }     = require("./panel");
 const botState             = require("./state");
 const { notificarAlerta }  = require("./alertas");
@@ -41,11 +40,6 @@ const AUTH_FOLDER = process.env.AUTH_FOLDER || "auth";
 // Si está definido, el bot muestra un código de 8 dígitos en los logs en lugar del QR.
 const PHONE_NUMBER = process.env.PHONE_NUMBER || null;
 
-// JID del grupo privado desde donde se publican estados de WhatsApp.
-// El bot detecta automáticamente los JIDs de los grupos que le escriben (ver logs).
-// Formato: 120363XXXXXXXXXX@g.us
-const STATUS_GRUPO_ID = process.env.STATUS_GRUPO_ID || null;
-
 // Rate limiting: un usuario debe esperar COOLDOWN_MS entre respuestas
 // para evitar que el bot responda en bucle o sea abusado.
 // En 0 = desactivado (los mensajes seguidos se responden siempre).
@@ -54,7 +48,7 @@ const COOLDOWN_MS = 0;
 // Límite por ventana: máximo VENTANA_MAX_MSGS mensajes por usuario cada VENTANA_MS.
 // Si lo supera, sus mensajes se ignoran (sin responder) hasta que la ventana se libere.
 const VENTANA_MS       = 60 * 1000;
-const VENTANA_MAX_MSGS = 50;
+const VENTANA_MAX_MSGS = 25;
 
 
 // ── Logs con fecha/hora ───────────────────────────────────────
@@ -342,13 +336,25 @@ function buscarRespuesta(mensaje, jid) {
 
 // ── Despachador de respuestas según tipo ─────────────────────
 // Soporta: string (texto), { tipo: "ubicacion", ... }, { tipo: "lista", ... }
-async function enviarRespuesta(sock, jid, respuesta) {
+// `pie` (opcional): texto que va al final de la respuesta ("Escribí menú para volver...").
+// Se pega en el mismo mensaje (o como epígrafe de la imagen/documento) para mandar
+// menos mensajes; solo va aparte cuando el último mensaje es un pin o un audio.
+const PIE_VOLVER = "↩️ Escribí *menú* para volver al inicio o elegir otra opción.";
+const conPie = (texto, pie) => (pie ? `${texto}\n\n${pie}` : texto);
+
+async function enviarPieAparte(sock, jid, pie) {
+  if (!pie) return;
+  await new Promise((r) => setTimeout(r, 600));
+  await sock.sendMessage(jid, { text: pie });
+}
+
+async function enviarRespuesta(sock, jid, respuesta, pie = null) {
   if (typeof respuesta === "string") {
-    await sock.sendMessage(jid, { text: respuesta });
+    await sock.sendMessage(jid, { text: conPie(respuesta, pie) });
     return;
   }
   if (respuesta.tipo === "submenu") {
-    await sock.sendMessage(jid, { text: respuesta.texto });
+    await sock.sendMessage(jid, { text: conPie(respuesta.texto, pie) });
     return;
   }
 
@@ -365,18 +371,21 @@ async function enviarRespuesta(sock, jid, respuesta) {
       await new Promise((r) => setTimeout(r, 400));
     }
     const listaArchivos = respuesta.archivos || (respuesta.archivo ? [respuesta.archivo] : []);
-    for (const arch of listaArchivos) {
+    for (const [i, arch] of listaArchivos.entries()) {
+      // El pie va como epígrafe de la última imagen
+      const piePropio = i === listaArchivos.length - 1 ? pie : null;
       const imgPath = path.join(__dirname, "public", "docs", arch);
       if (fs.existsSync(imgPath)) {
-        await sock.sendMessage(jid, { image: { url: imgPath } });
+        await sock.sendMessage(jid, piePropio ? { image: { url: imgPath }, caption: piePropio } : { image: { url: imgPath } });
         await new Promise((r) => setTimeout(r, 400));
       } else {
         logger.error(`Falta el archivo ${imgPath}`);
         await sock.sendMessage(jid, {
-          text: "⚠️ Por el momento no puedo enviarte la imagen. Consultalo en la web: https://valleviejo.gob.ar/",
+          text: conPie("⚠️ Por el momento no puedo enviarte la imagen. Consultalo en la web: https://valleviejo.gob.ar/", piePropio),
         });
       }
     }
+    if (!listaArchivos.length) await enviarPieAparte(sock, jid, pie);
     return;
   }
 
@@ -397,11 +406,12 @@ async function enviarRespuesta(sock, jid, respuesta) {
         const thumbPath = path.join(__dirname, "public", "docs", respuesta.miniatura);
         if (fs.existsSync(thumbPath)) msg.jpegThumbnail = fs.readFileSync(thumbPath);
       }
+      if (pie) msg.caption = pie; // el pie va como epígrafe del documento
       await sock.sendMessage(jid, msg);
     } else {
       logger.error(`Falta el archivo ${docPath}`);
       await sock.sendMessage(jid, {
-        text: "⚠️ Por el momento no puedo enviarte el documento. Consultalo en la web: https://valleviejo.gob.ar/",
+        text: conPie("⚠️ Por el momento no puedo enviarte el documento. Consultalo en la web: https://valleviejo.gob.ar/", pie),
       });
     }
     return;
@@ -421,16 +431,15 @@ async function enviarRespuesta(sock, jid, respuesta) {
         address: respuesta.direccion,
       },
     });
+    await enviarPieAparte(sock, jid, pie); // un pin no lleva texto: el pie va aparte
     return;
   }
 
   if (respuesta.tipo === "bienvenida") {
-    // Solo el texto del menú (el audio ahora se manda con la opción "Saludo especial")
-    await sock.sendMessage(jid, { text: respuesta.texto });
-    // Mensaje aparte debajo del menú: invitar a agendar el número para ver los estados
-    await new Promise((r) => setTimeout(r, 600));
+    // Menú + invitación a agendar el número, en un solo mensaje
+    // (el audio ahora se manda con la opción "Saludo especial")
     await sock.sendMessage(jid, {
-      text: "📲 *¡Agendá mi número!* Así vas a poder ver mis *estados*, donde publico novedades del municipio, y no te perdés ninguna.",
+      text: respuesta.texto + "\n\n📲 *¡Agendá mi número!* Así vas a poder ver mis *estados*, donde publico novedades del municipio, y no te perdés ninguna.",
     });
     // Si el SMN tiene una alerta (amarilla/naranja/roja) para Valle Viejo, avisarle al vecino (una vez por conversación)
     const avisoClima = clima.mensajeParaVecino(jid);
@@ -460,144 +469,25 @@ async function enviarRespuesta(sock, jid, respuesta) {
     } else {
       logger.error(`Falta el archivo ${audioPath}`);
     }
+    await enviarPieAparte(sock, jid, pie); // un audio no lleva texto: el pie va aparte
     return;
   }
 
   // Fallback: convertir a string por si acaso
-  await sock.sendMessage(jid, { text: String(respuesta) });
-}
-
-// ── Publicador de estados de WhatsApp ────────────────────────
-// WhatsApp rechaza (ack error 479) los estados armados como los arma Baileys por defecto
-// en cuentas migradas a LID. Baileys lo esconde y sendMessage "funciona" igual.
-// Por eso: armamos el estado a mano, esperamos el ACK real del servidor y, si lo rechaza,
-// probamos variantes de formato una tras otra hasta que alguna sea aceptada.
-// Una variante rechazada NO publica nada, así que no hay estados duplicados.
-// Cuando una funciona, queda recordada y se loguea su nombre (podés fijarla con STATUS_VARIANTE).
-const crypto = require("crypto");
-const META_STATUS = [{ tag: "meta", attrs: { status_setting: "contacts" } }];
-const VARIANTES_ESTADO = [
-  { nombre: "lid-sinattr",      lid: true,  attr: null },
-  { nombre: "lid-meta",         lid: true,  attr: null,  meta: true },
-  { nombre: "lid-attrlid-meta", lid: true,  attr: "lid", meta: true },
-  { nombre: "pn-sinattr",       lid: false, attr: null },
-  { nombre: "pn-meta",          lid: false, attr: null,  meta: true },
-  { nombre: "pn-attrpn",        lid: false, attr: "pn" },
-  { nombre: "lid-attrlid",      lid: true,  attr: "lid" },
-  // Diagnóstico: solo al propio bot. Si esta funciona y las otras no, el problema son los destinatarios.
-  { nombre: "solo-propio-lid",  lid: true,  attr: null,  soloPropio: true },
-];
-let varianteOk = process.env.STATUS_VARIANTE || null;
-
-function esperarAckEstado(sock, id, timeoutMs = 15000) {
-  return new Promise((resolve) => {
-    const fin = (r) => { clearTimeout(t); sock.ws.off("CB:ack,class:message", onAck); resolve(r); };
-    const onAck = (node) => {
-      if (node?.attrs?.id !== id) return;
-      fin(node.attrs.error ? { ok: false, error: node.attrs.error } : { ok: true });
-    };
-    const t = setTimeout(() => fin({ ok: false, error: "timeout (sin ack)" }), timeoutMs);
-    sock.ws.on("CB:ack,class:message", onAck);
-  });
-}
-
-async function armarDestinatariosEstado(sock, { lid, soloPropio }) {
-  const sinDevice = (j) => (j || "").replace(/:\d+(?=@)/, "");
-  const crudos = new Set();
-  const creds = sock.authState?.creds;
-  const propioPN  = sinDevice(creds?.me?.id || sock.user?.id);
-  const propioLID = sinDevice(creds?.me?.lid || sock.user?.lid);
-  if (propioPN)  crudos.add(propioPN);
-  if (propioLID) crudos.add(propioLID);
-  if (!soloPropio) {
-    if (PHONE_NUMBER) crudos.add(`${PHONE_NUMBER}@s.whatsapp.net`);
-    for (const n of (process.env.STATUS_DESTINATARIOS || "").split(",")) {
-      const num = n.trim().replace(/\D/g, "");
-      if (num) crudos.add(`${num}@s.whatsapp.net`);
-    }
-    for (const jid of getContactosConocidos()) crudos.add(sinDevice(jid));
-  }
-
-  const map = sock.signalRepository?.lidMapping;
-  const final = new Map(); // user -> jid (dedupe por usuario)
-  let omitidos = 0;
-  for (const jid of crudos) {
-    const esLid = jid.endsWith("@lid");
-    if (!esLid && !jid.endsWith("@s.whatsapp.net")) continue;
-    let destino = jid;
-    try {
-      if (lid && !esLid)      destino = sinDevice(await map.getLIDForPN(jid));
-      else if (!lid && esLid) destino = sinDevice(await map.getPNForLID(jid));
-    } catch { destino = null; }
-    if (!destino) { omitidos++; continue; }
-    final.set(destino.split("@")[0], destino);
-  }
-  if (omitidos) logger.warn(`📢 [Estados] ${omitidos} contacto(s) sin equivalencia ${lid ? "LID" : "teléfono"}, omitidos.`);
-  return [...final.values()];
-}
-
-async function manejarMensajeEstado(sock, msg) {
-  const imagen = msg.message?.imageMessage;
-  const video  = msg.message?.videoMessage;
-
-  if (!imagen && !video) return;
-
-  const tipo    = imagen ? "imagen" : "video";
-  const caption = imagen?.caption || video?.caption || "";
-
-  try {
-    logger.info(`📢 [Estados] Procesando ${tipo}...`);
-    const buffer = await downloadMediaMessage(msg, "buffer", {});
-    const contenido = imagen ? { image: buffer, caption } : { video: buffer, caption, gifPlayback: false };
-    const fullMsg = await generateWAMessage("status@broadcast", contenido, {
-      logger: pino({ level: "silent" }),
-      userJid: sock.user.id,
-      upload: sock.waUploadToServer,
-    });
-
-    // Primero la variante que ya funcionó (o la fijada por env); después el resto.
-    const orden = [...VARIANTES_ESTADO].sort((x, y) => (y.nombre === varianteOk) - (x.nombre === varianteOk));
-    const errores = [];
-    let publicado = null, nDest = 0;
-
-    for (const v of orden) {
-      if (process.env.STATUS_VARIANTE && v.nombre !== process.env.STATUS_VARIANTE) continue;
-      const statusJidList = await armarDestinatariosEstado(sock, v);
-      const id = "3EB0" + crypto.randomBytes(9).toString("hex").toUpperCase();
-      logger.info(`📢 [Estados] Probando variante "${v.nombre}" → ${statusJidList.length} destinatario(s): ${statusJidList.join(", ")}`);
-      const ackPromesa = esperarAckEstado(sock, id);
-      try {
-        await sock.relayMessage("status@broadcast", fullMsg.message, {
-          messageId: id,
-          statusJidList,
-          additionalAttributes: v.attr ? { addressing_mode: v.attr } : {},
-          additionalNodes: v.meta ? META_STATUS : undefined,
-        });
-      } catch (e) {
-        errores.push(`${v.nombre}: ${e.message}`);
-        logger.warn(`📢 [Estados] Variante "${v.nombre}" falló al enviar: ${e.message}`);
-        continue;
-      }
-      const ack = await ackPromesa;
-      if (ack.ok) { publicado = v; nDest = statusJidList.length; break; }
-      errores.push(`${v.nombre}: ${ack.error}`);
-      logger.warn(`📢 [Estados] Variante "${v.nombre}" rechazada por el servidor (error ${ack.error}).`);
-    }
-
-    if (!publicado) throw new Error(`todas las variantes fueron rechazadas → ${errores.join(" | ")}`);
-
-    varianteOk = publicado.nombre;
-    logger.info(`📢 [Estados] ✅ ACEPTADO con la variante "${publicado.nombre}" (${nDest} destinatarios, ${tipo}). Fijala con STATUS_VARIANTE=${publicado.nombre}`);
-    await sock.sendMessage(msg.key.remoteJid, { react: { text: "✅", key: msg.key } });
-  } catch (err) {
-    logger.error(`📢 [Estados] Error: ${err.message}`);
-    await sock.sendMessage(msg.key.remoteJid, { react: { text: "❌", key: msg.key } }).catch(() => {});
-  }
+  await sock.sendMessage(jid, { text: conPie(String(respuesta), pie) });
 }
 
 // El panel web solo debe iniciarse una vez, no en cada reconexión de WhatsApp
 let panelIniciado = false;
 let checkConexionInterval = null;
+
+// Códigos de vinculación pedidos en este arranque (ver iniciarBot)
+const MAX_CODIGOS_VINCULACION = 3;
+
+// Tiempo sin mensajes tras el cual Felipe deja de aparecer "en línea" (1 minuto)
+const PRESENCIA_INACTIVA_MS = 60 * 1000;
+let codigosPedidos = 0;
+let avisoCodigosAgotados = false;
 
 async function iniciarBot(intentosReconexion = 0) {
   // Guarda la sesión en la carpeta ./auth para no tener que escanear
@@ -618,18 +508,46 @@ async function iniciarBot(intentosReconexion = 0) {
     auth: state,
     logger: pino({ level: "silent" }),
     printQRInTerminal: false,
+    // No aparecer "en línea" las 24 horas (además, así el celular de Felipe sigue recibiendo notificaciones).
+    // Felipe se muestra en línea solo mientras responde: ver ponerEnLinea().
+    markOnlineOnConnect: false,
   });
 
   sock.ev.on("creds.update", saveCreds);
 
+  // Presencia como la de una persona: "en línea" al responder y "desconectado"
+  // después de PRESENCIA_INACTIVA_MS sin mensajes.
+  let enLinea = false;
+  let timerPresencia = null;
+  const ponerEnLinea = async () => {
+    clearTimeout(timerPresencia);
+    timerPresencia = setTimeout(() => {
+      enLinea = false;
+      sock.sendPresenceUpdate("unavailable").catch(() => {});
+    }, PRESENCIA_INACTIVA_MS);
+    if (!enLinea) {
+      enLinea = true;
+      await sock.sendPresenceUpdate("available").catch(() => {});
+    }
+  };
+
   // ── Vinculación: pairing code (servidor) o QR (local) ────────
-  if (PHONE_NUMBER && !sock.authState.creds.registered) {
+  // Como mucho MAX_CODIGOS_VINCULACION códigos por arranque: pedir códigos sin fin
+  // (uno en cada reintento) es una señal de abuso para WhatsApp.
+  if (PHONE_NUMBER && !sock.authState.creds.registered && codigosPedidos >= MAX_CODIGOS_VINCULACION) {
+    if (!avisoCodigosAgotados) {
+      avisoCodigosAgotados = true;
+      logger.warn(`📱 Ya se pidieron ${MAX_CODIGOS_VINCULACION} códigos de vinculación sin usar. No se piden más: reiniciá el servicio para pedir uno nuevo o vinculá con el QR desde /qr.`);
+      notificarAlerta("vinculacion_agotada", `📱 Felipe pidió ${MAX_CODIGOS_VINCULACION} códigos de vinculación y no se usó ninguno, así que dejó de pedirlos (pedir códigos sin parar es una señal de abuso para WhatsApp). Para vincular: reiniciá el servicio en Railway y usá el código nuevo que aparece en los logs, o escaneá el QR desde /qr en el panel.`, logger);
+    }
+  } else if (PHONE_NUMBER && !sock.authState.creds.registered) {
+    codigosPedidos++;
     // Esperar un momento antes de pedir el código
     await new Promise((r) => setTimeout(r, 3000));
     try {
       const code = await sock.requestPairingCode(PHONE_NUMBER);
       logger.info("═══════════════════════════════════════════");
-      logger.info(`📱 CÓDIGO DE VINCULACIÓN: ${code}`);
+      logger.info(`📱 CÓDIGO DE VINCULACIÓN (${codigosPedidos} de ${MAX_CODIGOS_VINCULACION}): ${code}`);
       logger.info("Abrí WhatsApp > Dispositivos vinculados >");
       logger.info("Vincular con número de teléfono > ingresá el código");
       logger.info("═══════════════════════════════════════════");
@@ -661,13 +579,28 @@ async function iniciarBot(intentosReconexion = 0) {
       
       const motivo = lastDisconnect?.error?.output?.statusCode;
       botState.motivoDesconexion = motivo;
-      
-      const debeReconectar = motivo !== DisconnectReason.loggedOut;
-      botState.sesionCerrada = !debeReconectar;
+
+      // Casos en los que reintentar solo empeora las cosas: se frena y se avisa por correo.
+      //  403: WhatsApp rechazó la cuenta (bloqueo o restricción). Insistir puede agravarlo.
+      //  440: otra copia de Felipe se conectó con la misma sesión. Si las dos reintentan,
+      //       se pelean sin fin y las dos les responden a los vecinos (mensajes duplicados).
+      const sesionCerrada = motivo === DisconnectReason.loggedOut;
+      const detenido = motivo === DisconnectReason.forbidden ? "bloqueo"
+        : motivo === DisconnectReason.connectionReplaced ? "otra_sesion"
+        : null;
+      const debeReconectar = !sesionCerrada && !detenido;
+      botState.sesionCerrada = sesionCerrada;
+      botState.detenido = detenido;
 
       logger.warn(`❌ Conexión cerrada. Código: ${motivo} | Reconectar: ${debeReconectar}`);
-      
-      if (debeReconectar) {
+
+      if (detenido === "bloqueo") {
+        logger.error("🚫 WhatsApp rechazó la conexión (403). Felipe deja de reintentar.");
+        notificarAlerta("bloqueo", "🚫 WhatsApp rechazó la conexión de Felipe (código 403): la cuenta puede estar bloqueada o restringida. Felipe dejó de reintentar para no empeorarlo. Revisá el celular de Felipe: si WhatsApp muestra un aviso, seguí sus pasos (ahí podés pedir una revisión). Cuando esté resuelto, reiniciá el servicio en Railway.", logger);
+      } else if (detenido === "otra_sesion") {
+        logger.error("⚠️ Otra copia de Felipe se conectó con la misma sesión (440). Esta copia deja de reintentar.");
+        notificarAlerta("otra_sesion", "⚠️ Otra copia de Felipe se conectó con la misma sesión de WhatsApp (código 440), por ejemplo en otra computadora. Esta copia dejó de reintentar para no pelearse con la otra ni duplicar respuestas. Apagá la otra copia y reiniciá el servicio en Railway.", logger);
+      } else if (debeReconectar) {
         const tiempos = [2000, 5000, 10000, 30000, 60000];
         const espera = tiempos[Math.min(intentosReconexion, tiempos.length - 1)];
         logger.info(`Intentando reconectar en ${espera / 1000}s (Intento ${intentosReconexion + 1})...`);
@@ -691,6 +624,7 @@ async function iniciarBot(intentosReconexion = 0) {
       botState.ultimaDesconexion = null;
       botState.motivoDesconexion = null;
       botState.sesionCerrada = false;
+      botState.detenido = null;
       intentosReconexion = 0; // reset
       logger.info("✅ Bot conectado y funcionando.");
     }
@@ -700,7 +634,8 @@ async function iniciarBot(intentosReconexion = 0) {
   // Revisión periódica de desconexión prologada
   if (!checkConexionInterval) {
     checkConexionInterval = setInterval(() => {
-      if (!botState.online && botState.ultimaDesconexion) {
+      // Si Felipe se frenó a propósito (sesión cerrada, bloqueo u otra copia) ya se mandó su propio aviso
+      if (!botState.online && botState.ultimaDesconexion && !botState.sesionCerrada && !botState.detenido) {
         const caidaMs = Date.now() - botState.ultimaDesconexion;
         if (caidaMs > 5 * 60 * 1000 && !botState.alertaCaidaEnviada) { // 5 minutos, un solo aviso por caída
           botState.alertaCaidaEnviada = true;
@@ -709,24 +644,6 @@ async function iniciarBot(intentosReconexion = 0) {
       }
     }, 60000);
   }
-
-  // ── Contactos: guardar JIDs para estados ─────────────────────
-  // Baileys emite contacts.upsert al conectar y cuando llegan nuevos contactos.
-  // Guardamos tanto @s.whatsapp.net como @lid (multi-device); excluimos grupos/broadcast.
-  sock.ev.on("contacts.upsert", (contacts) => {
-    let guardados = 0;
-    for (const contact of contacts) {
-      if (contact.id && !contact.id.endsWith("@g.us") && !contact.id.endsWith("@broadcast")) {
-        registrarContacto(contact.id);
-        guardados++;
-      }
-      // Si el contacto trae su número real (contact.jid), guardarlo: es el que sirve para estados
-      if (contact.jid && contact.jid.endsWith("@s.whatsapp.net")) {
-        registrarContacto(contact.jid);
-      }
-    }
-    if (guardados > 0) logger.info(`📇 [Contactos] ${guardados} contacto(s) sincronizado(s) en DB.`);
-  });
 
   // ── Escucha de mensajes entrantes ────────────────────────────
   const manejarUpsert = async ({ messages, type }) => {
@@ -738,30 +655,10 @@ async function iniciarBot(intentosReconexion = 0) {
     // Ignorar estados de contactos (status@broadcast) para no responderlos
     if (msg.key.remoteJid === "status@broadcast") return;
 
-    // Solo responder en chats individuales, no en grupos...
-    // EXCEPCIÓN: el grupo de estados se maneja aparte.
-    const esGrupo = msg.key.remoteJid?.endsWith("@g.us");
-    if (esGrupo) {
-      // Logear el JID del grupo para facilitar la config de STATUS_GRUPO_ID
-      if (!STATUS_GRUPO_ID) {
-        logger.info(`[Grupos] Mensaje de grupo detectado. JID: ${msg.key.remoteJid} — copialo a la variable STATUS_GRUPO_ID si es el grupo de estados.`);
-      }
-      // Si es el grupo de estados configurado, procesar como publicación
-      if (STATUS_GRUPO_ID && msg.key.remoteJid === STATUS_GRUPO_ID) {
-        await manejarMensajeEstado(sock, msg);
-      }
-      return;
-    }
+    // Solo responder en chats individuales, nunca en grupos
+    if (msg.key.remoteJid?.endsWith("@g.us")) return;
 
     const remitente = msg.key.remoteJid;
-
-    // Registrar el JID en la DB para poder usarlo como destinatario de estados
-    registrarContacto(remitente);
-    // Si el chat viene como @lid, WhatsApp manda el número real en key.senderPn:
-    // lo guardamos porque los estados solo se pueden dirigir a números de teléfono.
-    if (msg.key.senderPn && msg.key.senderPn.endsWith("@s.whatsapp.net")) {
-      registrarContacto(msg.key.senderPn);
-    }
 
     // ── Rate limiting ─────────────────────────────────────────
     const estadoVentana = controlarVentana(remitente);
@@ -776,6 +673,10 @@ async function iniciarBot(intentosReconexion = 0) {
       logger.warn(`⏳ Rate limit activo para ${remitente}, mensaje ignorado.`);
       return;
     }
+
+    // Como la app oficial: aparecer en línea y marcar el mensaje como leído antes de responder
+    await ponerEnLinea();
+    await sock.readMessages([msg.key]).catch((e) => logger.warn(`No se pudo marcar como leído: ${e.message}`));
 
     // Captura texto normal Y selecciones de lista interactiva
     let texto =
@@ -918,13 +819,8 @@ async function iniciarBot(intentosReconexion = 0) {
       await sock.sendPresenceUpdate("composing", remitente);
       await new Promise((r) => setTimeout(r, 800));
 
-      await enviarRespuesta(sock, remitente, respuesta);
-
-      // Mensaje separado al final: cómo volver al menú
-      if (enviarVolver) {
-        await new Promise((r) => setTimeout(r, 600));
-        await sock.sendMessage(remitente, { text: "↩️ Escribí *menú* para volver al inicio o elegir otra opción." });
-      }
+      // El "cómo volver al menú" va dentro de la misma respuesta (menos mensajes enviados)
+      await enviarRespuesta(sock, remitente, respuesta, enviarVolver ? PIE_VOLVER : null);
 
       logger.info(`✉️  Respuesta enviada a ${remitente} [faq: ${faq || "sin match"}].`);
     } catch (err) {

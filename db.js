@@ -35,10 +35,8 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_faq     ON mensajes(faq_disparada);
   CREATE INDEX IF NOT EXISTS idx_usuario ON mensajes(usuario_hash);
 
-  CREATE TABLE IF NOT EXISTS contactos (
-    jid  TEXT PRIMARY KEY,
-    visto_en TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
-  );
+  -- Felipe ya no publica estados automáticos: se borra la tabla de números que se usaba para eso.
+  DROP TABLE IF EXISTS contactos;
 
   CREATE TABLE IF NOT EXISTS reclamos (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -218,26 +216,6 @@ function hashUsuario(jid) {
   return crypto.createHash("sha256").update(jid).digest("hex").slice(0, 16);
 }
 
-// ── Contactos conocidos (para estados de WhatsApp) ────────────
-// El JID se guarda tal cual (no hasheado) porque se necesita para enviar estados.
-const _registrarContactoStmt = db.prepare(`
-  INSERT INTO contactos (jid) VALUES (?)
-  ON CONFLICT(jid) DO UPDATE SET visto_en = datetime('now', 'localtime')
-`);
-
-function registrarContacto(jid) {
-  try {
-    _registrarContactoStmt.run(jid);
-  } catch (_) { /* ignorar errores silenciosamente */ }
-}
-
-function getContactosConocidos() {
-  // Incluimos tanto @s.whatsapp.net como @lid (protocolo multi-device de Baileys 6.x)
-  // Excluimos grupos (@g.us) y broadcast (@broadcast)
-  return db.prepare(
-    "SELECT jid FROM contactos WHERE jid NOT LIKE '%@g.us' AND jid NOT LIKE '%@broadcast'"
-  ).all().map(r => r.jid);
-}
 
 
 function registrarMensaje({ jid, pregunta, faqDisparada, respondido }) {
@@ -588,8 +566,6 @@ module.exports = {
   eliminarReclamo,
   getEstadisticasReclamos,
   registrarMensaje,
-  registrarContacto,
-  getContactosConocidos,
   getResumenTotal,
   getTopFaqs,
   getNoRespondidos,

@@ -454,7 +454,11 @@
       pill.className = "etiqueta mal";
       $("status-icon").textContent = "error";
       $("status-text").textContent = "Desconectado" + tiempo;
-      $("aviso-texto").textContent = s.sesionCerrada
+      $("aviso-texto").textContent = s.detenido === "bloqueo"
+        ? "WhatsApp rechazó la conexión: la cuenta puede estar bloqueada o restringida. Felipe dejó de reintentar. Revisá el celular de Felipe y, cuando esté resuelto, reiniciá el servicio en Railway."
+        : s.detenido === "otra_sesion"
+        ? "Otra copia de Felipe se conectó con la misma sesión (por ejemplo, en otra computadora). Apagá esa copia y reiniciá el servicio en Railway. No hace falta volver a vincular."
+        : s.sesionCerrada
         ? "La sesión de WhatsApp se cerró. Hacé clic en «Vincular WhatsApp» y escaneá el código con el celular del municipio."
         : "WhatsApp está desconectado y Felipe no puede responder mensajes. Si no se reconecta en unos minutos, vinculá WhatsApp de nuevo.";
       aviso.hidden = false;

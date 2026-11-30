@@ -285,7 +285,8 @@ app.get("/api/status", (req, res) => {
     uptime,
     ultimaDesconexion: botState.ultimaDesconexion,
     motivoDesconexion: botState.motivoDesconexion,
-    sesionCerrada: botState.sesionCerrada
+    sesionCerrada: botState.sesionCerrada,
+    detenido: botState.detenido
   });
 });
 

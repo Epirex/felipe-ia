@@ -7,4 +7,5 @@ module.exports = {
   ultimaDesconexion: null,
   motivoDesconexion: null,
   sesionCerrada: false,
+  detenido: null,    // "bloqueo" (403) u "otra_sesion" (440): Felipe dejó de reintentar a propósito
 };
