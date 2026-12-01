@@ -433,12 +433,21 @@ function seleccionarAlertas(caps, ahora = Date.now()) {
     grupos.set(clave, g);
   }
   const orden = DEPARTAMENTOS.map((d) => d.nombre);
-  return [...grupos.values()]
-    .map((g) => {
-      const departamentos = [...g.departamentos].sort((x, y) => (orden.indexOf(x) + 1 || 99) - (orden.indexOf(y) + 1 || 99));
-      const a = { ...g.base, departamentos, incluyeLocal: g.incluyeLocal, vigenteAhora: g.base.inicio <= ahora };
-      return { ...a, clave: claveAlerta(a) };
-    })
+  const armadas = [...grupos.values()].map((g) => {
+    const departamentos = [...g.departamentos].sort((x, y) => (orden.indexOf(x) + 1 || 99) - (orden.indexOf(y) + 1 || 99));
+    const a = { ...g.base, departamentos, incluyeLocal: g.incluyeLocal, vigenteAhora: g.base.inicio <= ahora };
+    return { ...a, clave: claveAlerta(a) };
+  });
+  // Repetidas: mismo fenómeno, color, departamentos y horario redondeado al minuto (una reemisión puede traer
+  // "14:59:59" en vez de "15:00:00"). Se muestran como la misma alerta, así que queda solo la emitida más reciente.
+  const minuto = (ms) => Math.round(ms / 60000);
+  const unicas = new Map();
+  for (const a of armadas) {
+    const k = [normalizar(a.evento), a.color, a.departamentos.join(","), a.incluyeLocal, minuto(a.inicio), minuto(a.fin)].join("|");
+    const previa = unicas.get(k);
+    if (!previa || (a.emitida || 0) > (previa.emitida || 0)) unicas.set(k, a);
+  }
+  return [...unicas.values()]
     // Primero las que incluyen a Valle Viejo, después las vigentes, las más graves y las más próximas
     .sort((x, y) => (y.incluyeLocal - x.incluyeLocal) || (y.vigenteAhora - x.vigenteAhora)
       || (COLORES[y.color].orden - COLORES[x.color].orden) || (x.inicio - y.inicio));
@@ -475,26 +484,25 @@ function lineaResumen(a, ahora = Date.now()) {
   return `Alerta ${c.nombre} por ${nombreEvento(a).toLowerCase()} en ${textoZonas(a)} (${textoLocal(a)}), ${fmtVigencia(a, ahora)}. Fuente: SMN, emitida el ${fmtEmision(a.emitida)}`;
 }
 
-// Mensaje corto para el vecino. Devuelve null si no hay nada que avisar.
+// La única alerta que se le avisa al vecino: la emitida más recientemente entre las que incluyen a Valle Viejo;
+// si ninguna lo incluye, la más reciente de la provincia. En un empate de emisión manda el orden del panel.
+function alertaParaVecino(alertas) {
+  const locales = alertas.filter((a) => a.incluyeLocal);
+  const candidatas = locales.length ? locales : alertas;
+  return candidatas.reduce((m, a) => ((a.emitida || 0) > (m.emitida || 0) ? a : m), candidatas[0]) || null;
+}
+
+// Mensaje corto para el vecino, con una sola alerta. Devuelve null si no hay nada que avisar.
 function textoParaVecino(alertas, ahora = Date.now()) {
-  // Las mismas que muestra el panel (ya vienen ordenadas: primero las que incluyen a Valle Viejo)
-  const relevantes = alertas.slice(0, 3);
-  if (!relevantes.length) return null;
-  const masGrave = (lista) => lista.reduce((m, a) => (COLORES[a.color].orden > COLORES[m.color].orden ? a : m));
-  const peor = masGrave(relevantes);
-  const locales = relevantes.filter((a) => a.incluyeLocal);
-  const hayLocal = locales.length > 0;
-  // El consejo, para lo que afecta a Valle Viejo si hay algo; si no, para la más grave de la provincia
-  const paraConsejo = hayLocal ? masGrave(locales) : peor;
-  const lineas = relevantes.map((a) => {
-    const c = COLORES[a.color];
-    const zonas = a.incluyeLocal ? `${capitalizar(textoZonas(a))} — *${textoLocal(a)}*` : `${capitalizar(textoZonas(a))} (${textoLocal(a)})`;
-    return `${c.emoji} *Alerta ${c.nombre.toLowerCase()} por ${nombreEvento(a).toLowerCase()}*\n📍 ${zonas}\n${capitalizar(fmtVigencia(a, ahora))}.`;
-  });
-  const mas = alertas.length > relevantes.length ? `\n\n_Hay ${alertas.length - relevantes.length} alerta(s) más: smn.gob.ar/alertas_` : "";
-  const c0 = consejo(paraConsejo);
-  const cuidado = hayLocal ? c0 : `Si vas a estar en esas zonas: ${c0.charAt(0).toLowerCase()}${c0.slice(1)}`;
-  return `⚠️ *Alerta del Servicio Meteorológico Nacional en ${NOMBRE_PROVINCIA}*\n\n${lineas.join("\n\n")}${mas}\n\n🛡️ ${cuidado}\n\n_Fuente: SMN, emitida el ${fmtEmision(peor.emitida)}._ Emergencias: *103* (Defensa Civil) · *911*.`;
+  const a = alertaParaVecino(alertas);
+  if (!a) return null;
+  const c = COLORES[a.color];
+  // Si incluye a Valle Viejo se resalta; si no, solo se nombran las zonas (sin aclarar que no lo incluye)
+  const zonas = a.incluyeLocal ? `${capitalizar(textoZonas(a))} — *${textoLocal(a)}*` : capitalizar(textoZonas(a));
+  const linea = `${c.emoji} *Alerta ${c.nombre.toLowerCase()} por ${nombreEvento(a).toLowerCase()}*\n📍 ${zonas}\n${capitalizar(fmtVigencia(a, ahora))}.`;
+  const c0 = consejo(a);
+  const cuidado = a.incluyeLocal ? c0 : `Si vas a estar en esa zona: ${c0.charAt(0).toLowerCase()}${c0.slice(1)}`;
+  return `⚠️ *Alerta del Servicio Meteorológico Nacional en ${NOMBRE_PROVINCIA}*\n\n${linea}\n\n🛡️ ${cuidado}\n\n_Fuente: SMN, emitida el ${fmtEmision(a.emitida)}._ Emergencias: *103* (Defensa Civil) · *911*.`;
 }
 const capitalizar = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -628,13 +636,14 @@ function alertasActuales(ahora = Date.now()) {
   return estado.alertas.filter((a) => a.fin > ahora).map((a) => ({ ...a, vigenteAhora: a.inicio <= ahora }));
 }
 
-// Texto para mandarle al vecino al iniciar la conversación, una sola vez cada 6 h por conjunto de alertas
+// Texto para mandarle al vecino al iniciar la conversación, una sola vez cada 30 min por alerta avisada
 function mensajeParaVecino(jid, ahora = Date.now()) {
-  const texto = textoParaVecino(alertasActuales(ahora), ahora);
+  const actuales = alertasActuales(ahora);
+  const texto = textoParaVecino(actuales, ahora);
   if (!texto) return null;
-  const claves = alertasActuales(ahora).map((a) => a.clave).join("+");
+  const claves = alertaParaVecino(actuales).clave;
   const previo = avisadosVecinos.get(jid);
-  if (previo && previo.claves === claves && ahora - previo.cuando < 6 * 3600 * 1000) return null;
+  if (previo && previo.claves === claves && ahora - previo.cuando < 30 * 60 * 1000) return null;
   avisadosVecinos.set(jid, { claves, cuando: ahora });
   if (avisadosVecinos.size > 5000) avisadosVecinos.delete(avisadosVecinos.keys().next().value);
   return texto;
