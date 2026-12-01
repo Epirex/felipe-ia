@@ -6,7 +6,7 @@
 
 // Baileys 7 es un módulo ESM: se carga con import() dinámico dentro de iniciarBot().
 let makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
-    downloadMediaMessage, normalizeMessageContent;
+    fetchLatestWaWebVersion, downloadMediaMessage, normalizeMessageContent;
 async function cargarBaileys() {
   if (makeWASocket) return;
   const b = await import("@whiskeysockets/baileys");
@@ -14,6 +14,7 @@ async function cargarBaileys() {
   useMultiFileAuthState     = b.useMultiFileAuthState;
   DisconnectReason          = b.DisconnectReason;
   fetchLatestBaileysVersion = b.fetchLatestBaileysVersion;
+  fetchLatestWaWebVersion   = b.fetchLatestWaWebVersion;
   downloadMediaMessage      = b.downloadMediaMessage;
   normalizeMessageContent   = b.normalizeMessageContent;
 }
@@ -522,12 +523,32 @@ const PRESENCIA_INACTIVA_MS = 60 * 1000;
 let codigosPedidos = 0;
 let avisoCodigosAgotados = false;
 
+// Versión de WhatsApp Web que Felipe declara al conectarse. Si es vieja, WhatsApp
+// rechaza la conexión con el código 405 y Felipe no vuelve a entrar.
+// La fuente buena es web.whatsapp.com; el archivo del repo de Baileys quedó
+// desactualizado (así fue la caída del 30/11/2026), por eso solo es respaldo.
+// Se usa la más nueva de las que se consigan.
+async function versionWhatsApp() {
+  const opciones = { timeout: 10000 };
+  const [web, repo] = await Promise.all([
+    fetchLatestWaWebVersion(opciones),
+    fetchLatestBaileysVersion(opciones),
+  ]);
+  const candidatas = [web, repo].filter((r) => r.isLatest).map((r) => r.version);
+  if (!web.isLatest) {
+    logger.warn(`No se pudo leer la versión de WhatsApp Web (${web.error?.message || "sin detalle"}). Si aparece el código 405, la versión quedó vieja.`);
+  }
+  if (!candidatas.length) return repo.version; // la que trae Baileys instalada
+  return candidatas.reduce((a, b) => (b[2] > a[2] ? b : a));
+}
+
 async function iniciarBot(intentosReconexion = 0) {
   // Guarda la sesión en la carpeta ./auth para no tener que escanear
   // el QR cada vez que reinicies el bot.
   await cargarBaileys();
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_FOLDER);
-  const { version } = await fetchLatestBaileysVersion();
+  const version = await versionWhatsApp();
+  if (intentosReconexion === 0) logger.info(`Conectando con la versión de WhatsApp Web ${version.join(".")}`);
 
   // Suprimir el ruido de "Closing session: SessionEntry" que imprime Baileys
   const consoleLogOriginal = console.log;
@@ -626,6 +647,9 @@ async function iniciarBot(intentosReconexion = 0) {
       botState.detenido = detenido;
 
       logger.warn(`❌ Conexión cerrada. Código: ${motivo} | Reconectar: ${debeReconectar}`);
+      if (motivo === 405) {
+        logger.warn(`WhatsApp rechazó la conexión (405): casi siempre es porque la versión ${version.join(".")} quedó vieja. En el próximo intento se vuelve a consultar la vigente.`);
+      }
 
       if (detenido === "bloqueo") {
         logger.error("🚫 WhatsApp rechazó la conexión (403). Felipe deja de reintentar.");
