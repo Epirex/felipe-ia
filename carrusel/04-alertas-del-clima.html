@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrusel 4/6 · Alertas meteorológicas</title>
+<meta name="description" content="Diapositiva 4 de 6 del carrusel animado de Felipe para el feed de Instagram (1080×1350). Se repite en bucle.">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div id="viewport"><div id="deck">
+<section class="slide" id="s17">
+
+  <svg class="lines" viewBox="0 0 1080 1350" preserveAspectRatio="none"><path pathLength="1" d="M880 -20 C900 50 980 100 1100 110"/><path pathLength="1" d="M-20 1100 C150 1105 250 1320 450 1328 C700 1336 950 1300 1100 1290"/></svg>
+  <h2 class="rh a" style="--i: 0; translate: 61px -4px; font-weight: 500; scale: 1.084;"><img class="fw" src="../assets/felipe.svg" alt="Felipe"> mira el clima<br>y avisa a <span class="lime">tiempo</span></h2>
+  <div class="pipeh a" style="--i:2; display: none;" id="pipe" data-st="0">
+    <div class="pn"><div class="pic radar2"><span class="sw"></span><span class="cd"></span></div><b>Revisa el SMN</b></div>
+    <span class="chev c1">›</span>
+    <div class="pn"><div class="pic pinic"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></div><b>Detecta</b></div>
+    <span class="chev c2">›</span>
+    <div class="pn"><div class="pic bellic"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bell"/></svg></div><b>Avisa</b></div>
+  </div>
+  <div class="wxs" style="translate: 30px 87px; scale: 0.925;">
+    <div class="wxw a s" style="--i:3" id="wxw" data-scene="wind">
+      <div class="scn sky storm"></div><div class="scn sky wind"></div><div class="scn sky heat"></div>
+      <svg class="scn storm lay" viewBox="0 0 760 600" preserveAspectRatio="xMidYMid slice">
+        <g class="cl c2"><path d="M95 200 a62 62 0 0 1 8-123 a85 85 0 0 1 160-30 a68 68 0 0 1 104 52 a58 58 0 0 1-8 101 z" fill="#7f90a5" transform="translate(-40 40) scale(.9)"/></g>
+        <path class="bolt2" d="M480 200 L440 288 L472 288 L450 372 L525 262 L490 262 L515 200Z" fill="#ffd21f"/>
+        <g class="cl c1"><path d="M95 200 a62 62 0 0 1 8-123 a85 85 0 0 1 160-30 a68 68 0 0 1 104 52 a58 58 0 0 1-8 101 z" fill="#9aabbe" transform="translate(300 -14) scale(1.1)"/></g>
+      </svg>
+      <div class="scn wind lay"><div class="hsun"></div><div class="haze"></div></div>
+      <svg class="scn heat lay" viewBox="0 0 760 600" preserveAspectRatio="xMidYMid slice">
+        <defs><radialGradient id="sg"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient></defs>
+        <circle class="glow3" cx="430" cy="210" r="190" fill="url(#sg)"/>
+        <g class="rays" id="rays" stroke="#fff3b0" stroke-width="11" stroke-linecap="round"></g>
+        <circle cx="430" cy="210" r="76" fill="#fff6c4"/>
+      </svg>
+      <svg class="lay land" viewBox="0 0 760 600" preserveAspectRatio="xMidYMax slice">
+        <path d="M0 430 C90 360 190 400 290 352 C390 304 480 372 580 332 C660 302 720 322 760 312 V600 H0Z" fill="#0d4a6e" opacity=".8"/>
+        <g fill="#0a3550">
+          <g class="tree" style="--sw:-1.2s"><rect x="58" y="430" width="8" height="60"/><circle cx="62" cy="424" r="26"/></g>
+          <rect x="96" y="452" width="74" height="150"/><path d="M90 456 L133 422 L176 456Z"/>
+          <rect x="190" y="470" width="56" height="130"/><path d="M185 473 L218 446 L251 473Z"/>
+          <rect x="508" y="432" width="30" height="170"/><path d="M504 436 L523 404 L542 436Z"/>
+          <rect x="538" y="460" width="80" height="140"/><path d="M533 463 L578 430 L623 463Z"/>
+          <g class="tree" style="--sw:-.4s"><rect x="660" y="436" width="8" height="60"/><circle cx="664" cy="428" r="30"/></g>
+          <g class="tree" style="--sw:-.8s"><rect x="290" y="452" width="7" height="50"/><circle cx="293" cy="446" r="22"/></g>
+        </g>
+        <path d="M0 500 C140 476 260 508 400 490 C540 472 650 496 760 482 V600H0Z" fill="#0a3550"/>
+        <g class="win"><rect x="110" y="470" width="14" height="14"/><rect x="142" y="470" width="14" height="14"/><rect x="206" y="484" width="12" height="12"/><rect x="552" y="478" width="14" height="14"/><rect x="588" y="478" width="14" height="14"/><rect x="517" y="448" width="12" height="16"/></g>
+      </svg>
+      <div class="scn storm lay"><div class="rain2" id="rain2"></div><div class="flash2"></div></div>
+      <div class="scn wind lay"><div class="dust" id="dust"></div>
+        <svg viewBox="0 0 760 600" preserveAspectRatio="xMidYMid slice" class="lay"><g class="streaks" fill="none" stroke="#fff" stroke-linecap="round">
+          <path pathLength="1000" style="--gd:0s;--gt:2.2s" stroke-width="5" d="M-40 150 C120 120 220 180 380 150 S640 110 820 150"/>
+          <path pathLength="1000" style="--gd:-.8s;--gt:2.6s" stroke-width="4" d="M-40 250 C140 220 260 280 420 250 S660 220 820 250"/>
+          <path pathLength="1000" style="--gd:-1.5s;--gt:2s" stroke-width="6" d="M-40 340 C100 315 240 370 400 340 S620 300 820 330"/>
+          <path pathLength="1000" style="--gd:-.3s;--gt:2.8s" stroke-width="3" d="M-40 410 C120 390 280 430 440 405 S660 380 820 400"/>
+          <path pathLength="1000" style="--gd:-1.9s;--gt:2.4s" stroke-width="4" d="M-40 200 C160 180 280 220 440 195 S650 160 820 190"/>
+        </g></svg>
+      </div>
+      <svg class="scn heat lay" viewBox="0 0 760 600" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55">
+          <g transform="translate(60 470)"><path class="hw" style="--hd:0s" d="M0 0 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/></g>
+          <g transform="translate(300 486)"><path class="hw" style="--hd:-.9s" d="M0 0 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/></g>
+          <g transform="translate(520 462)"><path class="hw" style="--hd:-1.8s" d="M0 0 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/></g>
+        </g>
+        <g transform="translate(668 236)">
+          <rect x="-17" y="0" width="34" height="196" rx="17" fill="#fff" opacity=".95"/>
+          <circle cx="0" cy="206" r="31" fill="#fff"/>
+          <circle cx="0" cy="206" r="23" fill="#ff3b3b"/>
+          <rect class="merc" x="-8" y="22" width="16" height="186" rx="8" fill="#ff3b3b"/>
+          <g stroke="#ffb3a8" stroke-width="3"><path d="M20 50h10M20 90h10M20 130h10M20 170h10"/></g>
+        </g>
+      </svg>
+      <div class="vv"><i></i><span>VALLE VIEJO</span></div>
+      <div class="wbadge"><b id="wbLvl">Alerta amarilla</b><span id="wbEv">Viento zonda</span></div>
+      <div class="legend"><span class="on"><i style="background:#f5c518"></i>Amarilla</span><span><i style="background:#ff8a1f"></i>Naranja</span><span><i style="background:#ff3b3b"></i>Roja</span></div>
+      <div class="src">Fuente: SMN</div>
+    </div>
+  </div>
+  <div class="wns" style="translate: 66px -517px;">
+    <div class="wnote" id="wnote">
+      <div class="wbub" id="wbody2"></div>
+    </div>
+  </div>
+  <img class="firmas a" style="--i: 4; translate: 0px -44px;" src="../assets/firmas-sin-informatica.png" alt="Valle Viejo Ciudad · Susana">
+</section>
+</div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+</svg>
+<script>
+window.CARRUSEL = (() => {
+  const $ = id => document.getElementById(id);
+  $('rays').innerHTML = Array.from({length:12}, (_, k) => { const a = k * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
+    return '<line x1="' + (430 + c * 96) + '" y1="' + (210 + s * 96) + '" x2="' + (430 + c * 132) + '" y2="' + (210 + s * 132) + '"/>'; }).join('');
+  $('rain2').innerHTML = Array.from({length:70}, (_, k) => '<i style="left:' + ((k*53)%860-20) + 'px;animation-delay:' + (-((k*0.37)%1.2)).toFixed(2) + 's;animation-duration:' + (0.55+((k*7)%5)/10).toFixed(2) + 's;opacity:' + (0.45+((k*11)%6)/10).toFixed(2) + '"></i>').join('');
+  $('dust').innerHTML = Array.from({length:42}, (_, k) => { const s = 3 + (k % 4) * 2; return '<i style="top:' + (110+(k*67)%420) + 'px;width:' + s + 'px;height:' + s + 'px;animation-delay:' + (-((k*0.41)%3)).toFixed(2) + 's;animation-duration:' + (1.8+((k*13)%10)/10).toFixed(2) + 's"></i>'; }).join('');
+  const WX = [
+    {k:'wind',  e:'🟡', h:'09:15', li:0, c:'#f5c518', lvl:'amarilla', ev:'Viento zonda', t:'Rige mañana de 13 h a 21 h.', a:'Asegurá objetos sueltos, no te refugies bajo árboles o carteles y no hagas fuego.'},
+    {k:'storm', e:'🟠', h:'17:42', li:1, c:'#ff8a1f', lvl:'naranja', ev:'Tormentas', t:'Rige desde hoy a las 18 h hasta mañana a las 6 h.', a:'Evitá salir si no es necesario, no saques la basura y no cruces calles ni badenes inundados.'},
+    {k:'heat',  e:'🔴', h:'08:03', li:2, c:'#ff3b3b', lvl:'roja', ev:'Calor extremo', t:'Rige desde hoy hasta el jueves a las 21 h.', a:'Hidratate seguido, evitá el sol entre las 10 y las 17 y cuidá a niños y personas mayores.'}];
+  const s17 = $('s17'), wxw = $('wxw'), wnote = $('wnote'), pipe = $('pipe');
+  const pns = [...document.querySelectorAll('#s17 .pn')], legend = [...document.querySelectorAll('#s17 .legend span')];
+  const step = n => { pipe.dataset.st = n; pns.forEach((p, k) => { p.classList.toggle('hot', k === n); p.classList.toggle('done', k < n); }); };
+  function scene(i){
+    const a = WX[i];
+    wxw.dataset.scene = a.k; [s17, wxw, wnote].forEach(el => el.style.setProperty('--lvl', a.c));
+    wxw.classList.remove('det'); wnote.classList.remove('in');
+    legend.forEach((l, k) => l.classList.toggle('on', k === a.li));
+    $('wbLvl').textContent = 'Alerta ' + a.lvl; $('wbEv').textContent = a.ev;
+    $('wbody2').innerHTML = '<div class="wl">' + a.e + ' Alerta ' + a.lvl + ' por ' + a.ev.toLowerCase() + '<span class="wh">' + a.h + '</span></div>';
+    step(0);
+  }
+  return {
+    dur: 10500,
+    reset(){ scene(0); },
+    // Las tres alertas duran lo mismo: cada una ocupa CICLO ms (la última termina justo cuando arranca el fundido de salida).
+    run(){
+      const INI = 600, CICLO = 3050;
+      WX.forEach((_, i) => {
+        const t = INI + i * CICLO;
+        if (i) at(() => scene(i), t);
+        at(() => { step(1); wxw.classList.add('det'); }, t + 400);
+        at(() => { step(2); wnote.classList.add('in'); }, t + 800);
+        if (i < WX.length - 1) at(() => wnote.classList.remove('in'), t + CICLO - 400);
+      });
+    }
+  };
+})();
+</script>
+<script src="carrusel.js"></script>
+</body>
+</html>

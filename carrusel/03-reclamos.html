@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrusel 3/6 · Reclamos con número y seguimiento</title>
+<meta name="description" content="Diapositiva 3 de 6 del carrusel animado de Felipe para el feed de Instagram (1080×1350). Se repite en bucle.">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div id="viewport"><div id="deck">
+<section class="slide" id="s9">
+
+  <svg class="lines" viewBox="0 0 1080 1350" preserveAspectRatio="none"><path pathLength="1" d="M-20 60 C80 60 170 40 230 -20"/><path pathLength="1" d="M1010 -20 C1000 250 950 500 960 720 C970 950 1040 1080 1100 1100"/></svg>
+  <h2 class="rh a" style="--i: 0; translate: 33px -11px;"><img class="fw" src="../assets/felipe.svg" alt="Felipe"> gestiona<br>tu&nbsp;<span class="lime">reclamo</span><br></h2>
+  
+  <div class="tks">
+    <div class="vbub" id="vbub" style="translate: -46px -17px;"><span class="pp">▶</span><span class="bars9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>“Hay un bache en mi calle”</span></div>
+    <div class="tkshadow a s" style="--i: 2; translate: 0px 4px;">
+      <div class="ticket" id="ticket" data-stage="0">
+        <div class="tk-top">
+          <div class="tk-h"><img src="../assets/felipe-celular.webp" alt="">Reclamo registrado</div>
+          <div class="tk-num"><small>N°</small><span id="tkNum">0000</span></div>
+          <div class="tk-meta"><span>🕳️ Bacheo</span><span>📍 Av. Presidente Castillo 1200</span></div>
+        </div>
+        <div class="tk-cut"></div>
+        <div class="tk-st"><span class="lbl">Estado</span><span class="pill" id="tkPill">—</span></div>
+        <div class="trk">
+          <div class="rail"></div><div class="fill"></div>
+          <div class="nd nd1"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg><span>Pendiente</span></div>
+          <div class="nd nd2"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg><span>En curso</span></div>
+          <div class="nd nd3"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg><span>Resuelto</span></div>
+        </div>
+        <div class="stamp">RESUELTO</div>
+      </div>
+    </div>
+  </div>
+  <img class="firmas a" style="--i: 3; translate: 0px -44px;" src="../assets/firmas-sin-informatica.png" alt="Valle Viejo Ciudad · Susana">
+</section>
+</div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+</svg>
+<script>
+window.CARRUSEL = (() => {
+  const tk = document.getElementById('ticket'), num = document.getElementById('tkNum'), pill = document.getElementById('tkPill'), vb = document.getElementById('vbub');
+  const EST = ['—', 'Pendiente', 'En curso', 'Resuelto'];
+  let raf = 0;
+  const stage = n => { tk.dataset.stage = n; pill.textContent = EST[n]; };
+  const countUp = (to, ms) => { cancelAnimationFrame(raf); const t0 = performance.now();
+    const f = t => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); num.textContent = String(Math.round(to * e)).padStart(4, '0'); if (p < 1) raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f); };
+  return {
+    dur: 9000,
+    reset(){ cancelAnimationFrame(raf); tk.classList.remove('reg', 'done'); stage(0); num.textContent = '0000'; vb.classList.remove('in'); },
+    run(){
+      at(() => vb.classList.add('in'), 500);
+      at(() => { tk.classList.add('reg'); countUp(1284, 900); }, 1400);
+      at(() => stage(1), 2700);
+      at(() => stage(2), 3800);
+      at(() => { stage(3); tk.classList.add('done'); }, 4900);
+    }
+  };
+})();
+</script>
+<script src="carrusel.js"></script>
+</body>
+</html>
