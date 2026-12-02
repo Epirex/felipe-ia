@@ -33,7 +33,8 @@ const submenus = {
       "2. Cine Teatro Valle Viejo\n" +
       "3. El Portal\n" +
       "4. Paseo de los Artesanos\n\n" +
-      "Escribí el número del lugar que querés conocer.",
+      "5. 🛏️ ¿Estás buscando hospedaje?\n\n" +
+      "Escribí el número de la opción que te interesa.",
     opciones: {
       "1": {
         respuesta:
@@ -88,6 +89,15 @@ const submenus = {
           "*Actividades y experiencias*\n" +
           "• Feria: venta directa de tejidos, cerámica, marroquinería y artesanías locales.\n" +
           "• Eventos: shows folclóricos en vivo, danzas y celebraciones comunitarias.",
+      },
+      "5": {
+        respuesta: {
+          tipo: "documento",
+          texto: "🛏️ ¡Aquí te dejo una lista de hospedajes bonitos para que puedas descansar! 😊👇",
+          archivo: "hospedajes.pdf",
+          miniatura: "hospedajes-preview.jpg",
+          nombre: "Guía de alojamientos - Valle Viejo.pdf",
+        },
       },
     },
   },
@@ -158,6 +168,14 @@ const faqs = [
   {
     palabras_clave: ["paseo artesanos", "artesanos", "artesanias", "feria"],
     respuesta: submenus.turismo.opciones["4"].respuesta,
+  },
+  {
+    // Acceso directo a la guía de hospedajes sin pasar por Turismo.
+    // A propósito NO incluye "dónde dormir" / "dónde quedarme": "no tengo dónde dormir" es una persona
+    // en situación de calle, no un turista, y no debe recibir una guía de alojamientos.
+    palabras_clave: ["hospedaje", "hospedajes", "hospedarme", "alojamiento", "alojamientos", "alojarme", "hotel", "hoteles",
+                     "cabana", "cabanas"],
+    respuesta: submenus.turismo.opciones["5"].respuesta,
   },
   {
     palabras_clave: ["reclamo", "reclamos", "denuncia", "queja", "bache", "baches", "alumbrado", "luz", "basura", "residuos", "arbol", "rama", "calle", "4"],
