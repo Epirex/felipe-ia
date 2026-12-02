@@ -64,6 +64,9 @@ if (!db.prepare("PRAGMA table_info(reclamos)").all().some((c) => c.name === "cat
   if (!cols.includes("estado_fecha")) db.exec("ALTER TABLE reclamos ADD COLUMN estado_fecha TEXT");
   if (!cols.includes("estado_por"))   db.exec("ALTER TABLE reclamos ADD COLUMN estado_por TEXT");
   if (!cols.includes("cargado_por"))  db.exec("ALTER TABLE reclamos ADD COLUMN cargado_por TEXT"); // NULL = cargado por Felipe (chat)
+  // Cuántas veces el vecino consultó el estado por WhatsApp (número + DNI correctos) y cuándo fue la última
+  if (!cols.includes("consultas"))       db.exec("ALTER TABLE reclamos ADD COLUMN consultas INTEGER NOT NULL DEFAULT 0");
+  if (!cols.includes("ultima_consulta")) db.exec("ALTER TABLE reclamos ADD COLUMN ultima_consulta TEXT");
 }
 
 // Migración: número de reclamo público (aleatorio de 4 dígitos, único) para que el ciudadano consulte.
@@ -102,6 +105,50 @@ db.exec(`
     creado      TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
   );
 `);
+
+// Migración: categorías renombradas o unificadas (diciembre 2026). Cambia el nombre en los reclamos ya
+// cargados y en los permisos de cada usuario de área, para que cada área siga viendo lo mismo.
+// El nombre viejo de cada reclamo queda guardado en "categoria_anterior" (no se pierde, p. ej., qué era
+// alumbrado y qué era bacheo dentro de "Obras públicas"). Es idempotente: si ya se aplicó, no cambia nada.
+const RENOMBRES_CATEGORIAS = {
+  "Salud":             "Secretaría de Salud",
+  "Recolección":       "Servicios públicos",
+  "Alumbrado público": "Obras públicas",
+  "Cloacas":           "Obras públicas",
+  "Bacheo":            "Obras públicas",
+  "Obra pública":      "Obras públicas",
+};
+{
+  if (!db.prepare("PRAGMA table_info(reclamos)").all().some((c) => c.name === "categoria_anterior")) {
+    db.exec("ALTER TABLE reclamos ADD COLUMN categoria_anterior TEXT");
+  }
+  const renombrarReclamos = db.prepare(
+    "UPDATE reclamos SET categoria_anterior = COALESCE(categoria_anterior, categoria), categoria = ? WHERE categoria = ?"
+  );
+  const actualizarPermisos = db.prepare("UPDATE usuarios_reclamos SET categorias = ? WHERE id = ?");
+  db.exec("BEGIN");
+  try {
+    let reclamosMovidos = 0, usuariosMovidos = 0;
+    for (const [vieja, nueva] of Object.entries(RENOMBRES_CATEGORIAS)) {
+      reclamosMovidos += renombrarReclamos.run(nueva, vieja).changes;
+    }
+    for (const u of db.prepare("SELECT id, categorias FROM usuarios_reclamos").all()) {
+      let cats;
+      try { cats = JSON.parse(u.categorias || "[]"); } catch { continue; }
+      if (!Array.isArray(cats) || !cats.some((c) => c in RENOMBRES_CATEGORIAS)) continue;
+      const nuevas = [...new Set(cats.map((c) => RENOMBRES_CATEGORIAS[c] || c))];
+      actualizarPermisos.run(JSON.stringify(nuevas), u.id);
+      usuariosMovidos++;
+    }
+    db.exec("COMMIT");
+    if (reclamosMovidos || usuariosMovidos) {
+      console.log(`[DB] Categorías actualizadas: ${reclamosMovidos} reclamos y ${usuariosMovidos} usuarios de área pasaron a los nombres nuevos.`);
+    }
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+}
 
 const ESTADOS = ["Pendiente", "En curso", "Resuelto", "Rechazado"];
 
@@ -402,7 +449,7 @@ function getReclamos(limit = 5000, categorias = null) {
   const f = filtroCategorias(categorias);
   return db.prepare(`
     SELECT id, numero, fecha, nombre, dni, domicilio, categoria, detalle, telefono, via_audio,
-           estado, respuesta, estado_fecha, estado_por, cargado_por
+           estado, respuesta, estado_fecha, estado_por, cargado_por, categoria_anterior, consultas, ultima_consulta
     FROM reclamos
     ${f.sql}
     ORDER BY id DESC
@@ -414,7 +461,7 @@ function getReclamos(limit = 5000, categorias = null) {
 function getReclamoPorNumero(numero) {
   return db.prepare(`
     SELECT id, numero, fecha, nombre, dni, domicilio, categoria, detalle, telefono, via_audio,
-           estado, respuesta, estado_fecha, estado_por, cargado_por
+           estado, respuesta, estado_fecha, estado_por, cargado_por, categoria_anterior, consultas, ultima_consulta
     FROM reclamos WHERE numero = ?
   `).get(numero) || null;
 }
@@ -422,18 +469,28 @@ function getReclamoPorNumero(numero) {
 function getReclamoPorId(id) {
   return db.prepare(`
     SELECT id, numero, fecha, nombre, dni, domicilio, categoria, detalle, telefono, via_audio,
-           estado, respuesta, estado_fecha, estado_por, cargado_por
+           estado, respuesta, estado_fecha, estado_por, cargado_por, categoria_anterior, consultas, ultima_consulta
     FROM reclamos WHERE id = ?
   `).get(id) || null;
+}
+
+// El vecino consultó el estado de su reclamo por WhatsApp (solo se llama si el número y el DNI coinciden)
+function registrarConsultaReclamo(id) {
+  db.prepare(`
+    UPDATE reclamos SET consultas = consultas + 1, ultima_consulta = datetime('now', 'localtime') WHERE id = ?
+  `).run(id);
 }
 
 // Devuelve true si se modificó algún reclamo
 function actualizarReclamo(id, { nombre, dni, domicilio, categoria, detalle, telefono }) {
   const r = db.prepare(`
     UPDATE reclamos
-    SET nombre = ?, dni = ?, domicilio = ?, categoria = ?, detalle = ?, telefono = ?
+    SET nombre = ?, dni = ?, domicilio = ?, detalle = ?, telefono = ?,
+        -- Si se le cambia la categoría a mano, el nombre que tenía antes de la migración ya no aplica
+        categoria_anterior = CASE WHEN categoria = ? THEN categoria_anterior ELSE NULL END,
+        categoria = ?
     WHERE id = ?
-  `).run(nombre, dni, domicilio, categoria, detalle, telefono || null, id);
+  `).run(nombre, dni, domicilio, detalle, telefono || null, categoria, categoria, id);
   return r.changes > 0;
 }
 
@@ -553,6 +610,7 @@ module.exports = {
   ESTADOS,
   getReclamoPorId,
   getReclamoPorNumero,
+  registrarConsultaReclamo,
   cambiarEstadoReclamo,
   crearUsuarioReclamos,
   listarUsuariosReclamos,

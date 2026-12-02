@@ -78,10 +78,10 @@ Esta es una de las funciones estrella de Felipe.
 
 > 💬 **Se puede hacer el reclamo hablando**: el vecino puede responder cada pregunta con **notas de voz** si no le resulta cómodo escribir.
 
-**Categorías de reclamos:** Cloacas · Bacheo · Tránsito · Salud · Recolección · Desmalezamiento · Desarrollo social · Obra pública · Alumbrado público · Otro.
+**Categorías de reclamos:** Obras públicas (alumbrado, cloacas y bacheo) · Servicios públicos · Secretaría de Salud · Tránsito · Desmalezamiento · Desarrollo social · Defensa Civil · Atención al vecino (Desagote) · Otro.
 
 ### Para el municipio
-- Cada **dirección o secretaría** tiene su **propio usuario y contraseña** y ve **solo los reclamos que le corresponden** (por ejemplo, Alumbrado ve solo los de alumbrado).
+- Cada **dirección o secretaría** tiene su **propio usuario y contraseña** y ve **solo los reclamos que le corresponden** (por ejemplo, Obras públicas ve solo los de obras públicas).
 - Pueden **cambiar el estado** del reclamo y **dejar un comentario** que el vecino verá cuando consulte.
 - Si un vecino llama o se acerca en persona, el empleado puede **cargar el reclamo a mano** en el mismo sistema.
 - Todo se puede **descargar en Excel** con un clic.

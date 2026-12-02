@@ -263,6 +263,7 @@ function crearRouterReclamos(getAdmin) {
         { header: "Fecha y hora",        key: "fecha",     width: 20 },
         { header: "Estado",              key: "estado",    width: 13 },
         { header: "Categoría",           key: "categoria", width: 20 },
+        { header: "Categoría anterior",  key: "categoria_anterior", width: 20 },
         { header: "Nombre completo",     key: "nombre",    width: 30 },
         { header: "DNI",                 key: "dni",       width: 14 },
         { header: "Domicilio / lugar",   key: "domicilio", width: 35 },
@@ -278,7 +279,7 @@ function crearRouterReclamos(getAdmin) {
       for (const r of getReclamos(5000, categoriasVisibles(req.sesion))) {
         // Todo se guarda como texto: ExcelJS no interpreta fórmulas en strings (sin riesgo de inyección)
         ws.addRow({
-          numero: r.numero, fecha: r.fecha, estado: r.estado, categoria: r.categoria, nombre: r.nombre,
+          numero: r.numero, fecha: r.fecha, estado: r.estado, categoria: r.categoria, categoria_anterior: r.categoria_anterior || "", nombre: r.nombre,
           dni: String(r.dni), domicilio: r.domicilio, detalle: r.detalle, respuesta: r.respuesta || "",
           telefono: r.telefono ? String(r.telefono) : "", via: r.cargado_por ? "Funcionario" : (r.via_audio ? "Audio" : "Texto"),
         });

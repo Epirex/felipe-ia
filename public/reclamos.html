@@ -98,6 +98,13 @@
     white-space: pre-wrap; overflow-wrap: anywhere;
   }
   .resp .material-symbols-outlined { font-size: 18px; margin-top: 1px; }
+  /* El vecino consultó el estado por WhatsApp */
+  .consultas {
+    display: flex; gap: 6px; align-items: flex-start; margin-top: 8px;
+    font-size: 14px; line-height: 20px; color: var(--md-sys-color-primary); font-weight: 500;
+  }
+  .consultas .material-symbols-outlined { font-size: 18px; margin-top: 1px; }
+  .consultas .sec { font-weight: 400; }
   /* Las acciones quedan siempre visibles aunque la tabla tenga scroll horizontal */
   .tabla th.col-acc, .tabla td.col-acc {
     position: sticky; right: 0; z-index: 2;
@@ -410,9 +417,9 @@
 <script src="/assets/felipe-ui.js"></script>
 <script>
   const COLORES = {
-    "Cloacas": "#6d4c41", "Bacheo": "#f57c00", "Tránsito": "#d32f2f", "Salud": "#388e3c",
-    "Recolección": "#0097a7", "Desmalezamiento": "#7cb342", "Desarrollo social": "#8e24aa",
-    "Obra pública": "#3949ab", "Alumbrado público": "#fbc02d", "Otro": "#78909c",
+    "Obras públicas": "#3949ab", "Servicios públicos": "#0097a7", "Secretaría de Salud": "#388e3c",
+    "Tránsito": "#d32f2f", "Desmalezamiento": "#7cb342", "Desarrollo social": "#8e24aa",
+    "Defensa Civil": "#f57c00", "Atención al vecino (Desagote)": "#6d4c41", "Otro": "#78909c",
   };
   const COLORES_ESTADO = { "Pendiente": "#f57c00", "En curso": "#0288d1", "Resuelto": "#388e3c", "Rechazado": "#757575" };
   const colorDe = (c) => COLORES[c] || "#78909c";
@@ -586,7 +593,7 @@
     const est = filtroEstado;
     const lista = datos.filter((r) =>
       (!cat || r.categoria === cat) && (!est || r.estado === est) &&
-      (!q || [r.numero, r.nombre, r.dni, r.domicilio, r.detalle, r.telefono, r.categoria, r.estado].join(" ").toLowerCase().includes(q)));
+      (!q || [r.numero, r.nombre, r.dni, r.domicilio, r.detalle, r.telefono, r.categoria, r.categoria_anterior, r.estado].join(" ").toLowerCase().includes(q)));
     const tbody = $("filas");
     tbody.replaceChildren();
     for (const r of lista) {
@@ -599,6 +606,16 @@
         el("div", { className: "sec", textContent: r.fecha }),
         el("span", { className: "via", textContent: r.cargado_por ? "Funcionario" : (r.via_audio ? "Audio" : "Texto"), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
       ]);
+      // Si el vecino consultó el estado por WhatsApp: cuántas veces y cuándo fue la última
+      if (r.consultas > 0) {
+        tdN.appendChild(el("div", { className: "consultas", title: "Veces que el vecino consultó el estado de este reclamo por WhatsApp" }, [
+          el("span", { className: "material-symbols-outlined", textContent: "manage_search" }),
+          el("div", {}, [
+            el("div", { textContent: r.consultas === 1 ? "Consultó 1 vez" : `Consultó ${r.consultas} veces` }),
+            el("div", { className: "sec", textContent: "Última: " + r.ultima_consulta }),
+          ]),
+        ]));
+      }
       tr.appendChild(rotular(tdN, "Reclamo"));
 
       const chipE = el("span", { className: "chip " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]);
@@ -610,7 +627,10 @@
 
       const dotC = el("span", { className: "dot" });
       dotC.style.background = colorDe(r.categoria);
-      tr.appendChild(rotular(el("td", {}, [el("span", { className: "chip cat" }, [dotC, r.categoria])]), "Categoría"));
+      const tdC = el("td", {}, [el("span", { className: "chip cat" }, [dotC, r.categoria])]);
+      // Reclamos cargados antes del cambio de categorías: mostrar cómo se llamaba (p. ej. "Bacheo" dentro de Obras públicas)
+      if (r.categoria_anterior) tdC.appendChild(el("div", { className: "sec", textContent: "Antes: " + r.categoria_anterior, title: "Categoría con la que se cargó, antes del cambio de nombres" }));
+      tr.appendChild(rotular(tdC, "Categoría"));
       const tdS = el("td", {}, [el("div", { textContent: r.nombre })]);
       tdS.appendChild(el("div", { className: "sec", textContent: "DNI " + r.dni }));
       if (r.telefono) tdS.appendChild(el("div", { className: "sec", textContent: "Tel. " + r.telefono }));

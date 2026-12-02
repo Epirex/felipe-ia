@@ -7,7 +7,7 @@
 // El estado de la conversación vive en memoria (expira a los 10 min).
 // ============================================================
 
-const { guardarReclamo, getReclamoPorNumero } = require("./db");
+const { guardarReclamo, getReclamoPorNumero, registrarConsultaReclamo } = require("./db");
 
 const RECLAMO_TTL_MS = 10 * 60 * 1000;
 const conversaciones = new Map(); // jid → { paso, datos, ts }
@@ -17,18 +17,33 @@ const MAX_FALLOS_CONSULTA = 5;
 const BLOQUEO_CONSULTA_MS = 15 * 60 * 1000;
 const fallosConsulta = new Map(); // jid → { n, hasta }
 
+// Si se renombra una categoría, sumar también el cambio en RENOMBRES_CATEGORIAS (db.js)
+// para que los reclamos ya cargados y los permisos de cada área pasen al nombre nuevo.
 const CATEGORIAS = [
-  "Cloacas",
-  "Bacheo",
+  "Obras públicas",
+  "Servicios públicos",
+  "Secretaría de Salud",
   "Tránsito",
-  "Salud",
-  "Recolección",
   "Desmalezamiento",
   "Desarrollo social",
-  "Obra pública",
-  "Alumbrado público",
+  "Defensa Civil",
+  "Atención al vecino (Desagote)",
   "Otro",
 ];
+
+// Palabras con las que el vecino puede nombrar cada categoría (por texto o audio) en vez de usar el número.
+// Incluye los nombres viejos, que la gente ya conoce ("alumbrado", "bacheo", "recolección"...).
+const ALIAS_CATEGORIAS = {
+  "Obras públicas":                ["obras publicas", "obra publica", "alumbrado", "luz", "luminaria", "cloaca", "cloacas", "bache", "baches", "bacheo"],
+  "Servicios públicos":            ["servicios publicos", "servicio publico", "recoleccion", "basura", "residuos"],
+  "Secretaría de Salud":           ["secretaria de salud", "salud"],
+  "Tránsito":                      ["transito"],
+  "Desmalezamiento":               ["desmalezamiento", "maleza", "malezas", "yuyos"],
+  "Desarrollo social":             ["desarrollo social"],
+  "Defensa Civil":                 ["defensa civil"],
+  "Atención al vecino (Desagote)": ["atencion al vecino", "desagote", "desagotar", "atmosferico"],
+  "Otro":                          ["otro", "otra", "otros"],
+};
 
 const PREGUNTA_CATEGORIA =
   "¿Qué *categoría* tiene tu reclamo? Respondeme con el *número*:\n\n" +
@@ -178,6 +193,7 @@ function procesarReclamo(jid, texto, telefono, { viaAudio = false } = {}) {
         };
       }
       fallosConsulta.delete(jid);
+      registrarConsultaReclamo(r.id); // se ve en el panel: "Consultó N veces"
       return { mensaje: textoEstado(r), terminado: true, tipo: "consulta" };
     }
 
@@ -214,10 +230,9 @@ function procesarReclamo(jid, texto, telefono, { viaAudio = false } = {}) {
       if (/^\d+$/.test(n)) {
         categoria = CATEGORIAS[Number(n) - 1] || null;
       } else if (n.length >= 3) {
-        categoria = CATEGORIAS.find((cat) => {
-          const nc = normalizar(cat);
-          return n === nc || n.includes(nc);
-        }) || null;
+        // Por palabra completa, no por pedazos: "la luz de mi cuadra" => Obras públicas, pero "saludos" no es Salud
+        const tiene = (alias) => new RegExp(`(^| )${alias}( |$)`).test(n);
+        categoria = CATEGORIAS.find((cat) => (ALIAS_CATEGORIAS[cat] || [normalizar(cat)]).some(tiene)) || null;
       }
       if (!categoria) {
         return { mensaje: "No reconocí esa opción 🤔 Elegí un número del 1 al " + CATEGORIAS.length + ".\n\n" + PREGUNTAS.categoria, terminado: false };
