@@ -258,6 +258,24 @@ const faqs = [
     respuesta:
       "📞 *Contacto*\nTeléfono: 03834443303\nFacebook: https://www.facebook.com/municipiodevalleviejo/\nInstagram: instagram.com/valleviejociudad",
   },
+  {
+    palabras_clave: ["redes", "redes sociales", "red social", "instagram", "facebook"],
+    respuesta:
+      "📱 *Redes sociales*\nSeguí al Municipio de Valle Viejo y sus espacios 👇\n\n" +
+      "🏛️ *Municipio de Valle Viejo*\n" +
+      "• Instagram: instagram.com/valleviejociudad\n" +
+      "• Facebook: https://www.facebook.com/municipiodevalleviejo/\n\n" +
+      "⚽ *Deporte*\n" +
+      "• Instagram: instagram.com/deporte.valleviejo\n\n" +
+      "🏠 *Casa de la Juventud*\n" +
+      "• Instagram: instagram.com/soyjovenvalleviejo\n\n" +
+      "🎭 *Cine Teatro Valle Viejo*\n" +
+      "• Instagram: instagram.com/cineteatrovalleviejo\n\n" +
+      "🛒 *El Portal*\n" +
+      "• Instagram: instagram.com/portalvalleviejo\n\n" +
+      "🏔️ *Hostería Cuesta del Portezuelo*\n" +
+      "• Instagram: instagram.com/hosteriacuestaelportezuelo",
+  },
 ];
 
 // ── Charla casual ─────────────────────────────────────────────
@@ -281,6 +299,11 @@ const charla = [
     palabras_clave: ["quien te hizo", "quien te creo", "quien te programo", "quien te desarrollo"],
     respuesta:
       "👨‍💻 Fui creado por Esteban Guzzo en la Direccion de Informatica de la Municipalidad de Valle Viejo.",
+  },
+  {
+    // El vecino le da la bienvenida a Felipe (suele llegar justo después del menú)
+    palabras_clave: ["bienvenido", "bienvenida"],
+    respuesta: ["¡Muchas gracias! 😊 Es un gusto estar acá para ayudar a los vecinos de Valle Viejo. ¿En qué te puedo ayudar?", "¡Gracias por la bienvenida! 💙 Contame qué necesitás o escribí *menú* para ver las opciones."],
   },
   {
     palabras_clave: ["gracias", "muchas gracias", "te agradezco", "mil gracias"],

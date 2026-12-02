@@ -118,6 +118,9 @@ function registrarRespuesta(jid) {
 // ── Palabras que disparan el menú de bienvenida ───────────────
 const SALUDOS = ["hola", "buenas", "buenos dias", "buen dia", "buen día", "buenas tardes", "buenas noches", "menu", "menú", "ayuda"];
 
+// Opciones del menú principal ("1. Horarios de atención", ...), para cuando el vecino manda un número que no existe
+const OPCIONES_MENU = bienvenida.texto.split("\n").filter((l) => /^\d+\./.test(l));
+
 function normalizar(texto) {
   return texto
     .toLowerCase()
@@ -236,7 +239,7 @@ const RESPUESTA_VIOLENCIA_GENERO =
 // Si el vecino dice que está triste, deprimido, angustiado o menciona suicidio/muerte,
 // Felipe responde con contención + 2 imágenes con lugares donde pedir ayuda.
 // Tiene prioridad sobre todo lo demás (menú, FAQs, charla casual) pero NO interrumpe
-// un reclamo en curso (ese flujo se atiende antes, en manejarUpsert).
+// un reclamo en curso (ese flujo se atiende antes, en manejarMensaje).
 const SALUD_MENTAL_KW = [
   "triste", "tristeza", "estoy mal", "me siento mal", "depresion", "deprimido", "deprimida", "depre",
   "angustia", "angustiado", "angustiada", "ansiedad", "salud mental",
@@ -260,7 +263,12 @@ function esSaludMental(plano) {
 
 function buscarRespuesta(mensaje, jid) {
   const texto = normalizar(mensaje);
-  const plano = textoPlano(texto);
+  let plano = textoPlano(texto);
+
+  // "Número 4", "opción 4", "la 4", "nro. 4" => es la opción 4 del menú
+  // (si no, "número" dispara Contacto y se pierde el 4)
+  const opcionEscrita = plano.match(/^(?:(?:el|la)\s+)?(?:numero|nro|num|n|opcion|opc)?\s*(\d{1,2})$/);
+  if (opcionEscrita) plano = opcionEscrita[1];
 
   // Violencia de género: prioridad máxima (si además hay riesgo de salud mental, se levantan las dos alertas)
   if (esViolenciaGenero(plano)) {
@@ -310,6 +318,20 @@ function buscarRespuesta(mensaje, jid) {
     return { respuesta: mejor.respuesta, faq: mejor.palabras_clave[0], respondido: true, enviarVolver };
   }
 
+  // Un número que no es ninguna opción del menú ("13", "0"): mostrarle las opciones que sí existen
+  if (/^\d+$/.test(plano)) {
+    submenuActivo.delete(jid);
+    return {
+      respuesta:
+        `🤔 La opción *${plano}* no está en el menú. Estas son las opciones:\n\n` +
+        OPCIONES_MENU.join("\n") +
+        "\n\nEscribí el número de la opción que necesitás.",
+      faq: "bienvenida",
+      respondido: true,
+      enviarVolver: false,
+    };
+  }
+
   // Se presentó con su nombre: "hola soy Esteban", "me llamo Ana"
   const nombre = detectarNombre(mensaje);
   if (nombre) {
@@ -333,6 +355,16 @@ function buscarRespuesta(mensaje, jid) {
     return { respuesta: elegir(conv.respuesta), faq: `charla:${conv.palabras_clave[0] || "risa"}`, respondido: true, enviarVolver: false };
   }
 
+  // Sin letras ni números (".", "?", "👍"): no es una pregunta, solo invitarlo a escribir
+  if (!plano) {
+    return {
+      respuesta: "😊 ¿En qué te puedo ayudar? Escribime tu consulta o *menú* para ver las opciones.",
+      faq: "charla:sin_texto",
+      respondido: true,
+      enviarVolver: false,
+    };
+  }
+
   return { respuesta: noEntendido, faq: null, respondido: false, enviarVolver: false };
 }
 
@@ -346,6 +378,10 @@ const LECTURA_MS = [600, 1400];
 const TIPEO_MS_POR_CARACTER = 15;
 const TIPEO_MIN_MS = 1000;
 const TIPEO_MAX_MS = 3500;
+
+// Varios vecinos en una misma tanda: cuántos se atienden a la vez y pausa (ms) antes de abrir el próximo chat
+const MAX_VECINOS_A_LA_VEZ = 2;
+const PAUSA_ENTRE_VECINOS_MS = [2000, 5000];
 
 const azar = (min, max) => min + Math.random() * (max - min);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -703,11 +739,51 @@ async function iniciarBot(intentosReconexion = 0) {
   }
 
   // ── Escucha de mensajes entrantes ────────────────────────────
+  // WhatsApp puede entregar varios mensajes en una misma tanda (p. ej. dos vecinos que escriben
+  // en el mismo segundo). Se procesan TODOS: antes solo se miraba el primero y el resto se perdía.
+  // Los de un mismo vecino van en orden (importa en los reclamos). A los vecinos distintos se los
+  // atiende escalonados, como una persona que va abriendo los chats pendientes: como mucho
+  // MAX_VECINOS_A_LA_VEZ al mismo tiempo y con una pausa entre uno y otro. Así, al reconectarse
+  // después de una caída, Felipe no larga una ráfaga de respuestas juntas (cara de bot ante WhatsApp).
   const manejarUpsert = async ({ messages, type }) => {
     if (type !== "notify") return;
 
-    const msg = messages[0];
-    if (!msg.message || msg.key.fromMe) return;
+    const porVecino = new Map();
+    for (const msg of messages || []) {
+      // Lo que se va a ignorar igual (propios, vacíos, grupos, estados) no ocupa turno ni genera pausa
+      const jid = msg?.key?.remoteJid || "";
+      if (!msg?.message || msg.key.fromMe) continue;
+      if (!jid.endsWith("@s.whatsapp.net") && !jid.endsWith("@lid")) continue;
+      if (!porVecino.has(jid)) porVecino.set(jid, []);
+      porVecino.get(jid).push(msg);
+    }
+
+    const pendientes = [...porVecino.values()];
+    if (pendientes.length > 1) logger.info(`📬 Llegaron mensajes de ${pendientes.length} vecinos juntos: se atienden escalonados.`);
+
+    const atenderVecino = async (lista) => {
+      for (const msg of lista) {
+        try {
+          await manejarMensaje(msg);
+        } catch (err) {
+          logger.error("Error procesando mensaje entrante:", err?.message || err);
+        }
+      }
+    };
+
+    let siguiente = 0;
+    const turno = async () => {
+      while (siguiente < pendientes.length) {
+        const i = siguiente++;
+        if (i > 0) await dormir(azar(...PAUSA_ENTRE_VECINOS_MS));
+        await atenderVecino(pendientes[i]);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(MAX_VECINOS_A_LA_VEZ, pendientes.length) }, turno));
+  };
+
+  const manejarMensaje = async (msg) => {
+    if (!msg?.message || msg.key.fromMe) return;
 
     // Solo chats de personas: número de teléfono (@s.whatsapp.net) o identificador LID (@lid).
     // Quedan afuera grupos, estados de otros (status@broadcast), canales (@newsletter) y cualquier otro tipo.
