@@ -64,7 +64,8 @@ const PREGUNTAS = {
 const MENSAJE_INICIO =
   "📢 *Reclamos*\n¿Qué querés hacer? Respondeme con el *número*:\n\n" +
   "1. Hacer un reclamo\n" +
-  "2. Consultar el estado de un reclamo\n\n" +
+  "2. Consultar el estado de un reclamo\n" +
+  "3. Volver al menú principal\n\n" +
   "(Si querés cancelar en cualquier momento, escribí *cancelar*.)";
 
 const MENSAJE_ALTA =
@@ -147,9 +148,16 @@ function procesarReclamo(jid, texto, telefono, { viaAudio = false } = {}) {
   switch (c.paso) {
     case "opcion": {
       const palabras = norm.split(/[^a-z0-9ñ]+/);
+      // "opción 3", "número 2", "el 1" => solo el número
+      const opcion = norm.replace(/^(?:(?:el|la)\s+)?(?:numero|nro|num|opcion|opc)?\.?\s*(?=\d+$)/, "");
+      // 3: volver al menú principal (no se cargó nada, así que no hace falta avisar que se canceló)
+      if (opcion === "3" || norm === "tres") {
+        conversaciones.delete(jid);
+        return { mensaje: null, terminado: true, tipo: "menu" };
+      }
       // "consultar/estado/seguimiento" se revisa primero: "consultar mi reclamo" también contiene "reclamo"
-      const quiereConsulta = norm === "2" || /consult|estado|seguimiento|como (va|esta)|numero/.test(norm);
-      const quiereAlta = norm === "1" || /hacer|nuevo|cargar|realizar|iniciar|quiero reclamar|denunciar/.test(norm) || palabras.includes("reclamar");
+      const quiereConsulta = opcion === "2" || /consult|estado|seguimiento|como (va|esta)|numero/.test(norm);
+      const quiereAlta = opcion === "1" || /hacer|nuevo|cargar|realizar|iniciar|quiero reclamar|denunciar/.test(norm) || palabras.includes("reclamar");
       if (quiereConsulta) {
         if (bloqueado(jid)) {
           conversaciones.delete(jid);
@@ -162,7 +170,7 @@ function procesarReclamo(jid, texto, telefono, { viaAudio = false } = {}) {
         c.paso = "nombre";
         return { mensaje: MENSAJE_ALTA, terminado: false };
       }
-      return { mensaje: "No te entendí 🤔 Respondeme *1* para hacer un reclamo o *2* para consultar el estado de uno.", terminado: false };
+      return { mensaje: "No te entendí 🤔 Respondeme *1* para hacer un reclamo, *2* para consultar el estado de uno o *3* para volver al menú principal.", terminado: false };
     }
 
     case "consulta_numero": {

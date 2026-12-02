@@ -475,8 +475,9 @@ async function enviarRespuesta(sock, jid, respuesta, pie = null) {
         const thumbPath = path.join(__dirname, "public", "docs", respuesta.miniatura);
         if (fs.existsSync(thumbPath)) msg.jpegThumbnail = fs.readFileSync(thumbPath);
       }
-      if (pie) msg.caption = pie; // el pie va como epígrafe del documento
       await sock.sendMessage(jid, msg);
+      // El pie ("Escribí menú para volver...") va como mensaje aparte, no pegado debajo del PDF
+      await enviarPieAparte(sock, jid, pie);
     } else {
       logger.error(`Falta el archivo ${docPath}`);
       await sock.sendMessage(jid, {
@@ -904,6 +905,13 @@ async function iniciarBot(intentosReconexion = 0) {
 
         const telefono = (msg.key.senderPn || remitente).split("@")[0];
         const { mensaje, terminado, tipo } = reclamos.procesarReclamo(remitente, texto, telefono, { viaAudio: esAudio });
+        // Eligió "3. Volver al menú principal" antes de empezar: directo al menú
+        if (tipo === "menu") {
+          registrarMensaje({ jid: remitente, pregunta: "[Volver al menú desde Reclamos]", faqDisparada: "volver", respondido: true });
+          await simularEscritura(sock, remitente, largoDeRespuesta(bienvenida));
+          await enviarRespuesta(sock, remitente, bienvenida);
+          return;
+        }
         const marca = tipo === "alta"
           ? ["[Reclamo registrado]", "reclamo_registrado"]
           : tipo === "consulta"
