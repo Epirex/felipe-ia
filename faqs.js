@@ -13,7 +13,10 @@ const submenus = {
     opciones: {
       "1": {
         respuesta:
-          "🚛 *Camión atmosférico*\nSolicitá el camión atmosférico con este formulario:\nhttps://docs.google.com/forms/d/e/1FAIpQLSd4O0b_DSpWh2R40sjooIvErK437LNM2utHw_jMuj6HFHFqKw/viewform",
+          "🚛 *Camión atmosférico*\nPara solicitar el camión atmosférico el trámite es de manera *presencial*:\n\n" +
+          "1️⃣ Aboná el arancel en *Rentas*.\n" +
+          "2️⃣ Solicitá un turno en la *Oficina de Atención al Vecino* en el *Parador Municipal*.\n\n" +
+          "🕒 Horario de atención: de 07:30 a 13:00 hs y de 15:00 a 19:00 hs.",
       },
       "2": {
         respuesta: {
