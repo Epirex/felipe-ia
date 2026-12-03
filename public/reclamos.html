@@ -205,7 +205,7 @@
      Mismo sistema visual; cambia la forma: tarjetas en vez de tabla,
      menú en la barra, botón flotante para cargar y hojas desde abajo. */
   .chips-estado { display: contents; }
-  .acc-movil, .tarjetas, .login-logo { display: none; }
+  .acc-movil, .tarjetas { display: none; }
 
   /* Toque: sin destello gris, respuesta inmediata y sin seleccionar el texto de los botones */
   html { -webkit-tap-highlight-color: transparent; }
@@ -345,19 +345,22 @@
     .u-tabla-wrap .apilar td[data-label] { grid-template-columns: 96px minmax(0, 1fr); }
     .img-prev { max-height: 52dvh; }
 
-    /* Ingreso: pantalla completa, sin tarjeta flotante */
-    body.vista-login .appbar { display: none; }
-    #login {
-      min-height: 100dvh; place-items: start center; background: var(--md-sys-color-surface);
-      padding: calc(40px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
-    }
-    #login .auth-card { box-shadow: none; background: transparent; padding: 0; gap: 20px; width: min(440px, 100%); }
-    #login .auth-logo { display: none; }
-    .login-logo { display: block; align-self: center; margin: 8px 0 12px; }
-    .login-logo img { width: min(240px, 70vw); }
-    #login .auth-card h2 { font-size: 26px; line-height: 34px; }
-    #login .btn-block { min-height: 56px; }
+    /* Ingreso: arriba, a la altura del pulgar y lejos del teclado */
+    #login { place-items: start center; }
   }
+
+  /* Ingreso (compu y celular): pantalla completa, sin tarjeta flotante, con el logo de Valle Viejo */
+  body.vista-login .appbar { display: none; }
+  #login {
+    min-height: 100vh; min-height: 100dvh; place-items: center; background: var(--md-sys-color-surface);
+    padding: calc(40px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+  }
+  #login .auth-card { box-shadow: none; background: transparent; padding: 0; gap: 20px; width: min(440px, 100%); }
+  #login .auth-logo { display: none; }
+  .login-logo { display: block; align-self: center; margin: 8px 0 12px; }
+  .login-logo img { width: min(260px, 70vw); }
+  #login .auth-card h2 { font-size: 26px; line-height: 34px; }
+  #login .btn-block { min-height: 56px; }
   @media (prefers-reduced-motion: reduce) { .btn:active, .fchip:active { transform: none; } }
 </style>
 </head>
@@ -376,7 +379,7 @@
     <nav class="appbar-actions" id="acciones-header" aria-label="Acciones de la sesión" hidden>
       <a class="btn btn-tonal con-icono" id="btn-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Panel principal</a>
       <button type="button" class="btn btn-tonal con-icono" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
-      <button type="button" class="icon-btn" id="btn-instalar" onclick="instalarApp()" title="Instalar como aplicación" aria-label="Instalar como aplicación" hidden><span class="material-symbols-outlined" aria-hidden="true">install_desktop</span></button>
+      <button type="button" class="btn btn-tonal con-icono" id="btn-instalar" onclick="instalarApp()" title="Instalar el panel de reclamos como aplicación en esta computadora" hidden><span class="material-symbols-outlined" aria-hidden="true">install_desktop</span> Instalar app</button>
       <button type="button" class="icon-btn" onclick="cargar()" title="Actualizar la lista" aria-label="Actualizar la lista"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
       <button type="button" class="icon-btn" data-alternar-tema title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro"><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span></button>
       <button type="button" class="btn con-icono" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
@@ -420,7 +423,7 @@
     </label>
     <div class="err" id="l-err" role="alert"></div>
     <button class="btn btn-filled btn-block" type="submit" id="l-entrar">Ingresar</button>
-    <button type="button" class="btn btn-tonal btn-block con-icono" id="l-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true">install_mobile</span> Instalar la app en este teléfono</button>
+    <button type="button" class="btn btn-tonal btn-block con-icono" id="l-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true" id="l-instalar-ic">install_mobile</span> <span id="l-instalar-txt">Instalar la app en este teléfono</span></button>
     <p class="ayuda">Cada área ve solo los reclamos que le corresponden. Si olvidaste tu contraseña, pedísela al administrador.</p>
   </form>
 </section>
@@ -635,6 +638,9 @@
   const CLASE_ESTADO = { "Pendiente": "s-pendiente", "En curso": "s-curso", "Resuelto": "s-resuelto", "Rechazado": "s-rechazado" };
   const claseEstado = (e) => CLASE_ESTADO[e] || "s-rechazado";
   const $ = (id) => document.getElementById(id);
+  // Carpeta donde está publicado el panel. En producción Cloudflare reescribe las direcciones del HTML
+  // (/assets/… → /felipe/dashboard/assets/…) pero no las que arma el código: se toman del <link> del manifiesto.
+  const BASE = new URL(".", document.querySelector('link[rel="manifest"]').href).pathname; // "/felipe/dashboard/" o "/"
 
   let sesion = null, datos = [], stats = null, categorias = [], estados = [], filtroEstado = "";
   let editandoId = null, eliminandoId = null, estadoId = null, usuarios = [], editandoUsuarioId = null;
@@ -655,7 +661,7 @@
   // Color de la barra del teléfono: igual al fondo de lo que está arriba de la pantalla
   function colorBarra() {
     const oscuro = FelipeUI.temaActual() === "dark";
-    const enLogin = !$("login").hidden && esMovil();
+    const enLogin = !$("login").hidden;
     $("meta-tema").content = enLogin ? (oscuro ? "#111318" : "#f9f9ff") : (oscuro ? "#1d2024" : "#ededf4");
   }
 
@@ -1228,7 +1234,7 @@
       const i = new Image();
       i.onload = () => { logoImg = i; ok(i); };
       i.onerror = () => ok(null);
-      i.src = "/assets/logo-valle-viejo.png";
+      i.src = BASE + "assets/logo-valle-viejo.png";
     });
   }
 
@@ -1437,6 +1443,10 @@
 
   function mostrarInstalar(ver) {
     for (const id of ["btn-instalar", "mi-instalar", "l-instalar"]) $(id).hidden = !ver;
+    // En la compu (mouse) se habla de "esta computadora"; en pantallas táctiles, de "este teléfono"
+    const compu = window.matchMedia("(pointer: fine)").matches;
+    $("l-instalar-txt").textContent = compu ? "Instalar la app en esta computadora" : "Instalar la app en este teléfono";
+    $("l-instalar-ic").textContent = compu ? "install_desktop" : "install_mobile";
   }
 
   window.addEventListener("beforeinstallprompt", (ev) => {
@@ -1467,7 +1477,11 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/reclamos-sw.js", { scope: "/reclamos" }).catch(() => {});
+      navigator.serviceWorker.register(BASE + "reclamos-sw.js", { scope: BASE }).catch(() => {});
+      // Registros de la primera versión (con otra carpeta) que ya no se usan
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const r of regs) if (new URL(r.scope).pathname !== BASE && /reclamos-sw\.js$/.test((r.active || r.waiting || r.installing || {}).scriptURL || "")) r.unregister();
+      }).catch(() => {});
     });
   }
 

@@ -101,26 +101,29 @@ function crearRouterReclamos(getAdmin) {
   });
 
   // ── App instalable (PWA): manifiesto y service worker ──
-  // El service worker se sirve desde la raíz para poder controlar /reclamos;
-  // nunca guarda datos de reclamos, solo la pantalla, estilos e íconos.
+  // En producción el panel se publica detrás de Cloudflare en valleviejociudad.com.ar/felipe/dashboard/…
+  // (y /felipe/reclamos), mientras que la raíz del dominio es otro sitio. Por eso TODAS las direcciones
+  // del manifiesto son relativas: se resuelven contra la dirección del propio manifiesto y funcionan
+  // igual en el dominio, en Railway directo y en local. Nunca usar rutas que empiecen con "/".
   router.get("/reclamos.webmanifest", (req, res) => {
     res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache");
     res.json({
-      id: "/reclamos",
+      id: "reclamos",
       name: "Reclamos · Municipalidad de Valle Viejo",
       short_name: "Reclamos",
       description: "Panel de reclamos de vecinos de la Municipalidad de Valle Viejo.",
       lang: "es-AR",
-      start_url: "/reclamos",
-      scope: "/reclamos",
+      start_url: "reclamos",
+      // "../" abarca también /felipe/reclamos, desde donde la gente abre e instala la app
+      scope: "../",
       display: "standalone",
       background_color: "#f9f9ff",
       theme_color: "#ededf4",
       icons: [
-        { src: "/assets/reclamos-icono-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-        { src: "/assets/reclamos-icono-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-        { src: "/assets/reclamos-icono-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        { src: "assets/reclamos-icono-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "assets/reclamos-icono-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "assets/reclamos-icono-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
     });
   });
