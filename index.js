@@ -117,6 +117,8 @@ function registrarRespuesta(jid) {
 
 // ── Palabras que disparan el menú de bienvenida ───────────────
 const SALUDOS = ["hola", "buenas", "buenos dias", "buen dia", "buen día", "buenas tardes", "buenas noches", "menu", "menú", "ayuda"];
+// Saludos estirados o cariñosos: "holaa", "holaaa", "hooola", "holis", "holus", "holiii", "holas"
+const RE_SALUDO = /(^| )(h+o+l+a+s*|h+o+l+i+s*|h+o+l+u+s+)( |$)/;
 
 // Opciones del menú principal ("1. Horarios de atención", ...), para cuando el vecino manda un número que no existe
 const OPCIONES_MENU = bienvenida.texto.split("\n").filter((l) => /^\d+\./.test(l));
@@ -344,7 +346,7 @@ function buscarRespuesta(mensaje, jid) {
     };
   }
 
-  if (SALUDOS.some((s) => contienePalabra(plano, s))) {
+  if (SALUDOS.some((s) => contienePalabra(plano, s)) || RE_SALUDO.test(plano)) {
     submenuActivo.delete(jid);
     return { respuesta: bienvenida, faq: "bienvenida", respondido: true, enviarVolver: false };
   }

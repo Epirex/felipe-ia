@@ -363,7 +363,23 @@ const charla = [
     respuesta: "🤖 Puedo darte información del municipio: horarios, ubicación, trámites, reclamos, turismo, deporte, talleres, Medio Ambiente, Casa de la Juventud, Conviviendo y postas sanitarias.\n\nEscribí *menú* para ver todas las opciones.",
   },
   {
-    palabras_clave: ["sos humano", "sos una persona", "sos real", "hay alguien ahi", "hablo con una persona", "sos robot", "sos una maquina", "sos ia", "sos inteligencia artificial"],
+    // Va antes que "sos humano / sos ia": "eres una ia? como funcionas?" pregunta las dos cosas
+    palabras_clave: ["como funcionas", "como funciona felipe", "como trabajas", "como haces para responder", "como me respondes", "como sabes todo eso"],
+    respuesta:
+      "🤖 Soy una *Inteligencia Artificial*, el asistente virtual del Municipio de Valle Viejo.\n\n" +
+      "Funciono así: leo tu mensaje (o escucho tu audio), entiendo qué necesitás y te respondo con la información oficial de la Municipalidad, las 24 horas. " +
+      "Si querés hacer un reclamo, lo registro y lo paso al área que corresponde.\n\n" +
+      "Escribí *menú* para ver todo en lo que te puedo ayudar. 😊",
+  },
+  {
+    palabras_clave: ["intendenta", "intendente", "quien es la intendenta", "quien es el intendente", "quien gobierna valle viejo"],
+    respuesta: "🏛️ La intendenta de Valle Viejo es *Susana Zenteno*.",
+  },
+  {
+    palabras_clave: [
+      "sos humano", "sos una persona", "sos real", "hay alguien ahi", "hablo con una persona", "sos robot", "sos una maquina", "sos ia", "sos inteligencia artificial",
+      "sos una ia", "eres una ia", "eres ia", "es una ia", "sos un robot", "eres un robot", "eres humano", "eres una persona", "eres real", "eres inteligencia artificial", "eres una maquina",
+    ],
     respuesta: "🤖 Soy un asistente virtual, no una persona. Pero hago lo posible por ayudarte como lo haría alguien de la Municipalidad. Si necesitás hablar con una persona, podés llamar al 03834443303.",
   },
   {
