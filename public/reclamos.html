@@ -375,11 +375,7 @@
     .t-cat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
     .t-cat .via { margin-top: 0; }
     .t-cat .sec { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
-    .t-detalle {
-      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-      font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere;
-    }
-    .tarjeta.abierta .t-detalle { display: block; -webkit-line-clamp: unset; font-size: 17px; line-height: 26px; }
+    .t-detalle { margin: 0; font-size: 17px; line-height: 26px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .t-mas {
       display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 28px;
       font-size: 13px; font-weight: 500; color: var(--md-sys-color-primary);
@@ -1071,7 +1067,7 @@
     const li = el("li", { className: "tarjeta" });
     const clave = String(r.numero);
 
-    // Plegada: número, fecha y hora, estado y el texto del reclamo (tocar para desplegar)
+    // Plegada: número, fecha y hora y estado (tocar para desplegar)
     const cab = el("button", { type: "button", className: "t-cab", ariaLabel: `Reclamo N° ${r.numero}, ${r.estado}. Tocá para ver o esconder los datos` }, [
       el("span", { className: "t-top" }, [
         el("span", { className: "t-id" }, [
@@ -1080,7 +1076,6 @@
         ]),
         el("span", { className: "chip " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]),
       ]),
-      el("span", { className: "t-detalle", textContent: r.detalle }),
       el("span", { className: "t-mas", ariaHidden: "true" }, [el("span", { className: "t-mas-txt" }), icono("expand_more")]),
     ]);
     li.appendChild(cab);
@@ -1098,6 +1093,9 @@
       plegar(li, abrir);
       if (abrir && matchMedia("(prefers-reduced-motion: reduce)").matches) li.classList.add("lista");
     };
+
+    // Texto del reclamo: lo primero al desplegar, grande y completo
+    dentro.appendChild(el("p", { className: "t-detalle", textContent: r.detalle }));
 
     // Categoría y origen
     const dotC = el("span", { className: "dot" });
