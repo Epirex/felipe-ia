@@ -27,6 +27,8 @@ const {
   eliminarUsuarioReclamos,
   verificarUsuarioReclamos,
   PERMISOS_AREA_DEFECTO,
+  guardarSuscripcionAvisos,
+  borrarSuscripcionAvisos,
 } = require("./db");
 
 // El administrador puede todo
@@ -36,6 +38,7 @@ const TEXTO_PERMISO = {
   eliminar: "eliminar reclamos", excel: "descargar el Excel",
 };
 const { CATEGORIAS } = require("./reclamos");
+const { clavePublica, avisarReclamoNuevo } = require("./avisosReclamos");
 
 const SESION_MS = 30 * 24 * 60 * 60 * 1000; // 30 días (pensado para la app instalada en el celular)
 const COOKIE = "rsid";
@@ -200,6 +203,32 @@ function crearRouterReclamos(getAdmin) {
     res.json({ ok: true });
   });
 
+  // ── Avisos de reclamos nuevos (notificaciones push) ──
+  // La clave pública con la que el navegador se suscribe
+  router.get("/api/reclamos/avisos/clave", requerirSesion, (req, res) => {
+    const clave = clavePublica();
+    if (!clave) return res.status(503).json({ error: "Los avisos no están disponibles en este servidor." });
+    res.json({ clave });
+  });
+  // Activar (o renovar) los avisos en este dispositivo, a nombre del usuario de la sesión
+  router.post("/api/reclamos/avisos", requerirSesion, jsonParser, (req, res) => {
+    const b = req.body || {};
+    const endpoint = String(b.endpoint || ""), p256dh = String(b.keys?.p256dh || ""), auth = String(b.keys?.auth || "");
+    const b64 = /^[A-Za-z0-9_-]{8,200}=*$/;
+    if (!/^https:\/\/\S{10,1000}$/.test(endpoint) || !b64.test(p256dh) || !b64.test(auth)) {
+      return res.status(400).json({ error: "Datos de aviso inválidos." });
+    }
+    guardarSuscripcionAvisos({ endpoint, p256dh, auth, usuario: req.sesion.usuario, rol: req.sesion.rol });
+    res.json({ ok: true });
+  });
+  // Desactivar los avisos de este dispositivo (también al salir de la sesión). Sin sesión a propósito:
+  // al cerrar sesión la cookie ya puede no estar, y la dirección del dispositivo solo la conoce él.
+  router.delete("/api/reclamos/avisos", jsonParser, (req, res) => {
+    const endpoint = String(req.body?.endpoint || "");
+    if (endpoint) borrarSuscripcionAvisos(endpoint);
+    res.json({ ok: true });
+  });
+
   router.get("/api/reclamos/sesion", requerirSesion, (req, res) => {
     const { usuario, nombre, rol, categorias, todas, permisos } = req.sesion;
     res.json({ usuario, nombre, rol, categorias, todas, permisos });
@@ -243,6 +272,7 @@ function crearRouterReclamos(getAdmin) {
         return res.status(403).json({ error: "No podés cargar reclamos de esa categoría." });
       }
       const numero = guardarReclamo({ ...datos, viaAudio: false, cargadoPor: req.sesion.nombre });
+      avisarReclamoNuevo({ numero, categoria: datos.categoria, cargadoPor: req.sesion.nombre }, req.sesion.usuario);
       res.json({ ok: true, numero });
     } catch (err) {
       res.status(500).json({ error: err.message });

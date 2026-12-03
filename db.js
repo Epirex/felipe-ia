@@ -116,6 +116,25 @@ db.exec(`
   if (!cols.includes("permisos")) db.exec("ALTER TABLE usuarios_reclamos ADD COLUMN permisos TEXT");
 }
 
+// Avisos de reclamos nuevos (notificaciones push de la app de reclamos).
+// Cada fila es un dispositivo (celular o compu) de un usuario del panel. Las categorías NO se guardan acá:
+// se leen del usuario al momento de avisar, así un cambio de permisos se respeta al instante.
+// "config" guarda valores internos, como las claves VAPID con las que el servidor firma los avisos.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS avisos_suscripciones (
+    endpoint  TEXT PRIMARY KEY,
+    p256dh    TEXT NOT NULL,
+    auth      TEXT NOT NULL,
+    usuario   TEXT NOT NULL,
+    rol       TEXT NOT NULL,
+    creado    TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS config (
+    clave  TEXT PRIMARY KEY,
+    valor  TEXT NOT NULL
+  );
+`);
+
 // Migración: categorías renombradas o unificadas (diciembre 2026). Cambia el nombre en los reclamos ya
 // cargados y en los permisos de cada usuario de área, para que cada área siga viendo lo mismo.
 // El nombre viejo de cada reclamo queda guardado en "categoria_anterior" (no se pierde, p. ej., qué era
@@ -617,6 +636,28 @@ function verificarUsuarioReclamos(usuario, password) {
   return ok ? limpiarUsuario(u) : null;
 }
 
+// ── Avisos (push) y configuración interna ─────────────────────
+function getConfig(clave) {
+  const f = db.prepare("SELECT valor FROM config WHERE clave = ?").get(clave);
+  return f ? f.valor : null;
+}
+function setConfig(clave, valor) {
+  db.prepare("INSERT INTO config (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor").run(clave, String(valor));
+}
+// Un mismo dispositivo (endpoint) pertenece a un solo usuario: si otro inicia sesión ahí, pasa a ser suyo
+function guardarSuscripcionAvisos({ endpoint, p256dh, auth, usuario, rol }) {
+  db.prepare(`
+    INSERT INTO avisos_suscripciones (endpoint, p256dh, auth, usuario, rol) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, usuario = excluded.usuario, rol = excluded.rol
+  `).run(endpoint, p256dh, auth, usuario, rol);
+}
+function borrarSuscripcionAvisos(endpoint) {
+  db.prepare("DELETE FROM avisos_suscripciones WHERE endpoint = ?").run(endpoint);
+}
+function listarSuscripcionesAvisos() {
+  return db.prepare("SELECT endpoint, p256dh, auth, usuario, rol FROM avisos_suscripciones").all();
+}
+
 // ── Backup consistente (VACUUM INTO) ──────────────────────────
 // Genera una copia íntegra de la base aunque el bot esté escribiendo. Falla si el destino ya existe.
 function respaldarA(destino) {
@@ -635,6 +676,11 @@ module.exports = {
   atenderAlertaViolenciaGenero,
   reabrirAlertaViolenciaGenero,
   respaldarA,
+  getConfig,
+  setConfig,
+  guardarSuscripcionAvisos,
+  borrarSuscripcionAvisos,
+  listarSuscripcionesAvisos,
   ESTADOS,
   getReclamoPorId,
   getReclamoPorNumero,

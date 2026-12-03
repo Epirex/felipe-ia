@@ -8,6 +8,7 @@
 // ============================================================
 
 const { guardarReclamo, getReclamoPorNumero, registrarConsultaReclamo } = require("./db");
+const { avisarReclamoNuevo } = require("./avisosReclamos");
 
 const RECLAMO_TTL_MS = 10 * 60 * 1000;
 const conversaciones = new Map(); // jid → { paso, datos, ts }
@@ -263,6 +264,8 @@ function procesarReclamo(jid, texto, telefono, { viaAudio = false } = {}) {
         telefono,
         viaAudio,
       });
+      // Aviso a la app de reclamos de las áreas (en segundo plano: nunca frena al vecino)
+      avisarReclamoNuevo({ numero, categoria: c.datos.categoria || "Otro", viaAudio });
       conversaciones.delete(jid);
       return {
         mensaje:

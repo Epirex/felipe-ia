@@ -6,9 +6,10 @@
 //   se usa si no hay conexión, así nunca queda una versión vieja.
 // - Las direcciones son relativas a donde está este archivo: en producción vive en
 //   valleviejociudad.com.ar/felipe/dashboard/ y en local en la raíz.
+// - También muestra los avisos de reclamos nuevos (push) y abre el reclamo al tocarlos.
 // Al cambiar archivos de la lista, subí el número de VERSION.
 // ============================================================
-const VERSION = "reclamos-v3";
+const VERSION = "reclamos-v4";
 const BASE = new URL("./", self.location).pathname; // "/felipe/dashboard/" o "/"
 const PANTALLA = BASE + "reclamos";
 const CASCARA = [
@@ -65,4 +66,42 @@ self.addEventListener("fetch", (ev) => {
       })
     );
   }
+});
+
+// ── Avisos de reclamos nuevos ──
+// El aviso trae solo número y categoría (nada de datos personales: se ve con el celular bloqueado).
+self.addEventListener("push", (ev) => {
+  let d = {};
+  try { d = ev.data ? ev.data.json() : {}; } catch (e) { d = { texto: ev.data && ev.data.text() }; }
+  const titulo = d.titulo || "Nuevo reclamo";
+  ev.waitUntil(Promise.all([
+    self.registration.showNotification(titulo, {
+      body: d.texto || "Tocá para verlo.",
+      icon: BASE + "assets/reclamos-icono-192.png",
+      badge: BASE + "assets/reclamos-icono-192.png",
+      tag: "reclamo-" + (d.numero || Date.now()), // el mismo reclamo no se repite
+      data: { numero: d.numero || "" },
+      lang: "es-AR",
+    }),
+    // Si la app está abierta, que actualice la lista sola
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then((ventanas) => ventanas.forEach((v) => v.postMessage({ tipo: "reclamo-nuevo", numero: d.numero || "" }))),
+  ]));
+});
+
+// Al tocar el aviso: si la app ya está abierta se trae al frente y muestra el reclamo; si no, se abre
+self.addEventListener("notificationclick", (ev) => {
+  ev.notification.close();
+  const numero = (ev.notification.data && ev.notification.data.numero) || "";
+  const destino = PANTALLA + (numero ? "?n=" + encodeURIComponent(numero) : "");
+  ev.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+      const abierta = ventanas.find((v) => new URL(v.url).pathname.endsWith("/reclamos"));
+      if (abierta) {
+        abierta.postMessage({ tipo: "abrir-reclamo", numero });
+        return abierta.focus();
+      }
+      return self.clients.openWindow(destino);
+    })
+  );
 });

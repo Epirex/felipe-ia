@@ -273,6 +273,33 @@
     :root:not([data-theme]) .logo-oscuro { display: block; }
   }
 
+  /* Cartel para activar los avisos de reclamos nuevos */
+  .aviso-push {
+    display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+    border-radius: var(--md-sys-shape-large);
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  }
+  .aviso-push[hidden] { display: none; }
+  .ap-ico { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .ap-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 21px; }
+  .ap-txt strong { font-size: 16px; line-height: 22px; font-weight: 600; }
+  .ap-acc { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .aviso-push .ap-no { color: var(--md-sys-color-on-primary-container); }
+  @media (max-width: 760px) {
+    .aviso-push { flex-wrap: wrap; padding: 16px; gap: 12px 14px; }
+    .ap-txt { flex-basis: calc(100% - 60px); }
+    .ap-acc { width: 100%; }
+    .ap-acc { justify-content: flex-end; }
+    .ap-acc .btn { white-space: nowrap; padding: 0 16px; }
+    .ap-acc .btn-filled { flex: 1 1 auto; }
+  }
+  /* Reclamo que se abrió desde un aviso: se marca un momento */
+  .resaltado { animation: resaltar 2.4s var(--md-sys-motion-easing); }
+  .resaltado td { animation: resaltar-fila 2.4s var(--md-sys-motion-easing); }
+  @keyframes resaltar { 0%, 40% { box-shadow: 0 0 0 3px var(--md-sys-color-primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @keyframes resaltar-fila { 0%, 40% { background: var(--md-sys-color-primary-container); } }
+  @media (prefers-reduced-motion: reduce) { .resaltado, .resaltado td { animation-duration: .01s; } }
+
   /* Compartir como imagen */
   .img-prev {
     border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large);
@@ -468,6 +495,7 @@
       <a class="btn btn-tonal con-icono" id="btn-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Panel principal</a>
       <button type="button" class="btn btn-tonal con-icono" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
       <button type="button" class="btn btn-tonal con-icono" id="btn-instalar" onclick="instalarApp()" title="Instalar el panel de reclamos como aplicación en esta computadora" hidden><span class="material-symbols-outlined" aria-hidden="true">install_desktop</span> Instalar app</button>
+      <button type="button" class="icon-btn" id="btn-avisos" onclick="alternarAvisos()" title="Activar avisos de reclamos nuevos" aria-label="Activar avisos de reclamos nuevos" hidden><span class="material-symbols-outlined" aria-hidden="true">notifications</span></button>
       <button type="button" class="icon-btn" onclick="cargar()" title="Actualizar la lista" aria-label="Actualizar la lista"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
       <button type="button" class="icon-btn" data-alternar-tema title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro"><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span></button>
       <button type="button" class="btn con-icono" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
@@ -481,6 +509,7 @@
           <a class="menu-item" id="mi-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Panel principal</a>
           <button type="button" class="menu-item" id="mi-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
           <a class="menu-item" id="mi-excel" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
+          <button type="button" class="menu-item" id="mi-avisos" onclick="alternarAvisos()" hidden><span class="material-symbols-outlined" aria-hidden="true">notifications</span> <span>Activar avisos</span></button>
           <button type="button" class="menu-item" id="mi-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true">install_mobile</span> Instalar la app</button>
           <button type="button" class="menu-item" data-alternar-tema><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span></button>
           <button type="button" class="menu-item" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
@@ -522,6 +551,18 @@
     <div class="acc">
       <a class="btn btn-outlined con-icono" id="btn-excel" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
       <button type="button" class="btn btn-filled btn-lg con-icono" id="btn-nuevo" onclick="abrirNuevo()"><span class="material-symbols-outlined" aria-hidden="true">add</span> Nuevo reclamo</button>
+    </div>
+  </div>
+
+  <div class="aviso-push" id="aviso-push" role="region" aria-label="Avisos de reclamos nuevos" hidden>
+    <span class="ap-ico" aria-hidden="true"><span class="material-symbols-outlined">notifications_active</span></span>
+    <div class="ap-txt">
+      <strong>Enterate apenas llega un reclamo</strong>
+      <span id="aviso-push-txt">Activá los avisos y te llega una notificación cada vez que entra un reclamo nuevo de tus categorías.</span>
+    </div>
+    <div class="ap-acc">
+      <button type="button" class="btn ap-no" onclick="descartarAvisoPush()">Ahora no</button>
+      <button type="button" class="btn btn-filled con-icono" id="aviso-push-btn" onclick="activarAvisos()"><span class="material-symbols-outlined" aria-hidden="true">notifications</span> <span>Activar avisos</span></button>
     </div>
   </div>
 
@@ -813,6 +854,7 @@
     $("btn-excel").hidden = !puede("excel"); $("mi-excel").hidden = !puede("excel");
     colorBarra();
     cargar();
+    prepararAvisos();
   }
 
   async function iniciarSesion(ev) {
@@ -833,6 +875,8 @@
   }
 
   async function cerrarSesion() {
+    // Un celular compartido no sigue recibiendo avisos de la persona que salió
+    await desactivarAvisos(true).catch(() => {});
     await fetch("/api/reclamos/logout", { method: "POST" });
     datos = []; mostrarLogin();
   }
@@ -853,6 +897,7 @@
     prepararSelects();
     renderStats();
     render();
+    if (reclamoPedido) irAReclamo(reclamoPedido);
   }
 
   function prepararSelects() {
@@ -974,6 +1019,7 @@
     else for (const r of lista) {
       const tr = document.createElement("tr");
       tr.className = "clic";
+      tr.dataset.numero = r.numero;
       if (puede("estado")) {
         tr.title = "Ver y cambiar el estado";
         tr.onclick = (ev) => { if (!ev.target.closest("button, a")) abrirEstado(r); };
@@ -1066,6 +1112,7 @@
   function tarjeta(r) {
     const li = el("li", { className: "tarjeta" });
     const clave = String(r.numero);
+    li.dataset.numero = clave;
 
     // Plegada: número, fecha y hora y estado (tocar para desplegar)
     const cab = el("button", { type: "button", className: "t-cab", ariaLabel: `Reclamo N° ${r.numero}, ${r.estado}. Tocá para ver o esconder los datos` }, [
@@ -1622,6 +1669,166 @@
     if (imgActual) { URL.revokeObjectURL(imgActual.url); imgActual = null; }
     $("c-img").removeAttribute("src");
   });
+
+  // ══ Avisos de reclamos nuevos (notificaciones push) ══════════
+  // iPhone: solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más nuevo).
+  // Android y compu: funcionan en el navegador y en la app instalada.
+  const avisosPosibles = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let avisosActivos = false;
+  let reclamoPedido = new URLSearchParams(location.search).get("n");
+
+  async function registroSW() {
+    let r = await navigator.serviceWorker.getRegistration(BASE);
+    if (!r) r = await navigator.serviceWorker.register(BASE + "reclamos-sw.js", { scope: BASE });
+    if (!r.active) {
+      const w = r.installing || r.waiting;
+      if (w) await new Promise((ok) => w.addEventListener("statechange", () => { if (w.state === "activated") ok(); }));
+    }
+    return r;
+  }
+
+  // Clave pública (base64url) → bytes, como la pide el navegador
+  function bytesDeClave(b64) {
+    const s = atob((b64 + "=".repeat((4 - b64.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(s, (c) => c.charCodeAt(0));
+  }
+  const mismaClave = (sus, clave) => {
+    const k = sus.options && sus.options.applicationServerKey;
+    if (!k) return true;
+    const a = new Uint8Array(k), b = bytesDeClave(clave);
+    return a.length === b.length && a.every((x, i) => x === b[i]);
+  };
+
+  function pintarAvisos() {
+    const ver = avisosPosibles() || esIOS();
+    const txt = avisosActivos ? "Desactivar avisos" : "Activar avisos";
+    const ico = avisosActivos ? "notifications_active" : "notifications";
+    const b = $("btn-avisos");
+    b.hidden = !ver;
+    b.title = avisosActivos ? "Avisos activados: te llega una notificación con cada reclamo nuevo. Tocá para desactivarlos." : "Activar avisos de reclamos nuevos";
+    b.setAttribute("aria-label", b.title);
+    b.setAttribute("aria-pressed", String(avisosActivos));
+    b.querySelector(".material-symbols-outlined").textContent = ico;
+    const m = $("mi-avisos");
+    m.hidden = !ver;
+    m.querySelector(".material-symbols-outlined").textContent = avisosActivos ? "notifications_off" : "notifications";
+    m.lastElementChild.textContent = txt;
+    // Cartel: solo si todavía no los activó, no los bloqueó y no dijo "Ahora no"
+    const descartado = localStorage.getItem("avisos-descartado-" + (sesion && sesion.usuario)) === "1";
+    const bloqueado = "Notification" in window && Notification.permission === "denied";
+    $("aviso-push").hidden = !ver || avisosActivos || bloqueado || descartado;
+    if (esIOS() && !instalada()) {
+      $("aviso-push-txt").textContent = "En el iPhone, primero instalá la app en la pantalla de inicio. Después abrila desde ahí y activá los avisos.";
+      $("aviso-push-btn").lastElementChild.textContent = "Cómo instalarla";
+    }
+  }
+
+  function descartarAvisoPush() {
+    localStorage.setItem("avisos-descartado-" + (sesion && sesion.usuario), "1");
+    pintarAvisos();
+    FelipeUI.avisar("Cuando quieras, activalos desde el botón de la campanita" + (esMovil() ? " en el menú ⋮." : "."));
+  }
+
+  // Al entrar: si este dispositivo ya tenía avisos, se vuelven a registrar a nombre de quien entró
+  async function prepararAvisos() {
+    avisosActivos = false;
+    try {
+      if (avisosPosibles() && Notification.permission === "granted") {
+        const r = await registroSW();
+        let sus = await r.pushManager.getSubscription();
+        if (sus) {
+          const { clave } = await enviar("/api/reclamos/avisos/clave", "GET");
+          if (!mismaClave(sus, clave)) {
+            await sus.unsubscribe();
+            sus = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesDeClave(clave) });
+          }
+          await enviar("/api/reclamos/avisos", "POST", sus.toJSON());
+          avisosActivos = true;
+        }
+      }
+    } catch (e) { /* sin avisos: la app sigue andando igual */ }
+    pintarAvisos();
+  }
+
+  async function activarAvisos() {
+    if (!avisosPosibles()) {
+      if (esIOS() && !instalada()) return instalarApp();
+      return FelipeUI.informar({ titulo: "Avisos no disponibles", texto: "Este navegador no puede recibir avisos. Probá con Chrome, Edge o Safari actualizados." });
+    }
+    const b = $("aviso-push-btn"); b.disabled = true;
+    try {
+      const permiso = await Notification.requestPermission();
+      if (permiso !== "granted") {
+        pintarAvisos();
+        return FelipeUI.informar({
+          titulo: "Avisos bloqueados",
+          texto: esIOS()
+            ? "Para recibir avisos, entrá a Ajustes → Notificaciones → Reclamos y activá «Permitir notificaciones»."
+            : "Para recibir avisos, permití las notificaciones de esta página: tocá el candado (o el ícono de ajustes) al lado de la dirección y activá «Notificaciones».",
+        });
+      }
+      const { clave } = await enviar("/api/reclamos/avisos/clave", "GET");
+      const r = await registroSW();
+      let sus = await r.pushManager.getSubscription();
+      if (sus && !mismaClave(sus, clave)) { await sus.unsubscribe(); sus = null; }
+      if (!sus) sus = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesDeClave(clave) });
+      await enviar("/api/reclamos/avisos", "POST", sus.toJSON());
+      avisosActivos = true;
+      pintarAvisos();
+      FelipeUI.avisar("Listo: te va a llegar un aviso con cada reclamo nuevo" + (esAdmin() ? "." : " de tus categorías."));
+    } catch (e) {
+      FelipeUI.avisar("No se pudieron activar los avisos. " + (e.message || ""));
+    } finally { b.disabled = false; }
+  }
+
+  // silencioso = al cerrar sesión (sin preguntar ni avisar)
+  async function desactivarAvisos(silencioso) {
+    if (!avisosPosibles()) return;
+    const r = await navigator.serviceWorker.getRegistration(BASE);
+    const sus = r && await r.pushManager.getSubscription();
+    if (sus) {
+      await fetch("/api/reclamos/avisos", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sus.endpoint }) }).catch(() => {});
+      await sus.unsubscribe().catch(() => {});
+    }
+    avisosActivos = false;
+    if (!silencioso) { pintarAvisos(); FelipeUI.avisar("Avisos desactivados en este dispositivo."); }
+  }
+
+  async function alternarAvisos() {
+    document.querySelectorAll("details.menu[open]").forEach((d) => d.removeAttribute("open"));
+    if (!avisosActivos) return activarAvisos();
+    const ok = await FelipeUI.confirmar({
+      titulo: "¿Desactivar los avisos?",
+      texto: "Este dispositivo deja de recibir una notificación cuando llega un reclamo nuevo. Podés volver a activarlos cuando quieras.",
+      aceptar: "Sí, desactivar",
+    });
+    if (ok) desactivarAvisos(false).catch(() => {});
+  }
+
+  // Muestra un reclamo (al tocar un aviso): quita filtros, lo despliega y lo marca un momento
+  function irAReclamo(numero) {
+    const r = datos.find((x) => String(x.numero) === String(numero));
+    reclamoPedido = null;
+    if (location.search) history.replaceState(null, "", location.pathname);
+    if (!r) return FelipeUI.avisar("El reclamo N° " + numero + " no está en tu lista.");
+    $("buscar").value = ""; $("filtro-cat").value = ""; filtroEstado = "";
+    if (esMovil()) abiertas.add(String(numero));
+    renderChipsEstado(); render();
+    const nodo = document.querySelector((esMovil() ? ".tarjeta" : "tr") + '[data-numero="' + CSS.escape(String(numero)) + '"]');
+    if (!nodo) return;
+    nodo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    nodo.classList.remove("resaltado"); void nodo.offsetWidth; nodo.classList.add("resaltado");
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      const d = ev.data || {};
+      if (!sesion) return;
+      if (d.tipo === "reclamo-nuevo") cargar();
+      if (d.tipo === "abrir-reclamo" && d.numero) { reclamoPedido = d.numero; cargar(); }
+    });
+    navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
+  }
 
   // ══ App instalable ════════════════════════════════════════════
   let pedidoInstalar = null;
