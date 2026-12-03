@@ -29,7 +29,7 @@ const {
 } = require("./db");
 const { CATEGORIAS } = require("./reclamos");
 
-const SESION_MS = 12 * 60 * 60 * 1000; // 12 horas
+const SESION_MS = 30 * 24 * 60 * 60 * 1000; // 30 días (pensado para la app instalada en el celular)
 const COOKIE = "rsid";
 const MAX_FALLOS = 10;
 const BLOQUEO_MS = 15 * 60 * 1000;
@@ -98,6 +98,37 @@ function crearRouterReclamos(getAdmin) {
   router.get("/reclamos", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.sendFile(path.join(__dirname, "public", "reclamos.html"));
+  });
+
+  // ── App instalable (PWA): manifiesto y service worker ──
+  // El service worker se sirve desde la raíz para poder controlar /reclamos;
+  // nunca guarda datos de reclamos, solo la pantalla, estilos e íconos.
+  router.get("/reclamos.webmanifest", (req, res) => {
+    res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
+    res.json({
+      id: "/reclamos",
+      name: "Reclamos · Municipalidad de Valle Viejo",
+      short_name: "Reclamos",
+      description: "Panel de reclamos de vecinos de la Municipalidad de Valle Viejo.",
+      lang: "es-AR",
+      start_url: "/reclamos",
+      scope: "/reclamos",
+      display: "standalone",
+      background_color: "#f9f9ff",
+      theme_color: "#ededf4",
+      icons: [
+        { src: "/assets/reclamos-icono-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/assets/reclamos-icono-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "/assets/reclamos-icono-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
+    });
+  });
+
+  router.get("/reclamos-sw.js", (req, res) => {
+    res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(path.join(__dirname, "public", "reclamos-sw.js"));
   });
 
   // ── Login / logout / sesión ──

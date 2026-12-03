@@ -2,11 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Felipe — Reclamos</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<!-- App instalable en el celular (PWA) -->
+<link rel="manifest" href="/reclamos.webmanifest">
+<meta name="theme-color" id="meta-tema" content="#ededf4">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reclamos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -192,6 +200,165 @@
   .credenciales code { font-size: 16px; font-weight: 700; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); padding: 2px 8px; border-radius: 6px; }
   .credenciales .ib { color: inherit; }
   hr { border: 0; border-top: 1px solid var(--md-sys-color-outline-variant); width: 100%; margin: 4px 0; }
+
+  /* ══ Celular y app instalada ══════════════════════════════════
+     Mismo sistema visual; cambia la forma: tarjetas en vez de tabla,
+     menú en la barra, botón flotante para cargar y hojas desde abajo. */
+  .chips-estado { display: contents; }
+  .acc-movil, .tarjetas, .login-logo { display: none; }
+
+  /* Toque: sin destello gris, respuesta inmediata y sin seleccionar el texto de los botones */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a, summary, select, label.st, .fchip { touch-action: manipulation; }
+  button, summary, .btn, .fchip, .chip { -webkit-user-select: none; user-select: none; }
+  /* En pantallas táctiles el "hover" queda pegado después de tocar: solo se usa el estado presionado */
+  @media (hover: none) {
+    .st:hover::before, .btn:hover::before, .icon-btn:hover::before, .ib:hover::before, .menu-item:hover::before { opacity: 0; }
+    .st:active::before, .btn:active::before, .icon-btn:active::before, .ib:active::before, .menu-item:active::before { opacity: .12; }
+    .tabla tbody tr:hover td { background: transparent; }
+  }
+  .btn, .fchip, .ib, .icon-btn { transition: transform 120ms var(--md-sys-motion-easing); }
+  .btn:active, .fchip:active { transform: scale(.97); }
+
+  /* Logo de la Municipalidad (versión clara u oscura según el tema) */
+  .logo-claro, .logo-oscuro { display: block; height: auto; }
+  .logo-oscuro { display: none; }
+  [data-theme="dark"] .logo-claro { display: none; }
+  [data-theme="dark"] .logo-oscuro { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .logo-claro { display: none; }
+    :root:not([data-theme]) .logo-oscuro { display: block; }
+  }
+
+  /* Compartir como imagen */
+  .img-prev {
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large);
+    background: #fff; max-height: min(60vh, 640px); overflow: auto; overscroll-behavior: contain;
+    min-height: 160px; display: grid; place-items: center;
+  }
+  .img-prev img { display: block; width: 100%; height: auto; }
+  .img-prev .cargando { display: flex; align-items: center; gap: 12px; color: #44474e; font-size: 16px; padding: 32px 16px; }
+  .girando { animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  @media (max-width: 760px) {
+    /* Barra superior compacta y fija, respetando el notch */
+    .appbar { position: sticky; top: 0; }
+    .appbar-in {
+      flex-wrap: nowrap; min-height: 64px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 8px calc(16px + env(safe-area-inset-left, 0px));
+    }
+    .brand { flex: 1 1 auto; gap: 12px; }
+    .brand-logo { width: 40px; height: 40px; }
+    .brand h1 { font-size: 20px; line-height: 26px; }
+    .appbar-actions { display: none; }
+    .acc-movil { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+    .acc-movil .menu-list { min-width: 260px; }
+    .menu-item { min-height: 56px; }
+
+    /* Página */
+    .page {
+      gap: 16px;
+      padding: 16px calc(16px + env(safe-area-inset-right, 0px)) calc(112px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    }
+    .page-head h2 { font-size: 24px; line-height: 32px; }
+    .page-head .acc .btn-outlined { display: none; } /* el Excel pasa al menú */
+    /* Nuevo reclamo: botón flotante, siempre a mano con el pulgar */
+    #btn-nuevo {
+      position: fixed; z-index: 15;
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      min-height: 56px; padding: 0 20px 0 16px; border-radius: var(--md-sys-shape-large);
+      background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+      box-shadow: var(--md-sys-elevation-shadow-3);
+    }
+    #btn-nuevo .material-symbols-outlined { font-size: 24px; }
+
+    .search { max-width: none; }
+
+    /* Filtros: los estados en una fila que se desliza de costado */
+    .page > *, .filtros, .chips-estado { min-width: 0; }
+    .filtros { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 12px; }
+    .filtros .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .chips-estado {
+      display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+      margin: 0 -16px; padding: 2px 16px; scrollbar-width: none;
+    }
+    .chips-estado::-webkit-scrollbar { display: none; }
+    .chips-estado .fchip { flex: none; scroll-snap-align: start; }
+    .filtros select { width: 100%; min-height: 48px; font-size: 16px; }
+    .count { width: auto; }
+
+    /* Tarjetas en lugar de tabla */
+    #lista-tabla { display: none; }
+    .tarjetas { display: flex; flex-direction: column; gap: 12px; }
+    .tarjeta {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    }
+    .t-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .t-num { display: block; font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .t-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .t-meta .via { margin-top: 0; }
+    .t-cat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .t-cat .sec { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .t-detalle { font-size: 17px; line-height: 26px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .t-datos {
+      display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
+      border-radius: var(--md-sys-shape-medium); background: var(--md-sys-color-surface-container-low);
+    }
+    .t-dato { display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; min-width: 0; }
+    .t-dato > .material-symbols-outlined { font-size: 20px; margin-top: 2px; color: var(--md-sys-color-on-surface-variant); }
+    .t-dato .sec { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .t-dato a { font-weight: 500; text-decoration: none; display: inline-flex; min-height: 24px; }
+    .tarjeta .resp {
+      max-width: none; margin-top: 0; padding: 10px 14px; border-radius: var(--md-sys-shape-medium);
+      background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+    }
+    .tarjeta .resp small { display: block; font-size: 13px; line-height: 18px; font-weight: 500; opacity: .85; }
+    .tarjeta .consultas { margin-top: 0; }
+    .t-acc { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .t-acc > .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+    .t-acc .menu-list { top: auto; bottom: calc(100% + 4px); min-width: 220px; }
+    .menu-item.peligro, .menu-item.peligro .material-symbols-outlined { color: var(--md-sys-color-error); }
+    .vacio.surface { padding: 40px 16px; }
+
+    /* Diálogos como hojas que suben desde abajo */
+    dialog, dialog.ancho {
+      width: 100%; max-width: 100%; margin: auto 0 0;
+      border-radius: var(--md-sys-shape-extra-large) var(--md-sys-shape-extra-large) 0 0;
+      max-height: 94dvh;
+    }
+    dialog[open] { animation: hoja-in 280ms var(--md-sys-motion-easing); }
+    @keyframes hoja-in { from { transform: translateY(100%); } }
+    .dlg {
+      max-height: 94dvh; overscroll-behavior: contain; gap: 16px;
+      padding: 24px calc(20px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
+    }
+    .dlg h3 { font-size: 22px; line-height: 28px; }
+    .dlg .pie { flex-wrap: nowrap; }
+    .dlg .pie .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
+    #dlg-usuarios .pie { flex-wrap: wrap; }
+    #dlg-usuarios .pie .btn { flex: 1 1 40%; }
+    .u-tabla-wrap { max-height: none; overflow: visible; border: 0; }
+    .u-tabla-wrap .apilar td[data-label] { grid-template-columns: 96px minmax(0, 1fr); }
+    .img-prev { max-height: 52dvh; }
+
+    /* Ingreso: pantalla completa, sin tarjeta flotante */
+    body.vista-login .appbar { display: none; }
+    #login {
+      min-height: 100dvh; place-items: start center; background: var(--md-sys-color-surface);
+      padding: calc(40px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+    }
+    #login .auth-card { box-shadow: none; background: transparent; padding: 0; gap: 20px; width: min(440px, 100%); }
+    #login .auth-logo { display: none; }
+    .login-logo { display: block; align-self: center; margin: 8px 0 12px; }
+    .login-logo img { width: min(240px, 70vw); }
+    #login .auth-card h2 { font-size: 26px; line-height: 34px; }
+    #login .btn-block { min-height: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn:active, .fchip:active { transform: none; } }
 </style>
 </head>
 <body>
@@ -209,10 +376,26 @@
     <nav class="appbar-actions" id="acciones-header" aria-label="Acciones de la sesión" hidden>
       <a class="btn btn-tonal con-icono" id="btn-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Panel principal</a>
       <button type="button" class="btn btn-tonal con-icono" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
+      <button type="button" class="icon-btn" id="btn-instalar" onclick="instalarApp()" title="Instalar como aplicación" aria-label="Instalar como aplicación" hidden><span class="material-symbols-outlined" aria-hidden="true">install_desktop</span></button>
       <button type="button" class="icon-btn" onclick="cargar()" title="Actualizar la lista" aria-label="Actualizar la lista"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
       <button type="button" class="icon-btn" data-alternar-tema title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro"><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span></button>
       <button type="button" class="btn con-icono" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
     </nav>
+    <!-- En el celular: actualizar + menú con el resto de las acciones -->
+    <div class="acc-movil" id="acciones-movil" hidden>
+      <button type="button" class="icon-btn" onclick="cargar()" aria-label="Actualizar la lista"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Más opciones"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></summary>
+        <div class="menu-list">
+          <a class="menu-item" id="mi-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Panel principal</a>
+          <button type="button" class="menu-item" id="mi-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
+          <a class="menu-item" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
+          <button type="button" class="menu-item" id="mi-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true">install_mobile</span> Instalar la app</button>
+          <button type="button" class="menu-item" data-alternar-tema><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span></button>
+          <button type="button" class="menu-item" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
+        </div>
+      </details>
+    </div>
   </div>
 </header>
 
@@ -220,19 +403,24 @@
 <section id="login" hidden>
   <form class="auth-card" onsubmit="iniciarSesion(event)">
     <div class="auth-logo"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></div>
+    <div class="login-logo">
+      <img class="logo-claro" src="/assets/logo-valle-viejo.png" width="1200" height="301" alt="Valle Viejo Ciudad">
+      <img class="logo-oscuro" src="/assets/logo-valle-viejo-oscuro.png" width="1200" height="301" alt="Valle Viejo Ciudad">
+    </div>
     <h2>Panel de reclamos</h2>
     <p class="lead">Municipalidad de Valle Viejo</p>
     <label class="campo" for="l-usuario">Usuario
-      <input class="f" id="l-usuario" placeholder="Ejemplo: serviciospublicos" autocomplete="username" required>
+      <input class="f" id="l-usuario" placeholder="Ejemplo: serviciospublicos" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
     </label>
     <label class="campo" for="l-pass">Contraseña
       <span class="pass-wrap">
-        <input class="f" id="l-pass" type="password" autocomplete="current-password" required>
+        <input class="f" id="l-pass" type="password" autocomplete="current-password" enterkeyhint="go" required>
         <button type="button" class="ojo" data-ver-pass="l-pass" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
       </span>
     </label>
     <div class="err" id="l-err" role="alert"></div>
-    <button class="btn btn-filled btn-block" type="submit">Ingresar</button>
+    <button class="btn btn-filled btn-block" type="submit" id="l-entrar">Ingresar</button>
+    <button type="button" class="btn btn-tonal btn-block con-icono" id="l-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true">install_mobile</span> Instalar la app en este teléfono</button>
     <p class="ayuda">Cada área ve solo los reclamos que le corresponden. Si olvidaste tu contraseña, pedísela al administrador.</p>
   </form>
 </section>
@@ -242,25 +430,25 @@
     <h2>Reclamos de vecinos</h2>
     <div class="acc">
       <a class="btn btn-outlined con-icono" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
-      <button type="button" class="btn btn-filled btn-lg con-icono" onclick="abrirNuevo()"><span class="material-symbols-outlined" aria-hidden="true">add</span> Nuevo reclamo</button>
+      <button type="button" class="btn btn-filled btn-lg con-icono" id="btn-nuevo" onclick="abrirNuevo()"><span class="material-symbols-outlined" aria-hidden="true">add</span> Nuevo reclamo</button>
     </div>
   </div>
 
   <label class="search" for="buscar">
     <span class="material-symbols-outlined" aria-hidden="true">search</span>
-    <input id="buscar" type="search" placeholder="Buscar por número, nombre o DNI" aria-label="Buscar un reclamo" oninput="render()">
+    <input id="buscar" type="search" placeholder="Buscar por número, nombre o DNI" aria-label="Buscar un reclamo" enterkeyhint="search" oninput="render()">
   </label>
 
   <div class="filtros">
     <span class="lbl">Estado</span>
-    <div id="chips-estado" role="group" aria-label="Filtrar por estado" style="display:contents"></div>
+    <div id="chips-estado" class="chips-estado" role="group" aria-label="Filtrar por estado"></div>
     <span class="sep" aria-hidden="true"></span>
     <label class="lbl" for="filtro-cat">Categoría</label>
     <select id="filtro-cat" onchange="render()"><option value="">Todas las categorías</option></select>
     <span class="count" id="contador" role="status" aria-live="polite"></span>
   </div>
 
-  <div class="surface lista-wrap">
+  <div class="surface lista-wrap" id="lista-tabla">
     <div class="tabla-wrap">
       <table class="tabla apilar">
         <thead>
@@ -269,11 +457,13 @@
         <tbody id="filas"></tbody>
       </table>
     </div>
-    <div class="vacio" id="vacio" hidden>
-      <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-      <p>No hay reclamos que coincidan con la búsqueda o los filtros.</p>
-      <button type="button" class="btn btn-tonal" onclick="limpiarFiltros()">Quitar filtros</button>
-    </div>
+  </div>
+  <!-- En el celular cada reclamo es una tarjeta -->
+  <ul class="tarjetas" id="tarjetas" aria-label="Reclamos"></ul>
+  <div class="surface vacio" id="vacio" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+    <p>No hay reclamos que coincidan con la búsqueda o los filtros.</p>
+    <button type="button" class="btn btn-tonal" onclick="limpiarFiltros()">Quitar filtros</button>
   </div>
 
   <h2 class="resumen-t">Resumen</h2>
@@ -368,6 +558,25 @@
   </div>
 </dialog>
 
+<!-- Compartir el reclamo como imagen (para derivarlo a otra área) -->
+<dialog id="dlg-compartir" aria-labelledby="c-titulo">
+  <div class="dlg">
+    <h3 id="c-titulo">Compartir reclamo</h3>
+    <p class="info">Así se va a ver la imagen. Incluye los datos de contacto del vecino: compartila solo con el área que tiene que resolverlo.</p>
+    <div class="img-prev">
+      <div class="cargando" id="c-cargando"><span class="material-symbols-outlined girando" aria-hidden="true">progress_activity</span> Preparando la imagen…</div>
+      <img id="c-img" alt="" hidden>
+    </div>
+    <div class="err" id="c-err" role="alert"></div>
+    <div class="pie">
+      <button type="button" class="btn" onclick="document.getElementById('dlg-compartir').close()">Cerrar</button>
+      <button type="button" class="btn btn-outlined con-icono" id="c-copiar" onclick="copiarImagen()" hidden><span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copiar</button>
+      <button type="button" class="btn btn-filled con-icono" id="c-descargar" onclick="descargarImagen()" hidden><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar</button>
+      <button type="button" class="btn btn-filled con-icono" id="c-compartir" onclick="compartirImagen()" hidden><span class="material-symbols-outlined" aria-hidden="true">share</span> Compartir</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Usuarios (solo administrador) -->
 <dialog id="dlg-usuarios" class="ancho" aria-labelledby="u-titulo">
   <div class="dlg">
@@ -383,7 +592,7 @@
       <p class="info" style="color:inherit">Anotala o copiala ahora: por seguridad no se vuelve a mostrar (si se pierde, usá «Restablecer contraseña»).</p>
     </div>
     <div class="u-tabla-wrap">
-      <table class="tabla">
+      <table class="tabla apilar">
         <thead><tr><th scope="col">Usuario</th><th scope="col">Área</th><th scope="col">Categorías y permisos</th><th scope="col">Contraseña</th><th scope="col">Acciones</th></tr></thead>
         <tbody id="u-lista"></tbody>
       </table>
@@ -439,37 +648,59 @@
     return n;
   }
 
+  // Celular: menos de 760 px de ancho (mismo corte que usa el resto del diseño)
+  const mqMovil = window.matchMedia("(max-width: 760px)");
+  const esMovil = () => mqMovil.matches;
+
+  // Color de la barra del teléfono: igual al fondo de lo que está arriba de la pantalla
+  function colorBarra() {
+    const oscuro = FelipeUI.temaActual() === "dark";
+    const enLogin = !$("login").hidden && esMovil();
+    $("meta-tema").content = enLogin ? (oscuro ? "#111318" : "#f9f9ff") : (oscuro ? "#1d2024" : "#ededf4");
+  }
+
   // ── Sesión ──
   async function iniciar() {
     try {
       const r = await fetch("/api/reclamos/sesion");
       if (r.ok) { sesion = await r.json(); return mostrarApp(); }
-    } catch (e) {}
+    } catch (e) {
+      mostrarLogin();
+      $("l-err").textContent = "Sin conexión a internet. Revisá los datos móviles o el wifi y volvé a intentar.";
+      return;
+    }
     mostrarLogin();
   }
 
   function mostrarLogin() {
     sesion = null;
-    $("login").hidden = false; $("app").hidden = true; $("acciones-header").hidden = true;
+    $("login").hidden = false; $("app").hidden = true;
+    $("acciones-header").hidden = true; $("acciones-movil").hidden = true;
+    document.body.classList.add("vista-login");
     $("quien").textContent = "Municipalidad de Valle Viejo"; $("quien").title = "";
     $("l-pass").value = "";
+    colorBarra();
   }
 
   function mostrarApp() {
-    $("login").hidden = true; $("app").hidden = false; $("acciones-header").hidden = false;
+    $("login").hidden = true; $("app").hidden = false;
+    $("acciones-header").hidden = false; $("acciones-movil").hidden = false;
+    document.body.classList.remove("vista-login");
     const cats = sesion.categorias || [];
     $("quien").textContent = esAdmin()
       ? "Administrador — acceso total"
       : sesion.nombre + " — " + (cats.length > 3 ? cats.length + " categorías" : cats.join(", "));
     $("quien").title = esAdmin() ? "" : "Categorías: " + cats.join(", ");
-    $("btn-usuarios").hidden = !esAdmin();
-    $("btn-panel").hidden = !esAdmin();
+    for (const id of ["btn-usuarios", "btn-panel", "mi-usuarios", "mi-panel"]) $(id).hidden = !esAdmin();
+    colorBarra();
     cargar();
   }
 
   async function iniciarSesion(ev) {
     ev.preventDefault();
     $("l-err").textContent = "";
+    const b = $("l-entrar");
+    b.disabled = true; b.textContent = "Ingresando…";
     try {
       const r = await fetch("/api/reclamos/login", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -477,8 +708,9 @@
       });
       const j = await r.json();
       if (!r.ok) { $("l-err").textContent = j.error || "No se pudo ingresar."; return; }
-      iniciar();
-    } catch (e) { $("l-err").textContent = "Error de conexión."; }
+      await iniciar();
+    } catch (e) { $("l-err").textContent = "Sin conexión. Revisá internet y volvé a intentar."; }
+    finally { b.disabled = false; b.textContent = "Ingresar"; }
   }
 
   async function cerrarSesion() {
@@ -487,13 +719,18 @@
   }
 
   // ── Datos ──
+  let ultimaCarga = 0;
   async function cargar() {
     try {
       const r = await fetch("/api/reclamos");
       if (r.status === 401) return mostrarLogin();
       const j = await r.json();
       datos = j.reclamos || []; stats = j.stats; categorias = j.categorias || []; estados = j.estados || [];
-    } catch (e) { datos = []; stats = null; }
+      ultimaCarga = Date.now();
+    } catch (e) {
+      // Sin conexión: se mantiene lo último que se vio, avisando que puede no estar al día
+      FelipeUI.avisar("No se pudo actualizar la lista. Revisá la conexión a internet.");
+    }
     prepararSelects();
     renderStats();
     render();
@@ -596,7 +833,10 @@
       (!q || [r.numero, r.nombre, r.dni, r.domicilio, r.detalle, r.telefono, r.categoria, r.categoria_anterior, r.estado].join(" ").toLowerCase().includes(q)));
     const tbody = $("filas");
     tbody.replaceChildren();
-    for (const r of lista) {
+    $("tarjetas").replaceChildren();
+    // Se arma solo la vista que corresponde a la pantalla (tabla o tarjetas)
+    if (esMovil()) for (const r of lista) $("tarjetas").appendChild(tarjeta(r));
+    else for (const r of lista) {
       const tr = document.createElement("tr");
       tr.className = "clic";
       tr.title = "Ver y cambiar el estado";
@@ -643,6 +883,9 @@
       const bEs = el("button", { className: "ib estado st", title: "Cambiar estado", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "published_with_changes" })]);
       bEs.onclick = () => abrirEstado(r);
       acc.appendChild(bEs);
+      const bSh = el("button", { className: "ib st", title: "Compartir como imagen", ariaLabel: "Compartir el reclamo N° " + r.numero + " como imagen" }, [el("span", { className: "material-symbols-outlined", textContent: "share" })]);
+      bSh.onclick = () => abrirCompartir(r);
+      acc.appendChild(bSh);
       if (esAdmin()) {
         const bEd = el("button", { className: "ib st", title: "Editar reclamo", ariaLabel: "Editar reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "edit" })]);
         bEd.onclick = () => abrirEditar(r);
@@ -654,8 +897,92 @@
       tbody.appendChild(tr);
     }
     $("vacio").hidden = lista.length > 0;
+    $("lista-tabla").hidden = lista.length === 0;
     $("contador").textContent = `${lista.length} reclamo${lista.length === 1 ? "" : "s"}`;
   }
+
+  // "2026-11-15 00:57:08" → "15/11/2026 00:57"
+  function fechaLinda(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || "");
+    return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : (s || "");
+  }
+  const icono = (nombre) => el("span", { className: "material-symbols-outlined", textContent: nombre, ariaHidden: "true" });
+  const origenDe = (r) => (r.cargado_por ? "Funcionario" : (r.via_audio ? "Audio" : "Texto"));
+
+  // ── Tarjeta de un reclamo (celular) ──
+  function tarjeta(r) {
+    const li = el("li", { className: "tarjeta" });
+
+    // Número, fecha y origen + estado
+    const meta = el("div", { className: "t-meta" }, [
+      el("span", { textContent: fechaLinda(r.fecha) }),
+      el("span", { className: "via", textContent: origenDe(r), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
+    ]);
+    li.appendChild(el("div", { className: "t-top" }, [
+      el("div", {}, [el("strong", { className: "t-num", textContent: "N° " + r.numero }), meta]),
+      el("span", { className: "chip " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]),
+    ]));
+
+    // Categoría
+    const dotC = el("span", { className: "dot" });
+    dotC.style.background = colorDe(r.categoria);
+    const cat = el("div", { className: "t-cat" }, [el("span", { className: "chip cat" }, [dotC, r.categoria])]);
+    if (r.categoria_anterior) cat.appendChild(el("span", { className: "sec", textContent: "Antes: " + r.categoria_anterior }));
+    li.appendChild(cat);
+
+    // Detalle: es lo más importante, va grande y completo
+    li.appendChild(el("p", { className: "t-detalle", textContent: r.detalle }));
+
+    // Datos del vecino (el teléfono se puede tocar para llamar)
+    const datosV = el("div", { className: "t-datos" });
+    datosV.appendChild(el("div", { className: "t-dato" }, [icono("person"), el("div", {}, [
+      el("span", { className: "sr-only", textContent: "Vecino: " }), el("div", { textContent: r.nombre }),
+      el("div", { className: "sec", textContent: "DNI " + r.dni }),
+    ])]));
+    if (r.telefono) {
+      const tel = String(r.telefono);
+      datosV.appendChild(el("div", { className: "t-dato" }, [icono("call"), el("div", {}, [
+        el("span", { className: "sr-only", textContent: "Teléfono: " }),
+        el("a", { href: "tel:" + tel.replace(/[^\d+]/g, ""), textContent: tel, ariaLabel: "Llamar al " + tel }),
+      ])]));
+    }
+    datosV.appendChild(el("div", { className: "t-dato" }, [icono("location_on"), el("div", {}, [
+      el("span", { className: "sr-only", textContent: "Domicilio o lugar: " }), el("span", { textContent: r.domicilio }),
+    ])]));
+    li.appendChild(datosV);
+
+    // Comentario que ya se le mandó al vecino
+    if (r.respuesta) li.appendChild(el("div", { className: "resp" }, [icono("chat"), el("div", {}, [
+      el("small", { textContent: "Comentario al vecino" }), el("span", { textContent: r.respuesta }),
+    ])]));
+
+    // El vecino consultó el estado por WhatsApp
+    if (r.consultas > 0) li.appendChild(el("div", { className: "consultas" }, [icono("manage_search"), el("div", {}, [
+      el("div", { textContent: r.consultas === 1 ? "Consultó 1 vez por WhatsApp" : `Consultó ${r.consultas} veces por WhatsApp` }),
+      el("div", { className: "sec", textContent: "Última: " + fechaLinda(r.ultima_consulta) }),
+    ])]));
+
+    // Acciones: estado y compartir para todos; editar y eliminar solo el administrador
+    const acc = el("div", { className: "t-acc" });
+    const bEs = el("button", { type: "button", className: "btn btn-tonal con-icono", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [icono("published_with_changes"), "Estado"]);
+    bEs.onclick = () => abrirEstado(r);
+    const bSh = el("button", { type: "button", className: "btn btn-outlined con-icono", ariaLabel: "Compartir el reclamo N° " + r.numero + " como imagen" }, [icono("share"), "Compartir"]);
+    bSh.onclick = () => abrirCompartir(r);
+    acc.append(bEs, bSh);
+    if (esAdmin()) {
+      const bEd = el("button", { type: "button", className: "menu-item" }, [icono("edit"), "Editar reclamo"]);
+      bEd.onclick = () => abrirEditar(r);
+      const bDel = el("button", { type: "button", className: "menu-item peligro" }, [icono("delete"), "Eliminar reclamo"]);
+      bDel.onclick = () => abrirEliminar(r);
+      const sum = el("summary", { className: "ib", ariaLabel: "Más acciones del reclamo N° " + r.numero }, [icono("more_vert")]);
+      acc.appendChild(el("details", { className: "menu" }, [sum, el("div", { className: "menu-list" }, [bEd, bDel])]));
+    }
+    li.appendChild(acc);
+    return li;
+  }
+
+  // Al girar el teléfono o achicar la ventana se rearma la vista que corresponde
+  mqMovil.addEventListener("change", () => { colorBarra(); if (sesion) render(); });
 
   async function enviar(url, metodo, body) {
     const r = await fetch(url, {
@@ -787,10 +1114,10 @@
         el("span", { className: "material-symbols-outlined", textContent: ok ? "check" : "close" }), t,
       ])));
       lista.appendChild(el("tr", {}, [
-        el("td", {}, [el("strong", { textContent: u.usuario }), el("div", { className: "sec", textContent: "Creado " + (u.creado || "") })]),
-        el("td", { textContent: u.nombre }),
-        el("td", {}, [cats, perms]),
-        el("td", {}, [el("span", { className: "clave-pill" }, [el("span", { className: "material-symbols-outlined", textContent: "lock", style: "font-size:16px" }), "Encriptada"])]),
+        rotular(el("td", {}, [el("strong", { textContent: u.usuario }), el("div", { className: "sec", textContent: "Creado " + (u.creado || "") })]), "Usuario"),
+        rotular(el("td", {}, [el("span", { textContent: u.nombre })]), "Área"),
+        rotular(el("td", {}, [el("div", {}, [cats, perms])]), "Permisos"),
+        rotular(el("td", {}, [el("span", { className: "clave-pill" }, [el("span", { className: "material-symbols-outlined", textContent: "lock", style: "font-size:16px" }), "Encriptada"])]), "Contraseña"),
         el("td", {}, [el("div", { className: "acciones" }, [bEd, bKey, bDel])]),
       ]));
     }
@@ -880,6 +1207,277 @@
     try { await enviar("/api/reclamos-usuarios/" + u.id, "DELETE"); nuevoUsuario(); await cargarUsuarios(); }
     catch (e) { $("u-err").textContent = e.message; }
   }
+
+  // ══ Compartir el reclamo como imagen ══════════════════════════
+  // Se dibuja en un <canvas> dentro del navegador: los datos nunca salen a otro servidor.
+  // La imagen va siempre en modo claro para que se lea bien en cualquier teléfono o impresa.
+  const PALETA = {
+    primario: "#415f91", sobrePrimario: "#ffffff", primarioCont: "#d6e3ff", sobrePrimarioCont: "#001b3e",
+    fondo: "#f9f9ff", blanco: "#ffffff", texto: "#191c20", textoSec: "#44474e", borde: "#c4c6d0",
+    secundarioCont: "#dae2f9", sobreSecundarioCont: "#131c2b",
+  };
+  const PALETA_ESTADO = {
+    "Pendiente": ["#ffddb8", "#2a1700", "#8a4f00"], "En curso": ["#d6e3ff", "#001b3e", "#415f91"],
+    "Resuelto": ["#b6f2c0", "#002109", "#1e7a36"], "Rechazado": ["#e2e2e9", "#191c20", "#74777f"],
+  };
+  const fuente = (peso, tam) => `${peso} ${tam}px Roboto, system-ui, -apple-system, "Segoe UI", sans-serif`;
+  let logoImg = null;
+  function cargarLogo() {
+    if (logoImg) return Promise.resolve(logoImg);
+    return new Promise((ok) => {
+      const i = new Image();
+      i.onload = () => { logoImg = i; ok(i); };
+      i.onerror = () => ok(null);
+      i.src = "/assets/logo-valle-viejo.png";
+    });
+  }
+
+  // Corta el texto en renglones que entren en "ancho" (respeta los saltos de línea del vecino)
+  function renglones(x, texto, ancho) {
+    const out = [];
+    for (const parrafo of String(texto || "").split(/\r?\n/)) {
+      let linea = "";
+      for (let palabra of parrafo.split(/\s+/).filter(Boolean)) {
+        // Palabras larguísimas (links, números pegados): se parten por letra
+        while (x.measureText(palabra).width > ancho) {
+          let i = 1;
+          while (i < palabra.length && x.measureText(palabra.slice(0, i + 1)).width <= ancho) i++;
+          if (linea) { out.push(linea); linea = ""; }
+          out.push(palabra.slice(0, i)); palabra = palabra.slice(i);
+        }
+        const prueba = linea ? linea + " " + palabra : palabra;
+        if (x.measureText(prueba).width <= ancho) linea = prueba;
+        else { out.push(linea); linea = palabra; }
+      }
+      out.push(linea);
+    }
+    return out;
+  }
+
+  // Escribe un bloque de texto y devuelve dónde termina
+  function bloque(x, texto, px, y, ancho, { peso = 400, tam = 34, alto = 48, color = PALETA.texto } = {}) {
+    x.font = fuente(peso, tam); x.fillStyle = color; x.textBaseline = "middle";
+    const ls = renglones(x, texto, ancho);
+    ls.forEach((l, i) => x.fillText(l, px, y + i * alto + alto / 2));
+    return y + ls.length * alto;
+  }
+
+  function rect(x, px, py, w, h, radio, relleno, borde) {
+    x.beginPath();
+    if (x.roundRect) x.roundRect(px, py, w, h, radio); else x.rect(px, py, w, h);
+    if (relleno) { x.fillStyle = relleno; x.fill(); }
+    if (borde) { x.strokeStyle = borde; x.lineWidth = 2; x.stroke(); }
+  }
+
+  // Dibuja el reclamo completo y devuelve la altura total que ocupa.
+  // Se llama dos veces: la primera solo para medir, la segunda en el lienzo del tamaño justo.
+  function dibujarReclamo(x, r, logo) {
+    const W = 1080, P = 64, AN = W - P * 2;
+    x.fillStyle = PALETA.fondo; x.fillRect(0, 0, W, x.canvas.height);
+
+    // Encabezado blanco con el logo de la Municipalidad
+    x.fillStyle = PALETA.blanco; x.fillRect(0, 0, W, 168);
+    if (logo) { const h = 84; x.drawImage(logo, P, 42, logo.width * h / logo.height, h); }
+    x.textAlign = "right"; x.textBaseline = "middle";
+    x.font = fuente(500, 28); x.fillStyle = PALETA.texto; x.fillText("Panel de Reclamos", W - P, 68);
+    x.font = fuente(400, 24); x.fillStyle = PALETA.textoSec; x.fillText("Municipalidad de Valle Viejo", W - P, 104);
+    x.textAlign = "left";
+
+    // Banda azul: número, fecha y estado
+    let y = 168;
+    x.fillStyle = PALETA.primario; x.fillRect(0, y, W, 216);
+    x.textBaseline = "middle";
+    x.font = fuente(500, 24); x.fillStyle = PALETA.primarioCont; x.fillText("RECLAMO DE VECINO", P, y + 50);
+    x.font = fuente(700, 76); x.fillStyle = PALETA.sobrePrimario; x.fillText("N° " + r.numero, P, y + 116);
+    x.font = fuente(400, 26); x.fillStyle = PALETA.primarioCont; x.fillText(fechaLinda(r.fecha) + " hs · " + origenDe(r), P, y + 178);
+    // Píldora del estado
+    const [eBg, eFg, eDot] = PALETA_ESTADO[r.estado] || PALETA_ESTADO["Rechazado"];
+    x.font = fuente(500, 30);
+    const tw = x.measureText(r.estado).width, pw = tw + 28 + 16 + 14 + 28, ph = 64;
+    const pxE = W - P - pw, pyE = y + 108 - ph / 2;
+    rect(x, pxE, pyE, pw, ph, 32, eBg);
+    x.beginPath(); x.arc(pxE + 28 + 7, pyE + ph / 2, 7, 0, Math.PI * 2); x.fillStyle = eDot; x.fill();
+    x.fillStyle = eFg; x.fillText(r.estado, pxE + 28 + 14 + 16, pyE + ph / 2 + 1);
+    y += 216 + 48;
+
+    const etiqueta = (t, px, py) => { x.font = fuente(500, 24); x.fillStyle = PALETA.textoSec; x.textBaseline = "middle"; x.fillText(t, px, py + 16); return py + 40; };
+
+    // Categoría
+    let yy = etiqueta("Categoría", P, y);
+    x.beginPath(); x.arc(P + 10, yy + 24, 10, 0, Math.PI * 2); x.fillStyle = colorDe(r.categoria); x.fill();
+    yy = bloque(x, r.categoria, P + 34, yy, AN - 34, { peso: 500 });
+    if (r.categoria_anterior) yy = bloque(x, "Antes: " + r.categoria_anterior, P + 34, yy, AN - 34, { tam: 26, alto: 36, color: PALETA.textoSec });
+    y = yy + 32;
+
+    // Vecino y DNI / Teléfono y domicilio, en dos columnas
+    const col = (AN - 32) / 2, x2 = P + col + 32;
+    const par = (t1, v1, t2, v2) => {
+      const a = bloque(x, v1, P, etiqueta(t1, P, y), col);
+      const b = t2 ? bloque(x, v2, x2, etiqueta(t2, x2, y), col) : a;
+      y = Math.max(a, b) + 32;
+    };
+    par("Vecino", r.nombre, "DNI", String(r.dni));
+    par("Teléfono", r.telefono ? String(r.telefono) : "No informado", "Cargado", r.cargado_por ? "Por " + r.cargado_por : (r.via_audio ? "Por WhatsApp (audio)" : "Por WhatsApp (texto)"));
+    y = bloque(x, r.domicilio, P, etiqueta("Domicilio o lugar", P, y), AN) + 40;
+
+    // Detalle en un recuadro blanco (lo más importante)
+    y = etiqueta("Detalle del reclamo", P, y) + 8;
+    x.font = fuente(400, 34);
+    const lsD = renglones(x, r.detalle, AN - 64);
+    const hD = lsD.length * 50 + 56;
+    rect(x, P, y, AN, hD, 24, PALETA.blanco, PALETA.borde);
+    bloque(x, r.detalle, P + 32, y + 28, AN - 64, { alto: 50 });
+    y += hD + 40;
+
+    // Comentario del área
+    if (r.respuesta) {
+      y = etiqueta("Comentario enviado al vecino", P, y) + 8;
+      x.font = fuente(400, 30);
+      const lsR = renglones(x, r.respuesta, AN - 64);
+      const hR = lsR.length * 44 + 48;
+      rect(x, P, y, AN, hR, 24, PALETA.secundarioCont);
+      bloque(x, r.respuesta, P + 32, y + 24, AN - 64, { tam: 30, alto: 44, color: PALETA.sobreSecundarioCont });
+      y += hR + 32;
+    }
+
+    // Seguimiento
+    const seg = [];
+    if (r.estado_fecha) seg.push("Último cambio de estado: " + fechaLinda(r.estado_fecha) + " hs" + (r.estado_por ? " — " + r.estado_por : ""));
+    if (r.consultas > 0) seg.push("El vecino consultó el estado " + (r.consultas === 1 ? "1 vez" : r.consultas + " veces") + " por WhatsApp" + (r.ultima_consulta ? " (última: " + fechaLinda(r.ultima_consulta) + ")" : ""));
+    for (const s of seg) y = bloque(x, s, P, y, AN, { tam: 26, alto: 38, color: PALETA.textoSec }) + 8;
+    if (seg.length) y += 16;
+
+    // Pie: quién lo compartió y cuándo
+    x.fillStyle = PALETA.borde; x.fillRect(P, y, AN, 2);
+    y += 28;
+    const ahora = new Date();
+    const hoy = String(ahora.getDate()).padStart(2, "0") + "/" + String(ahora.getMonth() + 1).padStart(2, "0") + "/" + ahora.getFullYear() +
+      " " + String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
+    y = bloque(x, "Compartido por " + (sesion ? sesion.nombre : "el panel") + " el " + hoy + " hs", P, y, AN, { tam: 24, alto: 34, color: PALETA.textoSec });
+    y = bloque(x, "Felipe · Panel de Reclamos de la Municipalidad de Valle Viejo", P, y, AN, { tam: 24, alto: 34, color: PALETA.textoSec });
+    return y + P;
+  }
+
+  async function crearImagenReclamo(r) {
+    try { await Promise.all([fuente(400, 34), fuente(500, 34), fuente(700, 76)].map((f) => document.fonts.load(f))); } catch (e) {}
+    const logo = await cargarLogo();
+    const medir = document.createElement("canvas");
+    medir.width = 1080; medir.height = 1;
+    const alto = Math.ceil(dibujarReclamo(medir.getContext("2d"), r, logo));
+    const c = document.createElement("canvas");
+    c.width = 1080; c.height = alto;
+    dibujarReclamo(c.getContext("2d"), r, logo);
+    return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("sin imagen"))), "image/png"));
+  }
+
+  let imgActual = null; // { r, blob, file, url }
+  async function abrirCompartir(r) {
+    $("c-titulo").textContent = "Compartir reclamo N° " + r.numero;
+    $("c-err").textContent = "";
+    $("c-img").hidden = true; $("c-cargando").hidden = false;
+    for (const id of ["c-compartir", "c-descargar", "c-copiar"]) $(id).hidden = true;
+    $("dlg-compartir").showModal();
+    try {
+      const blob = await crearImagenReclamo(r);
+      if (imgActual) URL.revokeObjectURL(imgActual.url);
+      const file = new File([blob], `reclamo-${r.numero}.png`, { type: "image/png" });
+      imgActual = { r, blob, file, url: URL.createObjectURL(blob) };
+      $("c-img").src = imgActual.url;
+      $("c-img").alt = `Imagen del reclamo N° ${r.numero}: ${r.categoria}, ${r.estado}, de ${r.nombre}.`;
+      $("c-img").hidden = false; $("c-cargando").hidden = true;
+      // En el teléfono: menú de compartir (WhatsApp, correo…). Si no existe (compu): descargar y copiar.
+      const puedeCompartir = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      $("c-compartir").hidden = !puedeCompartir;
+      $("c-descargar").hidden = puedeCompartir;
+      $("c-copiar").hidden = puedeCompartir || !(navigator.clipboard && window.ClipboardItem);
+      ($("c-compartir").hidden ? $("c-descargar") : $("c-compartir")).focus();
+    } catch (e) {
+      $("c-cargando").hidden = true;
+      $("c-err").textContent = "No se pudo preparar la imagen. Probá de nuevo.";
+    }
+  }
+
+  async function compartirImagen() {
+    if (!imgActual) return;
+    try {
+      await navigator.share({ files: [imgActual.file], title: `Reclamo N° ${imgActual.r.numero} — ${imgActual.r.categoria}` });
+      $("dlg-compartir").close();
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // la persona cerró el menú sin elegir
+      $("c-err").textContent = "No se pudo abrir el menú para compartir.";
+      $("c-descargar").hidden = false;
+    }
+  }
+
+  function descargarImagen() {
+    if (!imgActual) return;
+    const a = el("a", { href: imgActual.url, download: imgActual.file.name });
+    document.body.appendChild(a); a.click(); a.remove();
+    FelipeUI.avisar("Imagen descargada: " + imgActual.file.name);
+  }
+
+  async function copiarImagen() {
+    if (!imgActual) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": imgActual.blob })]);
+      FelipeUI.avisar("Imagen copiada. Pegala en WhatsApp Web con Ctrl + V.");
+    } catch (e) { FelipeUI.avisar("No se pudo copiar. Usá «Descargar»."); }
+  }
+
+  $("dlg-compartir").addEventListener("close", () => {
+    if (imgActual) { URL.revokeObjectURL(imgActual.url); imgActual = null; }
+    $("c-img").removeAttribute("src");
+  });
+
+  // ══ App instalable ════════════════════════════════════════════
+  let pedidoInstalar = null;
+  const instalada = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  // iPhone/iPad: Safari no ofrece el botón automático; se explica cómo agregarla a la pantalla de inicio
+  const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function mostrarInstalar(ver) {
+    for (const id of ["btn-instalar", "mi-instalar", "l-instalar"]) $(id).hidden = !ver;
+  }
+
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    pedidoInstalar = ev;
+    mostrarInstalar(true);
+  });
+  window.addEventListener("appinstalled", () => {
+    pedidoInstalar = null; mostrarInstalar(false);
+    FelipeUI.avisar("Listo: la app de Reclamos quedó instalada en este dispositivo.");
+  });
+
+  async function instalarApp() {
+    if (pedidoInstalar) {
+      pedidoInstalar.prompt();
+      const { outcome } = await pedidoInstalar.userChoice;
+      if (outcome === "accepted") { pedidoInstalar = null; mostrarInstalar(false); }
+      return;
+    }
+    if (esIOS()) {
+      await FelipeUI.informar({
+        titulo: "Instalar en el iPhone",
+        texto: "1. Abrí esta página en Safari.\n2. Tocá el botón Compartir (el cuadrado con la flecha hacia arriba).\n3. Elegí «Agregar a pantalla de inicio» y tocá «Agregar».\n\nVa a aparecer el ícono de Reclamos junto a tus otras aplicaciones.",
+      });
+    }
+  }
+  if (!instalada() && esIOS()) mostrarInstalar(true);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/reclamos-sw.js", { scope: "/reclamos" }).catch(() => {});
+    });
+  }
+
+  // Al volver a la app después de un rato, la lista se actualiza sola
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && sesion && Date.now() - ultimaCarga > 60 * 1000) cargar();
+  });
+  window.addEventListener("offline", () => FelipeUI.avisar("Sin conexión a internet: lo que ves puede no estar actualizado."));
+  window.addEventListener("online", () => { if (sesion) cargar(); });
+  FelipeUI.onTema(colorBarra);
 
   iniciar();
 </script>
