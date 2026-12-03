@@ -68,6 +68,23 @@
     font: inherit; font-size: 15px; cursor: pointer;
   }
   .filtros select option { background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); }
+  /* Selector de categoría: píldora con ícono (o el color de la categoría elegida) y flecha */
+  .sel-cat { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+  .filtros .sel-cat select {
+    -webkit-appearance: none; appearance: none; width: 100%;
+    min-height: 44px; padding: 0 40px 0 44px; border-radius: var(--md-sys-shape-full);
+    border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-low);
+    font-weight: 500; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+    transition: background 160ms var(--md-sys-motion-easing), border-color 160ms var(--md-sys-motion-easing);
+  }
+  .sel-cat .sel-ico, .sel-cat .flecha { position: absolute; pointer-events: none; display: grid; place-items: center; color: var(--md-sys-color-on-surface-variant); }
+  .sel-cat .sel-ico { left: 14px; width: 20px; height: 20px; }
+  .sel-cat .sel-ico .material-symbols-outlined { font-size: 20px; }
+  .sel-cat .sel-ico .dot { width: 12px; height: 12px; }
+  .sel-cat .flecha { right: 12px; font-size: 22px; }
+  .sel-cat.activo select { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+  .sel-cat.activo .flecha { color: var(--md-sys-color-on-secondary-container); }
+  .sel-cat select:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
   .count { margin-left: auto; font-size: 15px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
   @media (max-width: 680px) { .count { margin-left: 0; width: 100%; } }
 
@@ -302,18 +319,35 @@
 
     .search { max-width: none; }
 
-    /* Filtros: los estados en una fila que se desliza de costado */
+    /* Filtros: los estados entran todos en una fila (número arriba, nombre abajo),
+       y debajo la categoría con el total al lado */
     .page > *, .filtros, .chips-estado { min-width: 0; }
-    .filtros { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 12px; }
+    .filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; }
     .filtros .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .chips-estado {
-      display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
-      margin: 0 -16px; padding: 2px 16px; scrollbar-width: none;
+      grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px;
+      padding: 4px; border-radius: var(--md-sys-shape-large); background: var(--md-sys-color-surface-container-low);
     }
-    .chips-estado::-webkit-scrollbar { display: none; }
-    .chips-estado .fchip { flex: none; scroll-snap-align: start; }
-    .filtros select { width: 100%; min-height: 48px; font-size: 16px; }
-    .count { width: auto; }
+    .chips-estado .fchip {
+      display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 2px 6px;
+      min-height: 56px; min-width: 0; padding: 6px 2px; border: 0; border-radius: 12px;
+      transition: background 160ms var(--md-sys-motion-easing), color 160ms var(--md-sys-motion-easing), transform 120ms var(--md-sys-motion-easing);
+    }
+    .chips-estado .fchip .dot { width: 8px; height: 8px; }
+    .chips-estado .fchip .n { font-size: 18px; line-height: 22px; }
+    .chips-estado .fchip .l {
+      grid-column: 1 / -1; grid-row: 2; justify-self: center; max-width: 100%;
+      font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--md-sys-color-on-surface-variant);
+    }
+    .chips-estado .fchip[aria-pressed="true"] {
+      background: var(--bg, var(--md-sys-color-secondary-container)); color: var(--fg, var(--md-sys-color-on-secondary-container));
+      box-shadow: var(--md-sys-elevation-shadow-1);
+    }
+    .chips-estado .fchip[aria-pressed="true"] .l { color: inherit; }
+    .filtros .sel-cat { display: flex; }
+    .filtros .sel-cat select { font-size: 16px; }
+    .count { width: auto; margin: 0; font-size: 14px; white-space: nowrap; }
 
     /* Tarjetas en lugar de tabla */
     #lista-tabla { display: none; }
@@ -321,15 +355,45 @@
     .tarjeta {
       background: var(--md-sys-color-surface-container-lowest);
       border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large);
-      padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+      display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+      transition: border-color 200ms var(--md-sys-motion-easing), box-shadow 200ms var(--md-sys-motion-easing);
     }
+    .tarjeta.abierta { border-color: var(--md-sys-color-outline); box-shadow: var(--md-sys-elevation-shadow-1); }
+    .tarjeta.lista { overflow: visible; }
+    /* Cabecera: siempre visible, se toca para desplegar */
+    .t-cab {
+      display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 14px 16px 6px;
+      border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+      position: relative; border-radius: inherit;
+    }
+    .t-cab:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+    .t-cab:active { background: var(--md-sys-color-surface-container-low); }
     .t-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .t-num { display: block; font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
-    .t-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
-    .t-meta .via { margin-top: 0; }
-    .t-cat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .t-id { display: flex; flex-direction: column; min-width: 0; }
+    .t-num { display: block; font-size: 20px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .t-meta { display: block; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+    .t-cat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .t-cat .via { margin-top: 0; }
     .t-cat .sec { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
-    .t-detalle { font-size: 17px; line-height: 26px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .t-detalle {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .tarjeta.abierta .t-detalle { display: block; -webkit-line-clamp: unset; font-size: 17px; line-height: 26px; }
+    .t-mas {
+      display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 28px;
+      font-size: 13px; font-weight: 500; color: var(--md-sys-color-primary);
+    }
+    .t-mas-txt::after { content: "Ver datos del reclamo"; }
+    .tarjeta.abierta .t-mas-txt::after { content: "Ocultar datos"; }
+    .t-mas .material-symbols-outlined { font-size: 20px; transition: transform 220ms var(--md-sys-motion-easing); }
+    .tarjeta.abierta .t-mas .material-symbols-outlined { transform: rotate(180deg); }
+    /* Parte desplegable: se abre con altura animada (0fr → 1fr) */
+    .t-cuerpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--md-sys-motion-easing); }
+    .tarjeta.abierta .t-cuerpo { grid-template-rows: 1fr; }
+    .t-dentro { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 0 16px; transition: padding 240ms var(--md-sys-motion-easing); }
+    .tarjeta.abierta .t-dentro { padding: 4px 16px 16px; }
+    .tarjeta.lista .t-dentro { overflow: visible; }
     .t-datos {
       display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
       border-radius: var(--md-sys-shape-medium); background: var(--md-sys-color-surface-container-low);
@@ -386,7 +450,10 @@
   .login-logo img { width: min(260px, 70vw); }
   #login .auth-card h2 { font-size: 26px; line-height: 34px; }
   #login .btn-block { min-height: 56px; }
-  @media (prefers-reduced-motion: reduce) { .btn:active, .fchip:active { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active, .fchip:active { transform: none; }
+    .t-cuerpo, .t-dentro, .t-mas .material-symbols-outlined { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -472,7 +539,11 @@
     <div id="chips-estado" class="chips-estado" role="group" aria-label="Filtrar por estado"></div>
     <span class="sep" aria-hidden="true"></span>
     <label class="lbl" for="filtro-cat">Categoría</label>
-    <select id="filtro-cat" onchange="render()"><option value="">Todas las categorías</option></select>
+    <span class="sel-cat" id="sel-cat">
+      <span class="sel-ico" id="sel-cat-ico" aria-hidden="true"><span class="material-symbols-outlined">category</span></span>
+      <select id="filtro-cat" onchange="render()"><option value="">Todas las categorías</option></select>
+      <span class="material-symbols-outlined flecha" aria-hidden="true">expand_more</span>
+    </span>
     <span class="count" id="contador" role="status" aria-live="polite"></span>
   </div>
 
@@ -812,8 +883,9 @@
     const items = [["", "Todos", stats ? stats.total : datos.length], ...estados.map((e) => [e, e, porEstado[e] || 0])];
     for (const [valor, lbl, num] of items) {
       const b = el("button", { type: "button", className: "fchip st " + (valor ? claseEstado(valor) : "") }, [
-        el("span", { className: "dot" }), lbl, el("span", { className: "n", textContent: String(num) }),
+        el("span", { className: "dot" }), el("span", { className: "l", textContent: lbl }), el("span", { className: "n", textContent: String(num) }),
       ]);
+      b.setAttribute("aria-label", `${lbl}: ${num}`);
       b.setAttribute("aria-pressed", String(filtroEstado === valor));
       b.onclick = () => { filtroEstado = valor; renderChipsEstado(); render(); };
       cont.appendChild(b);
@@ -877,10 +949,24 @@
     renderChipsEstado(); render();
   }
 
+  // Selector de categoría: con una elegida, se pinta y muestra el color de esa categoría
+  function marcarCategoria(cat) {
+    $("sel-cat").classList.toggle("activo", !!cat);
+    const ico = $("sel-cat-ico");
+    if (cat) {
+      const d = el("span", { className: "dot" });
+      d.style.background = colorDe(cat);
+      ico.replaceChildren(d);
+    } else if (!ico.querySelector(".material-symbols-outlined")) {
+      ico.replaceChildren(el("span", { className: "material-symbols-outlined", textContent: "category" }));
+    }
+  }
+
   function render() {
-    const q = $("buscar").value.trim().toLowerCase();
+    const q =$("buscar").value.trim().toLowerCase();
     const cat = $("filtro-cat").value;
     const est = filtroEstado;
+    marcarCategoria(cat);
     const lista = datos.filter((r) =>
       (!cat || r.categoria === cat) && (!est || r.estado === est) &&
       (!q || [r.numero, r.nombre, r.dni, r.domicilio, r.detalle, r.telefono, r.categoria, r.categoria_anterior, r.estado].join(" ").toLowerCase().includes(q)));
@@ -970,28 +1056,58 @@
   const origenDe = (r) => (r.cargado_por ? "Funcionario" : (r.via_audio ? "Audio" : "Texto"));
 
   // ── Tarjeta de un reclamo (celular) ──
+  // Tarjetas desplegadas: se recuerdan al actualizar la lista
+  const abiertas = new Set();
+
+  function plegar(li, abrir) {
+    const cab = li.querySelector(".t-cab");
+    li.classList.toggle("abierta", abrir);
+    cab.setAttribute("aria-expanded", String(abrir));
+    li.querySelector(".t-cuerpo").inert = !abrir;
+    li.classList.remove("lista"); // el menú "más" recién se puede salir de la tarjeta cuando terminó de abrirse
+  }
+
   function tarjeta(r) {
     const li = el("li", { className: "tarjeta" });
+    const clave = String(r.numero);
 
-    // Número, fecha y origen + estado
-    const meta = el("div", { className: "t-meta" }, [
-      el("span", { textContent: fechaLinda(r.fecha) }),
-      el("span", { className: "via", textContent: origenDe(r), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
+    // Plegada: número, fecha y hora, estado y el texto del reclamo (tocar para desplegar)
+    const cab = el("button", { type: "button", className: "t-cab", ariaLabel: `Reclamo N° ${r.numero}, ${r.estado}. Tocá para ver o esconder los datos` }, [
+      el("span", { className: "t-top" }, [
+        el("span", { className: "t-id" }, [
+          el("strong", { className: "t-num", textContent: "N° " + r.numero }),
+          el("span", { className: "t-meta", textContent: fechaLinda(r.fecha) }),
+        ]),
+        el("span", { className: "chip " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]),
+      ]),
+      el("span", { className: "t-detalle", textContent: r.detalle }),
+      el("span", { className: "t-mas", ariaHidden: "true" }, [el("span", { className: "t-mas-txt" }), icono("expand_more")]),
     ]);
-    li.appendChild(el("div", { className: "t-top" }, [
-      el("div", {}, [el("strong", { className: "t-num", textContent: "N° " + r.numero }), meta]),
-      el("span", { className: "chip " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]),
-    ]));
+    li.appendChild(cab);
 
-    // Categoría
+    // Desplegada: todo lo de siempre
+    const dentro = el("div", { className: "t-dentro" });
+    const cuerpo = el("div", { className: "t-cuerpo" }, [dentro]);
+    li.appendChild(cuerpo);
+    cuerpo.addEventListener("transitionend", (ev) => {
+      if (ev.target === cuerpo && li.classList.contains("abierta")) li.classList.add("lista");
+    });
+    cab.onclick = () => {
+      const abrir = !li.classList.contains("abierta");
+      if (abrir) abiertas.add(clave); else abiertas.delete(clave);
+      plegar(li, abrir);
+      if (abrir && matchMedia("(prefers-reduced-motion: reduce)").matches) li.classList.add("lista");
+    };
+
+    // Categoría y origen
     const dotC = el("span", { className: "dot" });
     dotC.style.background = colorDe(r.categoria);
-    const cat = el("div", { className: "t-cat" }, [el("span", { className: "chip cat" }, [dotC, r.categoria])]);
+    const cat = el("div", { className: "t-cat" }, [
+      el("span", { className: "chip cat" }, [dotC, r.categoria]),
+      el("span", { className: "via", textContent: origenDe(r), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
+    ]);
     if (r.categoria_anterior) cat.appendChild(el("span", { className: "sec", textContent: "Antes: " + r.categoria_anterior }));
-    li.appendChild(cat);
-
-    // Detalle: es lo más importante, va grande y completo
-    li.appendChild(el("p", { className: "t-detalle", textContent: r.detalle }));
+    dentro.appendChild(cat);
 
     // Datos del vecino (el teléfono se puede tocar para llamar)
     const datosV = el("div", { className: "t-datos" });
@@ -1009,15 +1125,15 @@
     datosV.appendChild(el("div", { className: "t-dato" }, [icono("location_on"), el("div", {}, [
       el("span", { className: "sr-only", textContent: "Domicilio o lugar: " }), el("span", { textContent: r.domicilio }),
     ])]));
-    li.appendChild(datosV);
+    dentro.appendChild(datosV);
 
     // Comentario que ya se le mandó al vecino
-    if (r.respuesta) li.appendChild(el("div", { className: "resp" }, [icono("chat"), el("div", {}, [
+    if (r.respuesta) dentro.appendChild(el("div", { className: "resp" }, [icono("chat"), el("div", {}, [
       el("small", { textContent: "Comentario al vecino" }), el("span", { textContent: r.respuesta }),
     ])]));
 
     // El vecino consultó el estado por WhatsApp
-    if (r.consultas > 0) li.appendChild(el("div", { className: "consultas" }, [icono("manage_search"), el("div", {}, [
+    if (r.consultas > 0) dentro.appendChild(el("div", { className: "consultas" }, [icono("manage_search"), el("div", {}, [
       el("div", { textContent: r.consultas === 1 ? "Consultó 1 vez por WhatsApp" : `Consultó ${r.consultas} veces por WhatsApp` }),
       el("div", { className: "sec", textContent: "Última: " + fechaLinda(r.ultima_consulta) }),
     ])]));
@@ -1047,7 +1163,9 @@
       const sum = el("summary", { className: "ib", ariaLabel: "Más acciones del reclamo N° " + r.numero }, [icono("more_vert")]);
       acc.appendChild(el("details", { className: "menu" }, [sum, el("div", { className: "menu-list" }, extras)]));
     }
-    li.appendChild(acc);
+    dentro.appendChild(acc);
+    plegar(li, abiertas.has(clave));
+    if (abiertas.has(clave)) li.classList.add("lista");
     return li;
   }
 
