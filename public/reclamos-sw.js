@@ -8,7 +8,7 @@
 //   valleviejociudad.com.ar/felipe/dashboard/ y en local en la raíz.
 // Al cambiar archivos de la lista, subí el número de VERSION.
 // ============================================================
-const VERSION = "reclamos-v2";
+const VERSION = "reclamos-v3";
 const BASE = new URL("./", self.location).pathname; // "/felipe/dashboard/" o "/"
 const PANTALLA = BASE + "reclamos";
 const CASCARA = [
@@ -19,6 +19,7 @@ const CASCARA = [
   BASE + "assets/reclamos-icono-192.png",
   BASE + "assets/logo-valle-viejo.png",
   BASE + "assets/logo-valle-viejo-oscuro.png",
+  BASE + "assets/felipe-wordmark.svg",
 ];
 
 self.addEventListener("install", (ev) => {

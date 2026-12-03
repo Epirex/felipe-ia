@@ -26,7 +26,15 @@ const {
   actualizarUsuarioReclamos,
   eliminarUsuarioReclamos,
   verificarUsuarioReclamos,
+  PERMISOS_AREA_DEFECTO,
 } = require("./db");
+
+// El administrador puede todo
+const PERMISOS_ADMIN = Object.fromEntries(Object.keys(PERMISOS_AREA_DEFECTO).map((k) => [k, true]));
+const TEXTO_PERMISO = {
+  cargar: "cargar reclamos", estado: "cambiar el estado de los reclamos", editar: "editar reclamos",
+  eliminar: "eliminar reclamos", excel: "descargar el Excel",
+};
 const { CATEGORIAS } = require("./reclamos");
 
 const SESION_MS = 30 * 24 * 60 * 60 * 1000; // 30 días (pensado para la app instalada en el celular)
@@ -66,18 +74,22 @@ const jsonParser = express.json({ limit: "50kb" });
 function crearRouterReclamos(getAdmin) {
   const router = express.Router();
 
-  // ── Sesión: devuelve { usuario, nombre, rol, categorias } o null ──
+  // ── Sesión: devuelve { usuario, nombre, rol, categorias, todas, permisos } o null ──
   // Para las áreas se relee el usuario de la base en cada pedido, así un cambio de
-  // categorías o un borrado del usuario tiene efecto inmediato.
+  // categorías, de permisos o un borrado del usuario tiene efecto inmediato.
   function sesionDe(req) {
     const token = leerCookie(req, COOKIE);
     const s = token && sesiones.get(token);
     if (!s) return null;
     if (Date.now() > s.exp) { sesiones.delete(token); return null; }
-    if (s.rol === "admin") return { usuario: s.usuario, nombre: "Administrador", rol: "admin", categorias: CATEGORIAS };
+    if (s.rol === "admin") {
+      return { usuario: s.usuario, nombre: "Administrador", rol: "admin", categorias: CATEGORIAS, todas: true, permisos: PERMISOS_ADMIN };
+    }
     const u = getUsuarioReclamos(s.usuario);
     if (!u) { sesiones.delete(token); return null; }
-    return { usuario: u.usuario, nombre: u.nombre, rol: "area", categorias: u.categorias };
+    // "Todas las categorías": incluye las que se agreguen después de crear el usuario
+    const categorias = u.todas ? CATEGORIAS : u.categorias;
+    return { usuario: u.usuario, nombre: u.nombre, rol: "area", categorias, todas: u.todas, permisos: u.permisos };
   }
 
   function requerirSesion(req, res, next) {
@@ -91,6 +103,15 @@ function crearRouterReclamos(getAdmin) {
     if (req.sesion.rol !== "admin") return res.status(403).json({ error: "Solo el administrador puede hacer esto." });
     next();
   }
+  function requerirPermiso(permiso) {
+    return (req, res, next) => {
+      if (!req.sesion.permisos?.[permiso]) {
+        return res.status(403).json({ error: `Tu usuario no tiene permiso para ${TEXTO_PERMISO[permiso]}. Pedíselo al administrador.` });
+      }
+      next();
+    };
+  }
+  const veCategoria = (s, cat) => s.rol === "admin" || s.categorias.includes(cat);
   // null = todas las categorías (admin); array = solo las del área
   const categoriasVisibles = (s) => (s.rol === "admin" ? null : s.categorias);
 
@@ -180,8 +201,8 @@ function crearRouterReclamos(getAdmin) {
   });
 
   router.get("/api/reclamos/sesion", requerirSesion, (req, res) => {
-    const { usuario, nombre, rol, categorias } = req.sesion;
-    res.json({ usuario, nombre, rol, categorias });
+    const { usuario, nombre, rol, categorias, todas, permisos } = req.sesion;
+    res.json({ usuario, nombre, rol, categorias, todas, permisos });
   });
 
   // ── Reclamos ──
@@ -201,7 +222,7 @@ function crearRouterReclamos(getAdmin) {
 
   // Cargar un reclamo a mano (el ciudadano prefiere hablar con una persona): admin y áreas.
   // Las áreas solo pueden cargarlo en sus propias categorías.
-  router.post("/api/reclamos", requerirSesion, jsonParser, (req, res) => {
+  router.post("/api/reclamos", requerirSesion, requerirPermiso("cargar"), jsonParser, (req, res) => {
     try {
       const b = req.body || {};
       const limpiar = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -228,8 +249,8 @@ function crearRouterReclamos(getAdmin) {
     }
   });
 
-  // Cambiar estado + comentario: permitido a admin y a áreas (solo sobre sus categorías)
-  router.patch("/api/reclamos/:id/estado", requerirSesion, jsonParser, (req, res) => {
+  // Cambiar estado + comentario: admin y áreas con permiso (solo sobre sus categorías)
+  router.patch("/api/reclamos/:id/estado", requerirSesion, requerirPermiso("estado"), jsonParser, (req, res) => {
     try {
       const id = Number(req.params.id);
       const estado = req.body?.estado;
@@ -249,8 +270,8 @@ function crearRouterReclamos(getAdmin) {
     }
   });
 
-  // Editar datos del reclamo: SOLO admin
-  router.put("/api/reclamos/:id", requerirSesion, requerirAdmin, jsonParser, (req, res) => {
+  // Editar datos del reclamo: admin y áreas con permiso (solo dentro de sus categorías)
+  router.put("/api/reclamos/:id", requerirSesion, requerirPermiso("editar"), jsonParser, (req, res) => {
     try {
       const id = Number(req.params.id);
       const b = req.body || {};
@@ -267,6 +288,9 @@ function crearRouterReclamos(getAdmin) {
         return res.status(400).json({ error: "Nombre, DNI, domicilio y detalle son obligatorios." });
       }
       if (!CATEGORIAS.includes(datos.categoria)) return res.status(400).json({ error: "Categoría inválida." });
+      const r = getReclamoPorId(id);
+      if (!r || !veCategoria(req.sesion, r.categoria)) return res.status(404).json({ error: "Reclamo no encontrado." });
+      if (!veCategoria(req.sesion, datos.categoria)) return res.status(403).json({ error: "No podés pasar el reclamo a una categoría que no es de tu área." });
       if (!actualizarReclamo(id, datos)) return res.status(404).json({ error: "Reclamo no encontrado." });
       res.json({ ok: true });
     } catch (err) {
@@ -274,11 +298,13 @@ function crearRouterReclamos(getAdmin) {
     }
   });
 
-  // Eliminar: SOLO admin
-  router.delete("/api/reclamos/:id", requerirSesion, requerirAdmin, (req, res) => {
+  // Eliminar: admin y áreas con permiso (solo dentro de sus categorías)
+  router.delete("/api/reclamos/:id", requerirSesion, requerirPermiso("eliminar"), (req, res) => {
     try {
       const id = Number(req.params.id);
       if (!Number.isInteger(id)) return res.status(400).json({ error: "ID inválido." });
+      const r = getReclamoPorId(id);
+      if (!r || !veCategoria(req.sesion, r.categoria)) return res.status(404).json({ error: "Reclamo no encontrado." });
       if (!eliminarReclamo(id)) return res.status(404).json({ error: "Reclamo no encontrado." });
       res.json({ ok: true });
     } catch (err) {
@@ -287,7 +313,7 @@ function crearRouterReclamos(getAdmin) {
   });
 
   // ── Excel (cada usuario baja solo lo suyo) ──
-  router.get("/api/export/reclamos.xlsx", requerirSesion, async (req, res) => {
+  router.get("/api/export/reclamos.xlsx", requerirSesion, requerirPermiso("excel"), async (req, res) => {
     try {
       const ExcelJS = require("exceljs");
       const wb = new ExcelJS.Workbook();
@@ -334,11 +360,15 @@ function crearRouterReclamos(getAdmin) {
   function validarUsuario(b, { creando }) {
     const nombre = typeof b?.nombre === "string" ? b.nombre.trim() : "";
     const password = typeof b?.password === "string" ? b.password : "";
-    const categorias = Array.isArray(b?.categorias) ? [...new Set(b.categorias)] : [];
+    const todas = b?.todas === true;
+    // Categorías que ya no existen (renombradas o quitadas) se descartan sin dar error
+    const categorias = Array.isArray(b?.categorias) ? [...new Set(b.categorias)].filter((c) => CATEGORIAS.includes(c)) : [];
+    const p = b?.permisos && typeof b.permisos === "object" ? b.permisos : {};
+    const permisos = Object.fromEntries(Object.keys(PERMISOS_AREA_DEFECTO).map((k) => [k, p[k] === true]));
     if (nombre.length < 2 || nombre.length > 80) return { error: "El nombre del área debe tener entre 2 y 80 caracteres." };
-    if (!categorias.length || !categorias.every((c) => CATEGORIAS.includes(c))) return { error: "Elegí al menos una categoría válida." };
+    if (!todas && !categorias.length) return { error: "Elegí al menos una categoría o marcá «Todas las categorías»." };
     if ((creando || password) && (password.length < 8 || password.length > 100)) return { error: "La contraseña debe tener entre 8 y 100 caracteres." };
-    return { nombre, password, categorias };
+    return { nombre, password, categorias: todas ? [] : categorias, todas, permisos };
   }
 
   router.get("/api/reclamos-usuarios", requerirSesion, requerirAdmin, (req, res) => {
@@ -357,7 +387,7 @@ function crearRouterReclamos(getAdmin) {
       }
       const v = validarUsuario(req.body, { creando: true });
       if (v.error) return res.status(400).json({ error: v.error });
-      crearUsuarioReclamos({ usuario, nombre: v.nombre, password: v.password, categorias: v.categorias });
+      crearUsuarioReclamos({ usuario, nombre: v.nombre, password: v.password, categorias: v.categorias, todas: v.todas, permisos: v.permisos });
       res.json({ ok: true });
     } catch (err) {
       if (/UNIQUE/i.test(err.message)) return res.status(409).json({ error: "Ya existe un usuario con ese nombre." });
@@ -371,7 +401,7 @@ function crearRouterReclamos(getAdmin) {
       const v = validarUsuario(req.body, { creando: false });
       if (!Number.isInteger(id)) return res.status(400).json({ error: "ID inválido." });
       if (v.error) return res.status(400).json({ error: v.error });
-      if (!actualizarUsuarioReclamos(id, { nombre: v.nombre, categorias: v.categorias, password: v.password })) {
+      if (!actualizarUsuarioReclamos(id, { nombre: v.nombre, categorias: v.categorias, todas: v.todas, permisos: v.permisos, password: v.password })) {
         return res.status(404).json({ error: "Usuario no encontrado." });
       }
       res.json({ ok: true });
@@ -380,24 +410,8 @@ function crearRouterReclamos(getAdmin) {
     }
   });
 
-  // Las contraseñas se guardan encriptadas (scrypt) y NO se pueden leer, ni siquiera el admin.
-  // Para recuperar el acceso de un área se genera una nueva, que se muestra una sola vez.
-  router.post("/api/reclamos-usuarios/:id/restablecer", requerirSesion, requerirAdmin, (req, res) => {
-    try {
-      const id = Number(req.params.id);
-      if (!Number.isInteger(id)) return res.status(400).json({ error: "ID inválido." });
-      const u = listarUsuariosReclamos().find((x) => x.id === id);
-      if (!u) return res.status(404).json({ error: "Usuario no encontrado." });
-      // Sin caracteres ambiguos (0/O, 1/l/I) para que sea fácil de dictar
-      const alfabeto = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      const password = Array.from(crypto.randomBytes(12), (b) => alfabeto[b % alfabeto.length]).join("");
-      actualizarUsuarioReclamos(id, { nombre: u.nombre, categorias: u.categorias, password });
-      res.setHeader("Cache-Control", "no-store");
-      res.json({ ok: true, usuario: u.usuario, password });
-    } catch (err) {
-      res.status(500).json({ error: err.message });
-    }
-  });
+  // Las contraseñas se guardan encriptadas (scrypt) y NO se pueden leer, ni siquiera el admin:
+  // para cambiarla, el admin escribe una nueva al editar el usuario.
 
   router.delete("/api/reclamos-usuarios/:id", requerirSesion, requerirAdmin, (req, res) => {
     try {

@@ -179,9 +179,44 @@
   .checks input { width: 20px; height: 20px; accent-color: var(--md-sys-color-primary); }
 
   /* Usuarios (solo administrador) */
-  .u-tabla-wrap { overflow: auto; max-height: 320px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large); }
-  .u-tabla-wrap th { position: sticky; top: 0; z-index: 1; background: var(--md-sys-color-surface-container-high); }
-  .u-tabla-wrap td, .u-tabla-wrap th { padding: 12px 14px; font-size: 15px; }
+  .u-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+  .u-cab > div { flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px; }
+  .u-lista { display: flex; flex-direction: column; gap: 12px; }
+  .u-item {
+    display: flex; gap: 16px; align-items: flex-start; padding: 16px;
+    border-radius: var(--md-sys-shape-large); background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+  .u-item .u-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .u-item .u-nom { font-size: 18px; line-height: 24px; font-weight: 500; }
+  .u-item .u-sub { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+  .u-item .u-acc { display: flex; gap: 4px; flex-shrink: 0; }
+  .u-vacio { padding: 32px 16px; text-align: center; color: var(--md-sys-color-on-surface-variant); }
+  .u-volver { display: flex; align-items: center; gap: 4px; margin: -8px 0 0 -12px; }
+  .u-bloque { padding: 16px !important; border: 1px solid var(--md-sys-color-outline-variant) !important; border-radius: var(--md-sys-shape-large); gap: 12px !important; }
+  .u-bloque legend { padding: 0 6px; margin: 0 0 0 -6px; }
+  /* Interruptor (M3 switch) */
+  .dlg label.interruptor { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; color: var(--md-sys-color-on-surface); cursor: pointer; }
+  .interruptor .int-txt { display: flex; flex-direction: column; gap: 2px; font-weight: 400; font-size: 16px; line-height: 22px; order: 0; }
+  .interruptor .int-txt strong { font-weight: 500; }
+  .interruptor .int-txt span { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+  .interruptor input {
+    order: 1; flex-shrink: 0; appearance: none; -webkit-appearance: none; margin: 0; cursor: pointer;
+    width: 52px; height: 32px; border-radius: 16px; position: relative;
+    background: var(--md-sys-color-surface-container-highest); border: 2px solid var(--md-sys-color-outline);
+    transition: background 150ms, border-color 150ms;
+  }
+  .interruptor input::before {
+    content: ''; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--md-sys-color-outline); transform: translateY(-50%);
+    transition: left 150ms var(--md-sys-motion-easing), width 150ms, height 150ms, background 150ms;
+  }
+  .interruptor input:checked { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+  .interruptor input:checked::before { left: 22px; width: 24px; height: 24px; background: var(--md-sys-color-on-primary); }
+  .interruptor input:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .checks.apagado { opacity: .45; pointer-events: none; }
+  .u-permisos { display: flex; flex-direction: column; }
+  .u-permisos .interruptor + .interruptor { border-top: 1px solid var(--md-sys-color-outline-variant); }
   .perm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .perm span {
     display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; padding: 2px 8px; border-radius: var(--md-sys-shape-extra-small);
@@ -190,15 +225,6 @@
   .perm span.no { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
   .perm span.cat { background: transparent; border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface); }
   .perm .material-symbols-outlined { font-size: 16px; }
-  .clave-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
-  .credenciales {
-    border-radius: var(--md-sys-shape-large); padding: 16px;
-    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .credenciales .fila-c { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .credenciales code { font-size: 16px; font-weight: 700; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); padding: 2px 8px; border-radius: 6px; }
-  .credenciales .ib { color: inherit; }
   hr { border: 0; border-top: 1px solid var(--md-sys-color-outline-variant); width: 100%; margin: 4px 0; }
 
   /* ══ Celular y app instalada ══════════════════════════════════
@@ -339,10 +365,9 @@
     .dlg h3 { font-size: 22px; line-height: 28px; }
     .dlg .pie { flex-wrap: nowrap; }
     .dlg .pie .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; }
-    #dlg-usuarios .pie { flex-wrap: wrap; }
-    #dlg-usuarios .pie .btn { flex: 1 1 40%; }
-    .u-tabla-wrap { max-height: none; overflow: visible; border: 0; }
-    .u-tabla-wrap .apilar td[data-label] { grid-template-columns: 96px minmax(0, 1fr); }
+    .u-cab > .btn { width: 100%; }
+    .u-item { padding: 14px; gap: 8px; }
+    .u-bloque { padding: 12px !important; }
     .img-prev { max-height: 52dvh; }
 
     /* Ingreso: arriba, a la altura del pulgar y lejos del teclado */
@@ -392,7 +417,7 @@
         <div class="menu-list">
           <a class="menu-item" id="mi-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Panel principal</a>
           <button type="button" class="menu-item" id="mi-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
-          <a class="menu-item" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
+          <a class="menu-item" id="mi-excel" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
           <button type="button" class="menu-item" id="mi-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true">install_mobile</span> Instalar la app</button>
           <button type="button" class="menu-item" data-alternar-tema><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span></button>
           <button type="button" class="menu-item" onclick="cerrarSesion()"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
@@ -413,7 +438,7 @@
     <h2>Panel de reclamos</h2>
     <p class="lead">Municipalidad de Valle Viejo</p>
     <label class="campo" for="l-usuario">Usuario
-      <input class="f" id="l-usuario" placeholder="Ejemplo: serviciospublicos" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+      <input class="f" id="l-usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
     </label>
     <label class="campo" for="l-pass">Contraseña
       <span class="pass-wrap">
@@ -424,7 +449,7 @@
     <div class="err" id="l-err" role="alert"></div>
     <button class="btn btn-filled btn-block" type="submit" id="l-entrar">Ingresar</button>
     <button type="button" class="btn btn-tonal btn-block con-icono" id="l-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true" id="l-instalar-ic">install_mobile</span> <span id="l-instalar-txt">Instalar la app en este teléfono</span></button>
-    <p class="ayuda">Cada área ve solo los reclamos que le corresponden. Si olvidaste tu contraseña, pedísela al administrador.</p>
+    <p class="ayuda">Si olvidaste tu contraseña, pedísela al administrador.</p>
   </form>
 </section>
 
@@ -432,7 +457,7 @@
   <div class="page-head">
     <h2>Reclamos de vecinos</h2>
     <div class="acc">
-      <a class="btn btn-outlined con-icono" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
+      <a class="btn btn-outlined con-icono" id="btn-excel" href="/api/export/reclamos.xlsx"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar Excel</a>
       <button type="button" class="btn btn-filled btn-lg con-icono" id="btn-nuevo" onclick="abrirNuevo()"><span class="material-symbols-outlined" aria-hidden="true">add</span> Nuevo reclamo</button>
     </div>
   </div>
@@ -582,48 +607,65 @@
 
 <!-- Usuarios (solo administrador) -->
 <dialog id="dlg-usuarios" class="ancho" aria-labelledby="u-titulo">
-  <div class="dlg">
-    <h3 id="u-titulo">Usuarios por dirección o área</h3>
-    <p class="info">Solo vos (administrador) ves esta lista. Cada área ve únicamente sus categorías, puede cargar reclamos nuevos y cambiar el estado de los suyos; no puede editar ni eliminar.</p>
-    <div class="credenciales" id="u-credenciales" hidden>
-      <strong id="u-cred-titulo">Credenciales</strong>
-      <div class="fila-c">Usuario: <code id="u-cred-user"></code></div>
-      <div class="fila-c">Contraseña: <code id="u-cred-pass" data-oculta="1">••••••••</code>
-        <button type="button" class="ib" onclick="alternarCred()" title="Mostrar u ocultar" aria-label="Mostrar u ocultar la contraseña"><span class="material-symbols-outlined" id="u-cred-ojo" aria-hidden="true">visibility</span></button>
-        <button type="button" class="ib" onclick="copiarCred()" title="Copiar contraseña" aria-label="Copiar contraseña"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button>
+  <!-- Vista 1: lista de usuarios creados -->
+  <div class="dlg" id="u-vista-lista">
+    <div class="u-cab">
+      <div>
+        <h3 id="u-titulo">Usuarios de las áreas</h3>
+        <p class="info">Cada área ve solo las categorías que le asignes y hace solo lo que le permitas. Solo vos (administrador) ves esta pantalla.</p>
       </div>
-      <p class="info" style="color:inherit">Anotala o copiala ahora: por seguridad no se vuelve a mostrar (si se pierde, usá «Restablecer contraseña»).</p>
+      <button type="button" class="btn btn-filled con-icono" onclick="formUsuario(null)"><span class="material-symbols-outlined" aria-hidden="true">person_add</span> Nuevo usuario</button>
     </div>
-    <div class="u-tabla-wrap">
-      <table class="tabla apilar">
-        <thead><tr><th scope="col">Usuario</th><th scope="col">Área</th><th scope="col">Categorías y permisos</th><th scope="col">Contraseña</th><th scope="col">Acciones</th></tr></thead>
-        <tbody id="u-lista"></tbody>
-      </table>
+    <ul class="u-lista" id="u-lista" aria-label="Usuarios creados"></ul>
+    <div class="err" id="u-err-lista" role="alert"></div>
+    <div class="pie">
+      <button type="button" class="btn" onclick="document.getElementById('dlg-usuarios').close()">Cerrar</button>
     </div>
-    <hr>
-    <form onsubmit="guardarUsuario(event)" style="display:flex;flex-direction:column;gap:16px">
-      <strong id="u-form-titulo" style="font-size:18px">Nuevo usuario</strong>
+  </div>
+
+  <!-- Vista 2: crear o editar un usuario -->
+  <form class="dlg" id="u-vista-form" onsubmit="guardarUsuario(event)" hidden>
+    <div class="u-volver">
+      <button type="button" class="icon-btn" onclick="verListaUsuarios()" aria-label="Volver a la lista de usuarios"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>
+      <h3 id="u-form-titulo">Nuevo usuario</h3>
+    </div>
+
+    <fieldset class="u-bloque">
+      <legend>Datos de acceso</legend>
       <div class="fila">
         <label>Usuario
-          <input class="f" id="u-usuario" maxlength="30" placeholder="Ejemplo: medioambiente" autocomplete="off" required></label>
-        <label>Contraseña
-          <span class="pass-wrap">
-            <input class="f" id="u-pass" type="password" maxlength="100" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
-            <button type="button" class="ojo" data-ver-pass="u-pass" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
-          </span></label>
+          <input class="f" id="u-usuario" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+        <label>Nombre del área
+          <input class="f" id="u-nombre" maxlength="80" required></label>
       </div>
-      <label>Nombre del área
-        <input class="f" id="u-nombre" maxlength="80" placeholder="Ejemplo: Dirección de Medio Ambiente" required></label>
-      <p class="info">Categorías que puede ver</p>
+      <label><span id="u-pass-lbl">Contraseña</span>
+        <span class="pass-wrap">
+          <input class="f" id="u-pass" type="password" maxlength="100" autocomplete="new-password">
+          <button type="button" class="ojo" data-ver-pass="u-pass" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
+        </span></label>
+      <p class="info" id="u-pass-ayuda">Mínimo 8 caracteres. Anotala para pasársela al área.</p>
+    </fieldset>
+
+    <fieldset class="u-bloque">
+      <legend>Categorías que ve</legend>
+      <label class="interruptor">
+        <input type="checkbox" id="u-todas" onchange="actualizarTodas()">
+        <span class="int-txt"><strong>Todas las categorías</strong><span>Incluye las que se agreguen más adelante.</span></span>
+      </label>
       <div class="checks" id="u-cats"></div>
-      <div class="err" id="u-err" role="alert"></div>
-      <div class="pie">
-        <button type="button" class="btn" id="u-cancelar-edicion" onclick="nuevoUsuario()" hidden>Cancelar edición</button>
-        <button type="button" class="btn" onclick="document.getElementById('dlg-usuarios').close()">Cerrar</button>
-        <button type="submit" class="btn btn-filled" id="u-guardar">Crear usuario</button>
-      </div>
-    </form>
-  </div>
+    </fieldset>
+
+    <fieldset class="u-bloque">
+      <legend>Qué puede hacer</legend>
+      <div class="u-permisos" id="u-permisos"></div>
+    </fieldset>
+
+    <div class="err" id="u-err" role="alert"></div>
+    <div class="pie">
+      <button type="button" class="btn" onclick="verListaUsuarios()">Cancelar</button>
+      <button type="submit" class="btn btn-filled" id="u-guardar">Crear usuario</button>
+    </div>
+  </form>
 </dialog>
 
 <script src="/assets/felipe-ui.js"></script>
@@ -645,6 +687,8 @@
   let sesion = null, datos = [], stats = null, categorias = [], estados = [], filtroEstado = "";
   let editandoId = null, eliminandoId = null, estadoId = null, usuarios = [], editandoUsuarioId = null;
   const esAdmin = () => sesion && sesion.rol === "admin";
+  // Acciones permitidas: cargar, estado, editar, eliminar, excel (el servidor las vuelve a controlar)
+  const puede = (accion) => !!(sesion && (esAdmin() || (sesion.permisos && sesion.permisos[accion])));
 
   // Todo el contenido se arma con textContent (nunca innerHTML) porque lo escribe el ciudadano
   function el(tag, props = {}, hijos = []) {
@@ -698,6 +742,8 @@
       : sesion.nombre + " — " + (cats.length > 3 ? cats.length + " categorías" : cats.join(", "));
     $("quien").title = esAdmin() ? "" : "Categorías: " + cats.join(", ");
     for (const id of ["btn-usuarios", "btn-panel", "mi-usuarios", "mi-panel"]) $(id).hidden = !esAdmin();
+    $("btn-nuevo").hidden = !puede("cargar");
+    $("btn-excel").hidden = !puede("excel"); $("mi-excel").hidden = !puede("excel");
     colorBarra();
     cargar();
   }
@@ -750,7 +796,8 @@
       for (const c of lista) fc.add(new Option(c, c));
     }
     const ec = $("e-categoria");
-    if (!ec.options.length) for (const c of categorias) ec.add(new Option(c, c));
+    // Un área que puede editar solo mueve reclamos entre sus propias categorías
+    if (!ec.options.length) for (const c of (esAdmin() ? categorias : sesion.categorias)) ec.add(new Option(c, c));
     const se = $("s-estados");
     if (!se.children.length) for (const e of estados) {
       const inp = el("input", { type: "radio", name: "s-estado", value: e });
@@ -845,8 +892,10 @@
     else for (const r of lista) {
       const tr = document.createElement("tr");
       tr.className = "clic";
-      tr.title = "Ver y cambiar el estado";
-      tr.onclick = (ev) => { if (!ev.target.closest("button, a")) abrirEstado(r); };
+      if (puede("estado")) {
+        tr.title = "Ver y cambiar el estado";
+        tr.onclick = (ev) => { if (!ev.target.closest("button, a")) abrirEstado(r); };
+      } else tr.className = "";
       const tdN = el("td", { className: "nowrap" }, [
         el("strong", { textContent: "N° " + r.numero }),
         el("div", { className: "sec", textContent: r.fecha }),
@@ -884,20 +933,25 @@
       celda(tr, r.domicilio, "", "Domicilio");
       celda(tr, r.detalle, "detalle", "Detalle");
 
-      // Todos pueden cambiar el estado; editar y eliminar solo el admin
+      // Cada botón aparece solo si el usuario tiene ese permiso (el servidor lo vuelve a controlar)
       const acc = el("div", { className: "acciones" });
-      const bEs = el("button", { className: "ib estado st", title: "Cambiar estado", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "published_with_changes" })]);
-      bEs.onclick = () => abrirEstado(r);
-      acc.appendChild(bEs);
+      if (puede("estado")) {
+        const bEs = el("button", { className: "ib estado st", title: "Cambiar estado", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "published_with_changes" })]);
+        bEs.onclick = () => abrirEstado(r);
+        acc.appendChild(bEs);
+      }
       const bSh = el("button", { className: "ib st", title: "Compartir como imagen", ariaLabel: "Compartir el reclamo N° " + r.numero + " como imagen" }, [el("span", { className: "material-symbols-outlined", textContent: "share" })]);
       bSh.onclick = () => abrirCompartir(r);
       acc.appendChild(bSh);
-      if (esAdmin()) {
+      if (puede("editar")) {
         const bEd = el("button", { className: "ib st", title: "Editar reclamo", ariaLabel: "Editar reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "edit" })]);
         bEd.onclick = () => abrirEditar(r);
+        acc.appendChild(bEd);
+      }
+      if (puede("eliminar")) {
         const bDel = el("button", { className: "ib del st", title: "Eliminar reclamo", ariaLabel: "Eliminar reclamo N° " + r.numero }, [el("span", { className: "material-symbols-outlined", textContent: "delete" })]);
         bDel.onclick = () => abrirEliminar(r);
-        acc.appendChild(bEd); acc.appendChild(bDel);
+        acc.appendChild(bDel);
       }
       tr.appendChild(el("td", { className: "col-acc" }, [acc]));
       tbody.appendChild(tr);
@@ -968,20 +1022,30 @@
       el("div", { className: "sec", textContent: "Última: " + fechaLinda(r.ultima_consulta) }),
     ])]));
 
-    // Acciones: estado y compartir para todos; editar y eliminar solo el administrador
+    // Acciones según los permisos del usuario: compartir siempre; estado, editar y eliminar si los tiene
     const acc = el("div", { className: "t-acc" });
-    const bEs = el("button", { type: "button", className: "btn btn-tonal con-icono", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [icono("published_with_changes"), "Estado"]);
-    bEs.onclick = () => abrirEstado(r);
+    if (puede("estado")) {
+      const bEs = el("button", { type: "button", className: "btn btn-tonal con-icono", ariaLabel: "Cambiar estado del reclamo N° " + r.numero }, [icono("published_with_changes"), "Estado"]);
+      bEs.onclick = () => abrirEstado(r);
+      acc.appendChild(bEs);
+    }
     const bSh = el("button", { type: "button", className: "btn btn-outlined con-icono", ariaLabel: "Compartir el reclamo N° " + r.numero + " como imagen" }, [icono("share"), "Compartir"]);
     bSh.onclick = () => abrirCompartir(r);
-    acc.append(bEs, bSh);
-    if (esAdmin()) {
+    acc.appendChild(bSh);
+    const extras = [];
+    if (puede("editar")) {
       const bEd = el("button", { type: "button", className: "menu-item" }, [icono("edit"), "Editar reclamo"]);
       bEd.onclick = () => abrirEditar(r);
+      extras.push(bEd);
+    }
+    if (puede("eliminar")) {
       const bDel = el("button", { type: "button", className: "menu-item peligro" }, [icono("delete"), "Eliminar reclamo"]);
       bDel.onclick = () => abrirEliminar(r);
+      extras.push(bDel);
+    }
+    if (extras.length) {
       const sum = el("summary", { className: "ib", ariaLabel: "Más acciones del reclamo N° " + r.numero }, [icono("more_vert")]);
-      acc.appendChild(el("details", { className: "menu" }, [sum, el("div", { className: "menu-list" }, [bEd, bDel])]));
+      acc.appendChild(el("details", { className: "menu" }, [sum, el("div", { className: "menu-list" }, extras)]));
     }
     li.appendChild(acc);
     return li;
@@ -1084,123 +1148,126 @@
   }
 
   // ── Usuarios (admin) ──
+  // Acciones que se le pueden permitir a un área (mismas claves que el servidor)
+  const PERMISOS = [
+    ["cargar",   "Cargar reclamos nuevos",       "Para vecinos que prefieren que una persona les tome el reclamo."],
+    ["estado",   "Cambiar el estado",            "Y escribirle un comentario al vecino."],
+    ["editar",   "Editar reclamos",              "Corregir nombre, DNI, domicilio, categoría o detalle."],
+    ["eliminar", "Eliminar reclamos",            "No se puede deshacer."],
+    ["excel",    "Descargar el Excel",           "Con los reclamos de sus categorías."],
+  ];
+
+  function verListaUsuarios() {
+    $("u-vista-form").hidden = true; $("u-vista-lista").hidden = false;
+    editandoUsuarioId = null;
+  }
+
   async function abrirUsuarios() {
-    if (!$("u-cats").children.length) {
-      for (const c of categorias) {
-        const cb = el("input", { type: "checkbox", value: c });
-        $("u-cats").appendChild(el("label", {}, [cb, c]));
-      }
-    }
-    nuevoUsuario();
-    $("u-credenciales").hidden = true; credPass = "";
+    // Categorías y permisos se arman cada vez, por si se agregaron categorías nuevas
+    $("u-cats").replaceChildren(...categorias.map((c) => el("label", {}, [el("input", { type: "checkbox", value: c }), c])));
+    $("u-permisos").replaceChildren(...PERMISOS.map(([clave, titulo, ayuda]) => el("label", { className: "interruptor" }, [
+      el("input", { type: "checkbox", value: clave }),
+      el("span", { className: "int-txt" }, [el("strong", { textContent: titulo }), el("span", { textContent: ayuda })]),
+    ])));
+    verListaUsuarios();
+    $("u-err-lista").textContent = "";
     await cargarUsuarios();
     $("dlg-usuarios").showModal();
   }
 
-  const PERMISOS_AREA = [["Ver sus categorías", true], ["Cargar reclamos", true], ["Cambiar estado", true], ["Editar reclamos", false], ["Eliminar reclamos", false], ["Administrar usuarios", false]];
+  // Resumen de lo que puede hacer un usuario, en palabras
+  function resumenPermisos(p) {
+    const si = PERMISOS.filter(([k]) => p[k]).map(([, t]) => t.charAt(0).toLowerCase() + t.slice(1));
+    return si.length ? "Puede " + si.join(", ").replace(/, ([^,]*)$/, " y $1") + "." : "Solo puede ver los reclamos.";
+  }
 
   async function cargarUsuarios() {
-    try { usuarios = (await enviar("/api/reclamos-usuarios", "GET")).usuarios; } catch (e) { usuarios = []; }
+    try { usuarios = (await enviar("/api/reclamos-usuarios", "GET")).usuarios; }
+    catch (e) { usuarios = []; $("u-err-lista").textContent = e.message; }
     const lista = $("u-lista");
     lista.replaceChildren();
     if (!usuarios.length) {
-      const td = el("td", { colSpan: 5, className: "vacio", textContent: "Todavía no creaste usuarios de áreas." });
-      lista.appendChild(el("tr", {}, [td]));
+      lista.appendChild(el("li", { className: "u-vacio", textContent: "Todavía no creaste usuarios. Tocá «Nuevo usuario» para crear el primero." }));
+      return;
     }
     for (const u of usuarios) {
-      const bEd = el("button", { className: "ib", title: "Editar usuario" }, [el("span", { className: "material-symbols-outlined", textContent: "edit" })]);
-      bEd.onclick = () => editarUsuario(u);
-      const bKey = el("button", { className: "ib", title: "Restablecer contraseña (genera una nueva)" }, [el("span", { className: "material-symbols-outlined", textContent: "key" })]);
-      bKey.onclick = () => restablecerClave(u);
-      const bDel = el("button", { className: "ib del", title: "Eliminar usuario" }, [el("span", { className: "material-symbols-outlined", textContent: "delete" })]);
+      // Categorías que ya no existen (renombradas o quitadas) no se muestran
+      const cats = u.categorias.filter((c) => categorias.includes(c));
+      const chips = u.todas
+        ? [el("span", { className: "cat" }, [icono("done_all"), "Todas las categorías"])]
+        : cats.map((c) => el("span", { className: "cat", textContent: c }));
+      if (!u.todas && !cats.length) chips.push(el("span", { className: "no", textContent: "Sin categorías: no ve ningún reclamo" }));
+
+      const bEd = el("button", { type: "button", className: "btn btn-tonal con-icono", ariaLabel: "Editar el usuario " + u.usuario }, [icono("edit"), "Editar"]);
+      bEd.onclick = () => formUsuario(u);
+      const bDel = el("button", { type: "button", className: "ib del", title: "Eliminar usuario", ariaLabel: "Eliminar el usuario " + u.usuario }, [icono("delete")]);
       bDel.onclick = () => eliminarUsuario(u);
 
-      const cats = el("div", { className: "perm" }, u.categorias.map((cat) => el("span", { className: "cat", textContent: cat })));
-      const perms = el("div", { className: "perm" }, PERMISOS_AREA.map(([t, ok]) => el("span", { className: ok ? "" : "no" }, [
-        el("span", { className: "material-symbols-outlined", textContent: ok ? "check" : "close" }), t,
-      ])));
-      lista.appendChild(el("tr", {}, [
-        rotular(el("td", {}, [el("strong", { textContent: u.usuario }), el("div", { className: "sec", textContent: "Creado " + (u.creado || "") })]), "Usuario"),
-        rotular(el("td", {}, [el("span", { textContent: u.nombre })]), "Área"),
-        rotular(el("td", {}, [el("div", {}, [cats, perms])]), "Permisos"),
-        rotular(el("td", {}, [el("span", { className: "clave-pill" }, [el("span", { className: "material-symbols-outlined", textContent: "lock", style: "font-size:16px" }), "Encriptada"])]), "Contraseña"),
-        el("td", {}, [el("div", { className: "acciones" }, [bEd, bKey, bDel])]),
+      lista.appendChild(el("li", { className: "u-item" }, [
+        el("div", { className: "u-info" }, [
+          el("div", { className: "u-nom", textContent: u.nombre }),
+          el("div", { className: "u-sub", textContent: "Usuario: " + u.usuario + (u.creado ? " · creado " + fechaLinda(u.creado) : "") }),
+          el("div", { className: "perm" }, chips),
+          el("div", { className: "u-sub", textContent: resumenPermisos(u.permisos) }),
+        ]),
+        el("div", { className: "u-acc" }, [bEd, bDel]),
       ]));
     }
   }
 
-  // ── Credenciales (se muestran una sola vez) ──
-  let credPass = "";
-  function mostrarCredenciales(titulo, usuario, pass) {
-    credPass = pass;
-    $("u-cred-titulo").textContent = titulo;
-    $("u-cred-user").textContent = usuario;
-    const code = $("u-cred-pass");
-    code.textContent = "••••••••"; code.dataset.oculta = "1";
-    $("u-cred-ojo").textContent = "visibility";
-    $("u-credenciales").hidden = false;
-  }
-  function alternarCred() {
-    const code = $("u-cred-pass");
-    const oculta = code.dataset.oculta === "1";
-    code.textContent = oculta ? credPass : "••••••••";
-    code.dataset.oculta = oculta ? "0" : "1";
-    $("u-cred-ojo").textContent = oculta ? "visibility_off" : "visibility";
-  }
-  async function copiarCred() {
-    try { await navigator.clipboard.writeText(credPass); FelipeUI.avisar("Contraseña copiada."); }
-    catch (e) { FelipeUI.avisar("No se pudo copiar. Mostrala con el ojito y copiala a mano."); }
-  }
-  async function restablecerClave(u) {
-    const ok = await FelipeUI.confirmar({
-      titulo: "¿Generar una contraseña nueva?",
-      texto: `Se crea una contraseña nueva para «${u.usuario}». La anterior deja de funcionar.`,
-      aceptar: "Sí, generar",
-    });
-    if (!ok) return;
-    try {
-      const j = await enviar("/api/reclamos-usuarios/" + u.id + "/restablecer", "POST");
-      mostrarCredenciales("Nueva contraseña de " + u.nombre, j.usuario, j.password);
-    } catch (e) { $("u-err").textContent = e.message; }
+  function actualizarTodas() {
+    const todas = $("u-todas").checked;
+    $("u-cats").classList.toggle("apagado", todas);
+    for (const cb of $("u-cats").querySelectorAll("input")) cb.disabled = todas;
   }
 
-  function marcarCats(sel) {
-    for (const cb of $("u-cats").querySelectorAll("input")) cb.checked = sel.includes(cb.value);
-  }
-
-  function nuevoUsuario() {
-    editandoUsuarioId = null;
-    $("u-form-titulo").textContent = "Nuevo usuario";
-    $("u-usuario").value = ""; $("u-usuario").disabled = false;
-    $("u-nombre").value = ""; $("u-pass").value = ""; $("u-pass").placeholder = "mínimo 8 caracteres";
-    $("u-pass").required = true; $("u-pass").type = "password";
-    marcarCats([]);
-    $("u-err").textContent = ""; $("u-guardar").textContent = "Crear usuario"; $("u-cancelar-edicion").hidden = true;
-  }
-
-  function editarUsuario(u) {
-    editandoUsuarioId = u.id;
-    $("u-form-titulo").textContent = "Editando: " + u.usuario;
-    $("u-usuario").value = u.usuario; $("u-usuario").disabled = true;
-    $("u-nombre").value = u.nombre; $("u-pass").value = ""; $("u-pass").placeholder = "vacío = no cambiar";
-    $("u-pass").required = false;
-    marcarCats(u.categorias);
-    $("u-err").textContent = ""; $("u-guardar").textContent = "Guardar cambios"; $("u-cancelar-edicion").hidden = false;
+  // u = null → usuario nuevo; si no, se edita ese usuario
+  function formUsuario(u) {
+    editandoUsuarioId = u ? u.id : null;
+    $("u-form-titulo").textContent = u ? "Editar " + u.nombre : "Nuevo usuario";
+    $("u-usuario").value = u ? u.usuario : ""; $("u-usuario").disabled = !!u;
+    $("u-nombre").value = u ? u.nombre : "";
+    $("u-pass").value = ""; $("u-pass").type = "password"; $("u-pass").required = !u;
+    $("u-pass-lbl").textContent = u ? "Nueva contraseña (opcional)" : "Contraseña";
+    $("u-pass-ayuda").textContent = u
+      ? "Escribila solo si querés cambiarla (mínimo 8 caracteres). Si la dejás vacía, sigue la misma."
+      : "Mínimo 8 caracteres. Anotala para pasársela al área.";
+    $("u-todas").checked = u ? u.todas : false;
+    for (const cb of $("u-cats").querySelectorAll("input")) cb.checked = !!u && u.categorias.includes(cb.value);
+    actualizarTodas();
+    // Usuario nuevo: arranca con los permisos de siempre (cargar, cambiar estado y Excel)
+    const p = u ? u.permisos : { cargar: true, estado: true, editar: false, eliminar: false, excel: true };
+    for (const cb of $("u-permisos").querySelectorAll("input")) cb.checked = !!p[cb.value];
+    $("u-err").textContent = "";
+    $("u-guardar").textContent = u ? "Guardar cambios" : "Crear usuario";
+    $("u-vista-lista").hidden = true; $("u-vista-form").hidden = false;
+    $("u-vista-form").scrollTop = 0;
+    (u ? $("u-nombre") : $("u-usuario")).focus();
   }
 
   async function guardarUsuario(ev) {
     ev.preventDefault();
-    const cats = [...$("u-cats").querySelectorAll("input:checked")].map((c) => c.value);
-    const body = { nombre: $("u-nombre").value, password: $("u-pass").value, categorias: cats };
+    const permisos = Object.fromEntries([...$("u-permisos").querySelectorAll("input")].map((cb) => [cb.value, cb.checked]));
+    const body = {
+      nombre: $("u-nombre").value,
+      password: $("u-pass").value,
+      todas: $("u-todas").checked,
+      categorias: [...$("u-cats").querySelectorAll("input:checked")].map((c) => c.value),
+      permisos,
+    };
+    const b = $("u-guardar"), texto = b.textContent;
+    b.disabled = true;
     try {
-      const usuarioNuevo = $("u-usuario").value.trim().toLowerCase();
-      if (editandoUsuarioId) await enviar("/api/reclamos-usuarios/" + editandoUsuarioId, "PUT", body);
-      else await enviar("/api/reclamos-usuarios", "POST", { ...body, usuario: usuarioNuevo });
-      const clave = body.password;
       const eraEdicion = !!editandoUsuarioId;
-      nuevoUsuario(); await cargarUsuarios();
-      if (clave) mostrarCredenciales(eraEdicion ? "Contraseña actualizada" : "Usuario creado", usuarioNuevo, clave);
+      if (eraEdicion) await enviar("/api/reclamos-usuarios/" + editandoUsuarioId, "PUT", body);
+      else await enviar("/api/reclamos-usuarios", "POST", { ...body, usuario: $("u-usuario").value.trim().toLowerCase() });
+      verListaUsuarios();
+      await cargarUsuarios();
+      FelipeUI.avisar(eraEdicion
+        ? (body.password ? "Cambios guardados, con la contraseña nueva." : "Cambios guardados.")
+        : "Usuario creado.");
     } catch (e) { $("u-err").textContent = e.message; }
+    finally { b.disabled = false; b.textContent = texto; }
   }
 
   async function eliminarUsuario(u) {
@@ -1210,8 +1277,8 @@
       aceptar: "Sí, eliminar", peligro: true,
     });
     if (!ok) return;
-    try { await enviar("/api/reclamos-usuarios/" + u.id, "DELETE"); nuevoUsuario(); await cargarUsuarios(); }
-    catch (e) { $("u-err").textContent = e.message; }
+    try { await enviar("/api/reclamos-usuarios/" + u.id, "DELETE"); await cargarUsuarios(); FelipeUI.avisar("Usuario eliminado."); }
+    catch (e) { $("u-err-lista").textContent = e.message; }
   }
 
   // ══ Compartir el reclamo como imagen ══════════════════════════
@@ -1227,14 +1294,14 @@
     "Resuelto": ["#b6f2c0", "#002109", "#1e7a36"], "Rechazado": ["#e2e2e9", "#191c20", "#74777f"],
   };
   const fuente = (peso, tam) => `${peso} ${tam}px Roboto, system-ui, -apple-system, "Segoe UI", sans-serif`;
-  let logoImg = null;
-  function cargarLogo() {
-    if (logoImg) return Promise.resolve(logoImg);
+  const imagenes = {};
+  function cargarImagen(archivo) {
+    if (imagenes[archivo]) return Promise.resolve(imagenes[archivo]);
     return new Promise((ok) => {
       const i = new Image();
-      i.onload = () => { logoImg = i; ok(i); };
+      i.onload = () => { imagenes[archivo] = i; ok(i); };
       i.onerror = () => ok(null);
-      i.src = BASE + "assets/logo-valle-viejo.png";
+      i.src = BASE + "assets/" + archivo;
     });
   }
 
@@ -1277,17 +1344,22 @@
 
   // Dibuja el reclamo completo y devuelve la altura total que ocupa.
   // Se llama dos veces: la primera solo para medir, la segunda en el lienzo del tamaño justo.
-  function dibujarReclamo(x, r, logo) {
+  function dibujarReclamo(x, r, logo, felipe) {
     const W = 1080, P = 64, AN = W - P * 2;
     x.fillStyle = PALETA.fondo; x.fillRect(0, 0, W, x.canvas.height);
 
-    // Encabezado blanco con el logo de la Municipalidad
+    // Encabezado blanco: logo de la Municipalidad a la izquierda y "Felipe" a la derecha
     x.fillStyle = PALETA.blanco; x.fillRect(0, 0, W, 168);
     if (logo) { const h = 84; x.drawImage(logo, P, 42, logo.width * h / logo.height, h); }
-    x.textAlign = "right"; x.textBaseline = "middle";
-    x.font = fuente(500, 28); x.fillStyle = PALETA.texto; x.fillText("Panel de Reclamos", W - P, 68);
-    x.font = fuente(400, 24); x.fillStyle = PALETA.textoSec; x.fillText("Municipalidad de Valle Viejo", W - P, 104);
-    x.textAlign = "left";
+    if (felipe) {
+      // Insignia con el degradé azul de la presentación y la palabra "Felipe" en verde lima
+      const fh = 60, fw = felipe.width * fh / felipe.height, bw = fw + 64, bh = 104;
+      const bx = W - P - bw, by = (168 - bh) / 2;
+      const g = x.createLinearGradient(bx, by, bx + bw, by + bh);
+      g.addColorStop(0, "#0a8fd2"); g.addColorStop(0.5, "#0b6aa2"); g.addColorStop(1, "#064467");
+      rect(x, bx, by, bw, bh, 28, g);
+      x.drawImage(felipe, bx + 32, by + (bh - fh) / 2 + 2, fw, fh);
+    }
 
     // Banda azul: número, fecha y estado
     let y = 168;
@@ -1353,26 +1425,26 @@
     for (const s of seg) y = bloque(x, s, P, y, AN, { tam: 26, alto: 38, color: PALETA.textoSec }) + 8;
     if (seg.length) y += 16;
 
-    // Pie: quién lo compartió y cuándo
+    // Pie: cuándo se compartió
     x.fillStyle = PALETA.borde; x.fillRect(P, y, AN, 2);
     y += 28;
     const ahora = new Date();
     const hoy = String(ahora.getDate()).padStart(2, "0") + "/" + String(ahora.getMonth() + 1).padStart(2, "0") + "/" + ahora.getFullYear() +
       " " + String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
-    y = bloque(x, "Compartido por " + (sesion ? sesion.nombre : "el panel") + " el " + hoy + " hs", P, y, AN, { tam: 24, alto: 34, color: PALETA.textoSec });
-    y = bloque(x, "Felipe · Panel de Reclamos de la Municipalidad de Valle Viejo", P, y, AN, { tam: 24, alto: 34, color: PALETA.textoSec });
+    y = bloque(x, "Compartido el " + hoy + " hs", P, y, AN, { tam: 24, alto: 34, color: PALETA.textoSec });
+    y = bloque(x, "Reclamo gestionado por Felipe Asistente Virtual", P, y, AN, { tam: 24, alto: 34, color: PALETA.textoSec });
     return y + P;
   }
 
   async function crearImagenReclamo(r) {
     try { await Promise.all([fuente(400, 34), fuente(500, 34), fuente(700, 76)].map((f) => document.fonts.load(f))); } catch (e) {}
-    const logo = await cargarLogo();
+    const [logo, felipe] = await Promise.all([cargarImagen("logo-valle-viejo.png"), cargarImagen("felipe-wordmark.svg")]);
     const medir = document.createElement("canvas");
     medir.width = 1080; medir.height = 1;
-    const alto = Math.ceil(dibujarReclamo(medir.getContext("2d"), r, logo));
+    const alto = Math.ceil(dibujarReclamo(medir.getContext("2d"), r, logo, felipe));
     const c = document.createElement("canvas");
     c.width = 1080; c.height = alto;
-    dibujarReclamo(c.getContext("2d"), r, logo);
+    dibujarReclamo(c.getContext("2d"), r, logo, felipe);
     return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("sin imagen"))), "image/png"));
   }
 

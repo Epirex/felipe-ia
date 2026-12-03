@@ -106,6 +106,16 @@ db.exec(`
   );
 `);
 
+// Migración (diciembre 2026): permisos por usuario.
+// - todas = 1: ve todas las categorías, incluidas las que se agreguen en el futuro.
+// - permisos: JSON con las acciones permitidas. NULL = los permisos de siempre (PERMISOS_AREA_DEFECTO),
+//   así los usuarios ya creados siguen pudiendo hacer exactamente lo mismo que antes.
+{
+  const cols = db.prepare("PRAGMA table_info(usuarios_reclamos)").all().map((c) => c.name);
+  if (!cols.includes("todas")) db.exec("ALTER TABLE usuarios_reclamos ADD COLUMN todas INTEGER NOT NULL DEFAULT 0");
+  if (!cols.includes("permisos")) db.exec("ALTER TABLE usuarios_reclamos ADD COLUMN permisos TEXT");
+}
+
 // Migración: categorías renombradas o unificadas (diciembre 2026). Cambia el nombre en los reclamos ya
 // cargados y en los permisos de cada usuario de área, para que cada área siga viendo lo mismo.
 // El nombre viejo de cada reclamo queda guardado en "categoria_anterior" (no se pierde, p. ej., qué era
@@ -541,17 +551,35 @@ function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
 
-function limpiarUsuario(u) {
-  if (!u) return null;
-  return { id: u.id, usuario: u.usuario, nombre: u.nombre, categorias: JSON.parse(u.categorias || "[]"), creado: u.creado };
+// Acciones que se le pueden permitir a un usuario de área (el administrador las tiene todas)
+const PERMISOS_AREA_DEFECTO = { cargar: true, estado: true, editar: false, eliminar: false, excel: true };
+
+// Deja solo las acciones conocidas y como true/false
+function normalizarPermisos(p) {
+  const out = {};
+  for (const k of Object.keys(PERMISOS_AREA_DEFECTO)) {
+    out[k] = p && typeof p[k] === "boolean" ? p[k] : PERMISOS_AREA_DEFECTO[k];
+  }
+  return out;
 }
 
-function crearUsuarioReclamos({ usuario, nombre, password, categorias }) {
+function limpiarUsuario(u) {
+  if (!u) return null;
+  let permisos = null;
+  try { permisos = JSON.parse(u.permisos || "null"); } catch { permisos = null; }
+  return {
+    id: u.id, usuario: u.usuario, nombre: u.nombre, categorias: JSON.parse(u.categorias || "[]"),
+    todas: Boolean(u.todas), permisos: normalizarPermisos(permisos), creado: u.creado,
+  };
+}
+
+function crearUsuarioReclamos({ usuario, nombre, password, categorias, todas, permisos }) {
   const salt = crypto.randomBytes(16).toString("hex");
   db.prepare(`
-    INSERT INTO usuarios_reclamos (usuario, nombre, pass_hash, pass_salt, categorias)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(usuario, nombre, hashPassword(password, salt), salt, JSON.stringify(categorias || []));
+    INSERT INTO usuarios_reclamos (usuario, nombre, pass_hash, pass_salt, categorias, todas, permisos)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(usuario, nombre, hashPassword(password, salt), salt, JSON.stringify(categorias || []),
+    todas ? 1 : 0, JSON.stringify(normalizarPermisos(permisos)));
 }
 
 function listarUsuariosReclamos() {
@@ -563,9 +591,9 @@ function getUsuarioReclamos(usuario) {
 }
 
 // `password` es opcional: si viene, se resetea la contraseña.
-function actualizarUsuarioReclamos(id, { nombre, categorias, password }) {
-  let ok = db.prepare("UPDATE usuarios_reclamos SET nombre = ?, categorias = ? WHERE id = ?")
-    .run(nombre, JSON.stringify(categorias || []), id).changes > 0;
+function actualizarUsuarioReclamos(id, { nombre, categorias, todas, permisos, password }) {
+  let ok = db.prepare("UPDATE usuarios_reclamos SET nombre = ?, categorias = ?, todas = ?, permisos = ? WHERE id = ?")
+    .run(nombre, JSON.stringify(categorias || []), todas ? 1 : 0, JSON.stringify(normalizarPermisos(permisos)), id).changes > 0;
   if (ok && password) {
     const salt = crypto.randomBytes(16).toString("hex");
     db.prepare("UPDATE usuarios_reclamos SET pass_hash = ?, pass_salt = ? WHERE id = ?")
@@ -612,6 +640,7 @@ module.exports = {
   getReclamoPorNumero,
   registrarConsultaReclamo,
   cambiarEstadoReclamo,
+  PERMISOS_AREA_DEFECTO,
   crearUsuarioReclamos,
   listarUsuariosReclamos,
   getUsuarioReclamos,
