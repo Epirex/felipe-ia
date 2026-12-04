@@ -234,18 +234,24 @@ const faqs = [
   },
   {
     palabras_clave: ["medio ambiente", "ambiente", "ecologia", "reciclaje", "poda", "quema", "agua servida", "8"],
-    respuesta:
-      "🌿 *DIRECCIÓN DE MEDIO AMBIENTE*\n" +
-      "Ponemos a tu disposición nuestro número de WhatsApp para recibir:\n\n" +
-      "🚨 *RECLAMOS Y DENUNCIAS*\n" +
-      "• Podas ✂️\n" +
-      "• Agua servida 💧\n" +
-      "• Quemas 🔥\n" +
-      "• Y otros delitos ambientales 🍃\n\n" +
-      "📲 Escribinos al: 3834402116\n\n" +
-      "🕒 *Horario de atención:*\n" +
-      "• Mañana: 7:00 a 13:00 hs\n" +
-      "• Tarde: 14:00 a 20:00 hs",
+    respuesta: {
+      tipo: "imagenes",
+      texto:
+        "🌿 *DIRECCIÓN DE MEDIO AMBIENTE*\n" +
+        "Ponemos a tu disposición nuestro número de WhatsApp para recibir:\n\n" +
+        "🚨 *RECLAMOS Y DENUNCIAS*\n" +
+        "• Podas ✂️\n" +
+        "• Agua servida 💧\n" +
+        "• Quemas 🔥\n" +
+        "• Y otros delitos ambientales 🍃\n\n" +
+        "📲 Escribinos al: 3834402116\n\n" +
+        "🕒 *Horario de atención:*\n" +
+        "• Mañana: 7:00 a 13:00 hs\n" +
+        "• Tarde: 14:00 a 20:00 hs\n\n" +
+        "♻️ Te comparto también el cronograma de recolección de residuos 👇",
+      // Folleto de recolección: tapa primero, después los horarios por zona
+      archivos: ["recoleccion1.jpg", "recoleccion2.jpg"],
+    },
   },
   {
     // Abre el submenú de turismo
