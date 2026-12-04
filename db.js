@@ -524,12 +524,16 @@ function actualizarReclamo(id, { nombre, dni, domicilio, categoria, detalle, tel
 }
 
 // Cambia estado y comentario (lo que ve el ciudadano). `por` = quién lo hizo.
-function cambiarEstadoReclamo(id, { estado, respuesta, por }) {
+// `categoria` (opcional): si viene, también recategoriza el reclamo (p. ej. para derivarlo a otra área).
+function cambiarEstadoReclamo(id, { estado, respuesta, por, categoria = null }) {
   const r = db.prepare(`
     UPDATE reclamos
-    SET estado = ?, respuesta = ?, estado_fecha = datetime('now', 'localtime'), estado_por = ?
-    WHERE id = ?
-  `).run(estado, respuesta || null, por || null, id);
+    SET estado = @estado, respuesta = @respuesta, estado_fecha = datetime('now', 'localtime'), estado_por = @por,
+        -- Igual que en actualizarReclamo: si cambia la categoría, el nombre previo a la migración ya no aplica
+        categoria_anterior = CASE WHEN @cat IS NULL OR categoria = @cat THEN categoria_anterior ELSE NULL END,
+        categoria = COALESCE(@cat, categoria)
+    WHERE id = @id
+  `).run({ estado, respuesta: respuesta || null, por: por || null, cat: categoria || null, id });
   return r.changes > 0;
 }
 

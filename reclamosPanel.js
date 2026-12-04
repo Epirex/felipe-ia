@@ -285,7 +285,9 @@ function crearRouterReclamos(getAdmin) {
       const id = Number(req.params.id);
       const estado = req.body?.estado;
       const respuesta = typeof req.body?.respuesta === "string" ? req.body.respuesta.trim().slice(0, 500) : "";
-      if (!Number.isInteger(id) || !ESTADOS.includes(estado)) {
+      // Categoría opcional: cualquier área puede derivar el reclamo a otra categoría (aunque no sea suya)
+      const categoria = typeof req.body?.categoria === "string" && req.body.categoria ? req.body.categoria : null;
+      if (!Number.isInteger(id) || !ESTADOS.includes(estado) || (categoria && !CATEGORIAS.includes(categoria))) {
         return res.status(400).json({ error: "Datos inválidos." });
       }
       const r = getReclamoPorId(id);
@@ -293,8 +295,9 @@ function crearRouterReclamos(getAdmin) {
       if (!r || (req.sesion.rol !== "admin" && !req.sesion.categorias.includes(r.categoria))) {
         return res.status(404).json({ error: "Reclamo no encontrado." });
       }
-      cambiarEstadoReclamo(id, { estado, respuesta, por: req.sesion.nombre });
-      res.json({ ok: true });
+      const derivado = categoria && categoria !== r.categoria;
+      cambiarEstadoReclamo(id, { estado, respuesta, por: req.sesion.nombre, categoria: derivado ? categoria : null });
+      res.json({ ok: true, derivado: Boolean(derivado) });
     } catch (err) {
       res.status(500).json({ error: err.message });
     }

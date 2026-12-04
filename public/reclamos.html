@@ -623,6 +623,8 @@
       <legend>Estado del reclamo</legend>
       <div class="estados" id="s-estados"></div>
     </fieldset>
+    <label>Categoría <select class="f" id="s-categoria" onchange="avisoDerivar()"></select></label>
+    <p class="info" id="s-derivar" hidden></p>
     <label>Comentario para el vecino (opcional)
       <textarea class="f" id="s-respuesta" maxlength="500" placeholder="Ejemplo: La cuadrilla pasa el jueves por la zona."></textarea>
     </label>
@@ -910,6 +912,9 @@
     const ec = $("e-categoria");
     // Un área que puede editar solo mueve reclamos entre sus propias categorías
     if (!ec.options.length) for (const c of (esAdmin() ? categorias : sesion.categorias)) ec.add(new Option(c, c));
+    // Al cambiar el estado, cualquier usuario puede derivar el reclamo a otra categoría (aunque no sea de su área)
+    const sc = $("s-categoria");
+    if (!sc.options.length) for (const c of categorias) sc.add(new Option(c, c));
     const se = $("s-estados");
     if (!se.children.length) for (const e of estados) {
       const inp = el("input", { type: "radio", name: "s-estado", value: e });
@@ -1261,6 +1266,7 @@
     $("s-titulo").textContent = "Estado del reclamo N° " + r.numero;
     for (const inp of document.querySelectorAll('input[name="s-estado"]')) inp.checked = inp.value === r.estado;
     $("s-respuesta").value = r.respuesta || "";
+    $("s-categoria").value = r.categoria; $("s-categoria").dataset.original = r.categoria; avisoDerivar();
     $("s-ultimo").textContent = r.estado_fecha ? `Último cambio: ${r.estado_fecha}${r.estado_por ? " — " + r.estado_por : ""}` : "";
     $("s-err").textContent = "";
     $("dlg-estado").showModal();
@@ -1269,9 +1275,24 @@
   async function guardarEstado(ev) {
     ev.preventDefault();
     try {
-      await enviar("/api/reclamos/" + estadoId + "/estado", "PATCH", { estado: (document.querySelector('input[name="s-estado"]:checked') || {}).value, respuesta: $("s-respuesta").value });
+      await enviar("/api/reclamos/" + estadoId + "/estado", "PATCH", {
+        estado: (document.querySelector('input[name="s-estado"]:checked') || {}).value,
+        respuesta: $("s-respuesta").value,
+        categoria: $("s-categoria").value,
+      });
       $("dlg-estado").close(); cargar();
     } catch (e) { $("s-err").textContent = e.message; }
+  }
+
+  // Avisa cuando la categoría elegida es de otra área: al guardar, el reclamo deja de verse acá
+  function avisoDerivar() {
+    const sc = $("s-categoria"), av = $("s-derivar");
+    const cambia = sc.value !== sc.dataset.original;
+    const sale = cambia && !esAdmin() && !(sesion.categorias || []).includes(sc.value);
+    av.hidden = !cambia;
+    av.textContent = sale
+      ? `El reclamo pasa a «${sc.value}», que no es de tu área: al guardar, deja de aparecer en tu lista.`
+      : cambia ? `El reclamo pasa de «${sc.dataset.original}» a «${sc.value}».` : "";
   }
 
   // ── Editar (admin) ──
