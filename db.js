@@ -662,6 +662,111 @@ function listarSuscripcionesAvisos() {
   return db.prepare("SELECT endpoint, p256dh, auth, usuario, rol FROM avisos_suscripciones").all();
 }
 
+// ── Estados: publicaciones del Instagram del municipio para subir a los estados de WhatsApp ──
+// Felipe NO publica nada: solo baja el material y lo deja listo en el panel para compartirlo a mano.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS estados_publicaciones (
+    id           TEXT PRIMARY KEY,              -- id de la publicación en Instagram
+    tipo         TEXT NOT NULL,                 -- IMAGE | VIDEO | CAROUSEL_ALBUM
+    producto     TEXT,                          -- FEED | REELS
+    fecha        TEXT NOT NULL,                 -- fecha de publicación en Instagram (ISO)
+    enlace       TEXT,                          -- enlace a la publicación
+    texto        TEXT,                          -- descripción (caption)
+    fuentes      TEXT,                          -- JSON con los enlaces de descarga (vencen a los días)
+    estado       TEXT NOT NULL DEFAULT 'nueva', -- nueva | publicada | descartada
+    estado_fecha TEXT,
+    descarga     TEXT NOT NULL DEFAULT 'pendiente', -- pendiente | lista | error
+    error        TEXT,
+    intentos     INTEGER NOT NULL DEFAULT 0,
+    creado       TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_estados_fecha ON estados_publicaciones(fecha);
+  CREATE TABLE IF NOT EXISTS estados_archivos (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    publicacion_id TEXT NOT NULL,
+    orden          INTEGER NOT NULL,
+    tipo           TEXT NOT NULL,   -- imagen | video
+    archivo        TEXT NOT NULL,   -- nombre dentro de la carpeta de estados
+    miniatura      TEXT,            -- imagen de vista previa (para los videos)
+    tamano         INTEGER,
+    duracion       REAL
+  );
+  CREATE INDEX IF NOT EXISTS idx_estados_archivos_pub ON estados_archivos(publicacion_id);
+`);
+
+const ESTADOS_PUBLICACION = ["nueva", "publicada", "descartada"];
+
+// Devuelve true si la publicación es nueva (no estaba guardada)
+function guardarPublicacionEstado({ id, tipo, producto, fecha, enlace, texto, fuentes }) {
+  const r = db.prepare(`
+    INSERT INTO estados_publicaciones (id, tipo, producto, fecha, enlace, texto, fuentes)
+    VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
+  `).run(id, tipo, producto || null, fecha, enlace || null, texto || null, JSON.stringify(fuentes || []));
+  if (r.changes) return true;
+  // Ya existía: si todavía no se pudo descargar, se renuevan los enlaces (los de Instagram vencen)
+  db.prepare("UPDATE estados_publicaciones SET fuentes = ? WHERE id = ? AND descarga != 'lista'").run(JSON.stringify(fuentes || []), id);
+  return false;
+}
+function publicacionesEstadoPendientes(maxIntentos = 3) {
+  return db.prepare(`
+    SELECT * FROM estados_publicaciones
+    WHERE descarga = 'pendiente' OR (descarga = 'error' AND intentos < ?)
+    ORDER BY fecha DESC
+  `).all(maxIntentos).map((p) => ({ ...p, fuentes: JSON.parse(p.fuentes || "[]") }));
+}
+function marcarDescargaEstado(id, { descarga, error = null }) {
+  db.prepare(`
+    UPDATE estados_publicaciones
+    SET descarga = ?, error = ?, intentos = intentos + CASE WHEN ? = 'error' THEN 1 ELSE 0 END
+    WHERE id = ?
+  `).run(descarga, error, descarga, id);
+}
+function guardarArchivosEstado(publicacionId, archivos) {
+  db.prepare("DELETE FROM estados_archivos WHERE publicacion_id = ?").run(publicacionId);
+  const ins = db.prepare(`
+    INSERT INTO estados_archivos (publicacion_id, orden, tipo, archivo, miniatura, tamano, duracion)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  archivos.forEach((a, i) => ins.run(publicacionId, i, a.tipo, a.archivo, a.miniatura || null, a.tamano || null, a.duracion || null));
+}
+function getPublicacionesEstado(limite = 200) {
+  const pubs = db.prepare(`
+    SELECT id, tipo, producto, fecha, enlace, texto, estado, estado_fecha, descarga, error, intentos
+    FROM estados_publicaciones ORDER BY fecha DESC LIMIT ?
+  `).all(limite);
+  const archivos = db.prepare("SELECT id, publicacion_id, orden, tipo, miniatura, tamano, duracion FROM estados_archivos ORDER BY orden").all();
+  const porPub = new Map();
+  for (const a of archivos) {
+    if (!porPub.has(a.publicacion_id)) porPub.set(a.publicacion_id, []);
+    porPub.get(a.publicacion_id).push({ id: a.id, orden: a.orden, tipo: a.tipo, conMiniatura: Boolean(a.miniatura), tamano: a.tamano, duracion: a.duracion });
+  }
+  return pubs.map((p) => ({ ...p, archivos: porPub.get(p.id) || [] }));
+}
+function getArchivoEstado(id) {
+  return db.prepare("SELECT * FROM estados_archivos WHERE id = ?").get(id) || null;
+}
+function cambiarEstadoPublicacion(id, estado) {
+  return db.prepare("UPDATE estados_publicaciones SET estado = ?, estado_fecha = datetime('now', 'localtime') WHERE id = ?").run(estado, id).changes > 0;
+}
+function reintentarDescargaEstado(id) {
+  return db.prepare("UPDATE estados_publicaciones SET descarga = 'pendiente', error = NULL, intentos = 0 WHERE id = ?").run(id).changes > 0;
+}
+// Publicaciones más viejas que la fecha dada (para liberar espacio): devuelve sus archivos y las borra
+function borrarPublicacionesEstadoAntesDe(fechaIso) {
+  const viejas = db.prepare("SELECT id FROM estados_publicaciones WHERE fecha < ?").all(fechaIso).map((p) => p.id);
+  if (!viejas.length) return [];
+  const archivos = [];
+  for (const id of viejas) {
+    for (const a of db.prepare("SELECT archivo, miniatura FROM estados_archivos WHERE publicacion_id = ?").all(id)) {
+      archivos.push(a.archivo);
+      if (a.miniatura) archivos.push(a.miniatura);
+    }
+    db.prepare("DELETE FROM estados_archivos WHERE publicacion_id = ?").run(id);
+    db.prepare("DELETE FROM estados_publicaciones WHERE id = ?").run(id);
+  }
+  return archivos;
+}
+
 // ── Backup consistente (VACUUM INTO) ──────────────────────────
 // Genera una copia íntegra de la base aunque el bot esté escribiendo. Falla si el destino ya existe.
 function respaldarA(destino) {
@@ -671,6 +776,16 @@ function respaldarA(destino) {
 
 module.exports = {
   DB_DIR,
+  ESTADOS_PUBLICACION,
+  guardarPublicacionEstado,
+  publicacionesEstadoPendientes,
+  marcarDescargaEstado,
+  guardarArchivosEstado,
+  getPublicacionesEstado,
+  getArchivoEstado,
+  cambiarEstadoPublicacion,
+  reintentarDescargaEstado,
+  borrarPublicacionesEstadoAntesDe,
   registrarAlertaSaludMental,
   getAlertasSaludMental,
   atenderAlertaSaludMental,

@@ -24,7 +24,13 @@ const {
   getAlertasViolenciaGenero,
   atenderAlertaViolenciaGenero,
   reabrirAlertaViolenciaGenero,
+  ESTADOS_PUBLICACION,
+  getPublicacionesEstado,
+  getArchivoEstado,
+  cambiarEstadoPublicacion,
+  reintentarDescargaEstado,
 } = require("./db");
+const estados = require("./estados");
 const { crearRouterReclamos } = require("./reclamosPanel");
 const botState = require("./state");
 const clima    = require("./clima");
@@ -436,6 +442,78 @@ app.get("/api/backup/descargar", async (req, res) => {
   }
 });
 
+// ── Estados: material del Instagram del municipio para los estados de WhatsApp ──
+app.get("/estados", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "public", "estados.html"));
+});
+
+app.get("/api/estados", (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ resumen: estados.resumen(), publicaciones: getPublicacionesEstado(200) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+let ultimaRevisionManual = 0;
+app.post("/api/estados/revisar", async (req, res) => {
+  if (Date.now() - ultimaRevisionManual < 30 * 1000) {
+    return res.status(429).json({ error: "Recién se revisó. Esperá unos segundos y probá de nuevo." });
+  }
+  ultimaRevisionManual = Date.now();
+  try {
+    const r = await estados.revisar();
+    if (r.sinConfigurar) return res.status(400).json({ error: "Primero cargá el token en «Conexión con Instagram»." });
+    res.json({ ok: true, nuevas: r.nuevas || 0 });
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+app.post("/api/estados/config", async (req, res) => {
+  try {
+    const tk = typeof req.body?.token === "string" ? req.body.token : "";
+    const cuenta = typeof req.body?.cuenta === "string" ? req.body.cuenta : "";
+    const r = await estados.configurarToken(tk, cuenta || undefined);
+    res.json({ ok: true, ...r });
+  } catch (err) {
+    res.status(err instanceof estados.ErrorMeta ? 400 : 500).json({ error: err.message });
+  }
+});
+
+app.patch("/api/estados/:id", (req, res) => {
+  const id = String(req.params.id);
+  const estado = req.body?.estado;
+  if (!/^\d{5,30}$/.test(id) || !ESTADOS_PUBLICACION.includes(estado)) return res.status(400).json({ error: "Datos inválidos." });
+  if (!cambiarEstadoPublicacion(id, estado)) return res.status(404).json({ error: "Publicación no encontrada." });
+  res.json({ ok: true });
+});
+
+app.post("/api/estados/:id/reintentar", (req, res) => {
+  const id = String(req.params.id);
+  if (!/^\d{5,30}$/.test(id)) return res.status(400).json({ error: "Datos inválidos." });
+  if (!reintentarDescargaEstado(id)) return res.status(404).json({ error: "Publicación no encontrada." });
+  estados.procesarPendientes().catch(() => {});
+  res.json({ ok: true });
+});
+
+// Archivo listo (imagen o video). ?mini=1 → vista previa. ?descargar=1 → se baja con nombre prolijo.
+app.get("/api/estados/archivo/:id", (req, res) => {
+  const a = getArchivoEstado(Number(req.params.id));
+  if (!a) return res.status(404).end();
+  const nombre = req.query.mini ? a.miniatura : a.archivo;
+  const ruta = estados.rutaArchivo(nombre);
+  if (!ruta) return res.status(404).end();
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  if (req.query.descargar) {
+    const ext = path.extname(a.archivo);
+    return res.download(ruta, `valle-viejo-${a.publicacion_id}-${a.orden + 1}${ext}`);
+  }
+  res.sendFile(ruta);
+});
+
 // ── Arrancar servidor ─────────────────────────────────────────
 function iniciarPanel(logger) {
   if (!ADMIN_USER || !ADMIN_PASS) {
@@ -454,6 +532,7 @@ function iniciarPanel(logger) {
   app.listen(PORT, () => {
     logger.info(`🌐 Panel disponible en http://localhost:${PORT}`);
   });
+  estados.iniciarEstados(logger);
 }
 
 module.exports = { iniciarPanel };

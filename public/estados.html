@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felipe — Estados</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="/assets/felipe-m3.css">
+  <script>try{var t=localStorage.getItem("felipe_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <style>
+    .page { max-width: var(--page-max); margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+    @media (max-width: 680px) { .page { padding: 16px 16px 48px; gap: 16px; } }
+
+    /* ── Menú lateral (igual al del panel) ── */
+    .shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+    .nav {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px; padding: 20px 12px 16px;
+      background: var(--md-sys-color-surface-container);
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .nav-marca { display: flex; align-items: center; gap: 12px; padding: 0 8px 12px; }
+    .nav-titulo { font-size: 22px; line-height: 28px; font-weight: 500; }
+    .nav-sub { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .nav-lista { display: flex; flex-direction: column; gap: 4px; }
+    .nav-grupo { margin: 20px 16px 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    .nav-pie { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px;
+      border: 0; border-radius: var(--md-sys-shape-full); background: transparent;
+      color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: 16px; font-weight: 500;
+      text-align: left; text-decoration: none; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--md-sys-color-surface-container-high); }
+    .nav-item[aria-current="page"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .nav-item:focus-visible { outline-offset: -3px; }
+    .topbar { display: none; }
+    .scrim { display: none; }
+    @media (max-width: 1023px) {
+      .shell { display: block; }
+      .topbar {
+        display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20;
+        min-height: 64px; padding: 8px 12px;
+        background: var(--md-sys-color-surface-container); border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .topbar-titulo { font-size: 22px; font-weight: 500; }
+      .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .4); }
+      .scrim[hidden] { display: none; }
+      .nav {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; width: min(300px, 86vw); height: auto;
+        border-right: 0; box-shadow: var(--md-sys-elevation-shadow-3);
+        transform: translateX(-100%); visibility: hidden;
+        transition: transform 250ms var(--md-sys-motion-easing), visibility 0s linear 250ms;
+      }
+      .nav.abierto { transform: none; visibility: visible; transition: transform 250ms var(--md-sys-motion-easing), visibility 0s; }
+    }
+
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 16px; flex-wrap: wrap; }
+    .page-title { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0; }
+    .head-acc { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+    .spin { animation: girar .8s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    /* ── Conexión con Instagram ── */
+    .conexion > summary { list-style: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 48px; cursor: pointer; }
+    .conexion > summary::-webkit-details-marker { display: none; }
+    .conexion > summary .flecha { margin-left: auto; transition: transform 200ms; }
+    .conexion[open] > summary .flecha { transform: rotate(180deg); }
+    .conexion-datos { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
+    .form-token { display: grid; gap: 16px; margin-top: 16px; }
+    .form-token textarea.f { min-height: 96px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+    .form-token .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+    @media (max-width: 560px) { .form-token .fila { grid-template-columns: 1fr; } }
+    .pasos-token { margin-top: 12px; }
+    .pasos-token li { font-size: 15px; line-height: 22px; }
+    .aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--md-sys-shape-medium);
+      background: var(--md-sys-color-warning-container); color: var(--md-sys-color-on-warning-container); font-size: 15px; line-height: 22px; }
+
+    /* ── Filtros ── */
+    .seg { display: inline-flex; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-full); overflow: hidden; max-width: 100%; }
+    .seg-btn { position: relative; min-height: 44px; padding: 0 18px; border: 0; background: transparent;
+      color: var(--md-sys-color-on-surface); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--md-sys-color-outline); }
+    .seg-btn[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .seg-btn:focus-visible { outline-offset: -3px; }
+    .seg-wrap { overflow-x: auto; }
+    @media (max-width: 480px) { .seg-btn { padding: 0 12px; font-size: 14px; } }
+
+    /* ── Tarjetas de publicaciones ── */
+    .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: start; }
+    @media (max-width: 680px) { .grilla { grid-template-columns: 1fr; gap: 16px; } }
+    .pub { background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-large); overflow: hidden; display: flex; flex-direction: column; }
+    .pub.publicada, .pub.descartada { opacity: .8; }
+    .medios { display: grid; gap: 2px; background: var(--md-sys-color-surface-container-highest); }
+    .medios.n2, .medios.n4 { grid-template-columns: 1fr 1fr; }
+    .medios.n3, .medios.nmas { grid-template-columns: 1fr 1fr 1fr; }
+    .medio { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; background: #000; aspect-ratio: 4 / 5; overflow: hidden; }
+    .medios.n1 .medio { aspect-ratio: 4 / 5; }
+    .medios:not(.n1) .medio { aspect-ratio: 1; }
+    .medio img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .medio .play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+    .medio .play .material-symbols-outlined { font-size: 56px; filter: drop-shadow(0 1px 4px rgba(0,0,0,.6)); }
+    .medios:not(.n1) .medio .play .material-symbols-outlined { font-size: 36px; }
+    .medio .dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: var(--md-sys-shape-full);
+      background: rgba(0,0,0,.7); color: #fff; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .medio .mas { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; font-size: 22px; font-weight: 500; }
+    .preparando { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 220px; padding: 24px;
+      text-align: center; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant); font-size: 15px; }
+    .preparando .material-symbols-outlined { font-size: 36px; }
+    .preparando.error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+    .pub-cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .pub-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
+    .pub-meta .etiqueta { min-height: 28px; }
+    .texto { font-size: 15px; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .texto.entero { -webkit-line-clamp: unset; display: block; }
+    .ver-mas { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--md-sys-color-primary); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .pub-acc { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pub-acc .btn-filled { flex: 1 1 auto; }
+    .pub-acc .menu-list { left: auto; right: 0; bottom: calc(100% + 4px); top: auto; }
+
+    .vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 16px; text-align: center; color: var(--md-sys-color-on-surface-variant); }
+    .vacio .material-symbols-outlined { font-size: 40px; }
+
+    /* ── Visor (ver en grande una imagen o video) ── */
+    dialog.visor { width: min(560px, calc(100vw - 24px)); background: var(--md-sys-color-surface-container-high); }
+    .visor-cuerpo { display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+    .visor-media { background: #000; display: grid; place-items: center; min-height: 200px; }
+    .visor-media img, .visor-media video { max-width: 100%; max-height: calc(100vh - 180px); display: block; }
+    .visor-pie { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; padding: 12px 16px; }
+    .visor-pie .cuenta { margin-right: auto; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
+  </style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<div class="shell">
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="nav-abrir" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu-lateral">
+      <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+    </button>
+    <span class="topbar-titulo">Estados</span>
+  </header>
+  <div class="scrim" id="nav-scrim" hidden></div>
+
+  <aside class="nav" id="menu-lateral" aria-label="Menú principal">
+    <div class="nav-marca">
+      <div class="brand-logo"><span class="material-symbols-outlined" aria-hidden="true">forum</span></div>
+      <div class="brand-txt">
+        <p class="nav-titulo">Felipe</p>
+        <p class="nav-sub">Consultas de vecinos · Valle Viejo</p>
+      </div>
+    </div>
+
+    <nav class="nav-lista" aria-label="Secciones">
+      <a class="nav-item" href="/"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Resumen</a>
+      <a class="nav-item" href="/reclamos" title="Ver los reclamos cargados"><span class="material-symbols-outlined" aria-hidden="true">campaign</span> Reclamos</a>
+      <a class="nav-item" href="/estados" aria-current="page" title="Material del Instagram del municipio para subir a los estados de WhatsApp"><span class="material-symbols-outlined" aria-hidden="true">amp_stories</span> Estados</a>
+    </nav>
+
+    <p class="nav-grupo">Herramientas</p>
+    <div class="nav-lista">
+      <a class="nav-item" href="/api/export/csv" title="Descargar el historial de consultas para abrirlo en Excel"><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar historial</a>
+      <a class="nav-item" href="/api/backup/descargar" title="Descargar una copia de seguridad completa de la base de datos"><span class="material-symbols-outlined" aria-hidden="true">backup</span> Copia de seguridad</a>
+    </div>
+
+    <div class="nav-pie">
+      <button type="button" class="nav-item" data-alternar-tema>
+        <span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span>
+      </button>
+      <form method="POST" action="/logout" style="margin:0">
+        <button type="submit" class="nav-item" title="Cerrar sesión"><span class="material-symbols-outlined" aria-hidden="true">logout</span> Salir</button>
+      </form>
+    </div>
+  </aside>
+
+<main id="contenido" class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Estados</h1>
+      <p class="s-sub" id="subtitulo">Lo que publica el municipio en Instagram, listo para subir a los estados de WhatsApp.</p>
+    </div>
+    <div class="head-acc">
+      <p class="s-sub" id="revisado"></p>
+      <button type="button" class="btn btn-tonal con-icono" id="btn-revisar" title="Buscar publicaciones nuevas en Instagram ahora">
+        <span class="material-symbols-outlined" id="ic-revisar" aria-hidden="true">refresh</span> Buscar nuevas
+      </button>
+    </div>
+  </div>
+
+  <div id="aviso-error" class="banner" role="alert" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    <p id="aviso-error-txt"></p>
+  </div>
+
+  <!-- Conexión con Instagram (abierta si todavía no está configurada) -->
+  <details class="surface conexion" id="conexion">
+    <summary>
+      <span class="material-symbols-outlined" aria-hidden="true">link</span>
+      <span class="s-title">Conexión con Instagram</span>
+      <span class="etiqueta" id="conexion-etiqueta">…</span>
+      <span class="material-symbols-outlined flecha" aria-hidden="true">expand_more</span>
+    </summary>
+    <div class="conexion-datos" id="conexion-datos"></div>
+    <form class="form-token" id="form-token" autocomplete="off">
+      <ol class="pasos pasos-token">
+        <li><span>En el <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Explorador de la API Graph</a>, con la app «Felipe Estados», tocá <strong>Generate Access Token</strong>.</span></li>
+        <li><span>Para que no venza: copiá el token, pegalo en la <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener">herramienta de tokens</a>, tocá <strong>Depurar</strong> y después <strong>Extender token de acceso</strong>. Pegá ese token nuevo en el Explorador y consultá <code>me/accounts?fields=name,access_token</code>. El <code>access_token</code> de la página «Felipe» no vence.</span></li>
+        <li><span>Pegalo acá abajo y tocá <strong>Conectar</strong>. Felipe lo guarda en el servidor y no se vuelve a mostrar.</span></li>
+      </ol>
+      <label class="campo" for="token">Token de Meta
+        <textarea class="f" id="token" name="token" required spellcheck="false" placeholder="EAA…"></textarea>
+      </label>
+      <div class="fila">
+        <label class="campo" for="cuenta">Cuenta de Instagram a seguir
+          <input class="f" id="cuenta" name="cuenta" type="text" value="valleviejociudad" required pattern="@?[A-Za-z0-9._]{1,30}">
+        </label>
+        <button class="btn btn-filled con-icono" type="submit" id="btn-conectar"><span class="material-symbols-outlined" aria-hidden="true">link</span> Conectar</button>
+      </div>
+      <p class="err" id="token-err" role="alert"></p>
+    </form>
+  </details>
+
+  <div class="seg-wrap">
+    <div class="seg" role="group" aria-label="Filtrar publicaciones">
+      <button type="button" class="seg-btn" data-filtro="nueva" aria-pressed="true">Para subir <span data-cuenta="nueva"></span></button>
+      <button type="button" class="seg-btn" data-filtro="publicada" aria-pressed="false">Publicadas <span data-cuenta="publicada"></span></button>
+      <button type="button" class="seg-btn" data-filtro="descartada" aria-pressed="false">Descartadas <span data-cuenta="descartada"></span></button>
+      <button type="button" class="seg-btn" data-filtro="todas" aria-pressed="false">Todas</button>
+    </div>
+  </div>
+
+  <div id="lista" class="grilla" aria-live="polite"></div>
+</main>
+</div>
+
+<dialog class="visor" id="visor" aria-label="Vista previa">
+  <div class="visor-cuerpo">
+    <div class="visor-media" id="visor-media"></div>
+    <div class="visor-pie">
+      <span class="cuenta" id="visor-cuenta"></span>
+      <button type="button" class="btn" id="visor-ant" aria-label="Anterior"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+      <button type="button" class="btn" id="visor-sig" aria-label="Siguiente"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+      <a class="btn btn-outlined con-icono" id="visor-bajar" download><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar</a>
+      <button type="button" class="btn btn-filled con-icono" id="visor-compartir"><span class="material-symbols-outlined" aria-hidden="true">share</span> Compartir este</button>
+      <button type="button" class="btn" id="visor-cerrar">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/assets/felipe-ui.js"></script>
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TZ = "America/Argentina/Buenos_Aires";
+
+  let datos = { resumen: {}, publicaciones: [] };
+  let filtro = "nueva";
+  let yaAbierta = false;
+  const abiertos = new Set();    // textos desplegados
+  const cache = new Map();       // id de archivo → File ya bajado (para compartir sin esperar)
+
+  function fechaLinda(iso) {
+    const d = new Date(iso);
+    const min = Math.round((Date.now() - d) / 60000);
+    if (min < 60) return min <= 1 ? "Recién" : `Hace ${min} min`;
+    if (min < 24 * 60) return `Hace ${Math.round(min / 60)} h`;
+    return d.toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TZ });
+  }
+  function horaCorta(ms) {
+    return new Date(ms).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TZ });
+  }
+  function duracion(s) {
+    if (!s) return "";
+    const t = Math.round(s);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  }
+  const urlArchivo = (id, extra = "") => `/api/estados/archivo/${id}${extra}`;
+
+  async function api(url, opciones = {}) {
+    const r = await fetch(url, { ...opciones, headers: { "Content-Type": "application/json", ...(opciones.headers || {}) } });
+    if (r.status === 401) { location.href = "/login"; throw new Error("Sesión vencida"); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+    return d;
+  }
+
+  // ── Cargar y dibujar ──────────────────────────────────────
+  async function cargar() {
+    try {
+      datos = await api("/api/estados");
+      dibujar();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      programar();
+    }
+  }
+
+  let tCarga = 0;
+  function programar() {
+    clearTimeout(tCarga);
+    const ocupado = datos.resumen.revisando || datos.resumen.procesando;
+    tCarga = setTimeout(cargar, ocupado ? 5000 : 30000);
+  }
+
+  function dibujar() {
+    const r = datos.resumen;
+    // Conexión
+    const conexion = $("conexion");
+    const etq = $("conexion-etiqueta");
+    if (r.configurado) {
+      etq.className = r.ultimoError ? "etiqueta mal" : "etiqueta ok";
+      etq.textContent = r.ultimoError ? "Con problemas" : "Conectado";
+      const vence = r.tokenVence === 0 ? "El token no vence" : r.tokenVence ? `El token vence el ${new Date(r.tokenVence).toLocaleDateString("es-AR", { timeZone: TZ })}` : "Vencimiento del token: sin dato";
+      $("conexion-datos").innerHTML = `<span>Conectado como <strong>@${esc(r.usuarioPropio || "?")}</strong></span><span>Sigue a <strong>@${esc(r.cuenta)}</strong></span><span>${esc(vence)}</span><span>Guarda las publicaciones de los últimos ${r.dias} días</span>`;
+      $("btn-conectar").lastChild.textContent = " Cambiar token";
+    } else {
+      etq.className = "etiqueta";
+      etq.textContent = "Sin configurar";
+      $("conexion-datos").innerHTML = "";
+      if (!yaAbierta) conexion.open = true; // solo la primera vez: si la cierran, que no se vuelva a abrir sola
+    }
+    yaAbierta = true;
+    $("cuenta").value = $("cuenta").value === "valleviejociudad" ? r.cuenta || "valleviejociudad" : $("cuenta").value;
+    $("subtitulo").textContent = `Lo que publica @${r.cuenta || "valleviejociudad"} en Instagram, listo para subir a los estados de WhatsApp.`;
+
+    // Aviso de error (token vencido, límite de Meta, etc.)
+    $("aviso-error").hidden = !r.ultimoError;
+    $("aviso-error-txt").textContent = r.ultimoError || "";
+
+    // Revisión
+    const ic = $("ic-revisar");
+    ic.classList.toggle("spin", Boolean(r.revisando));
+    $("revisado").textContent = r.revisando ? "Buscando en Instagram…"
+      : r.procesando ? "Preparando archivos…"
+      : r.ultimaRevision ? `Revisado a las ${horaCorta(r.ultimaRevision)}` : "";
+    $("btn-revisar").disabled = !r.configurado || r.revisando;
+
+    // Contadores
+    const pubs = datos.publicaciones;
+    for (const k of ["nueva", "publicada", "descartada"]) {
+      const n = pubs.filter((p) => p.estado === k).length;
+      document.querySelector(`[data-cuenta="${k}"]`).textContent = n ? `(${n})` : "";
+    }
+
+    const lista = $("lista");
+    const visibles = filtro === "todas" ? pubs : pubs.filter((p) => p.estado === filtro);
+    if (!visibles.length) {
+      const textos = {
+        nueva: r.configurado ? ["task_alt", "No hay nada nuevo para subir.", "Felipe revisa Instagram cada una hora."] : ["link_off", "Todavía no está conectado con Instagram.", "Cargá el token en «Conexión con Instagram»."],
+        publicada: ["history", "Todavía no marcaste nada como publicado.", ""],
+        descartada: ["delete_sweep", "No hay publicaciones descartadas.", ""],
+        todas: ["photo_library", "Todavía no hay publicaciones guardadas.", ""],
+      }[filtro];
+      lista.innerHTML = `<div class="vacio" style="grid-column:1/-1"><span class="material-symbols-outlined" aria-hidden="true">${textos[0]}</span><p>${esc(textos[1])}</p><p class="s-sub">${esc(textos[2])}</p></div>`;
+      return;
+    }
+    lista.innerHTML = visibles.map(tarjeta).join("");
+  }
+
+  function etiquetaTipo(p) {
+    if (p.tipo === "CAROUSEL_ALBUM") return `<span class="etiqueta info"><span class="material-symbols-outlined" aria-hidden="true">view_carousel</span>Carrusel · ${p.archivos.length || "…"}</span>`;
+    if (p.tipo === "VIDEO") return `<span class="etiqueta info"><span class="material-symbols-outlined" aria-hidden="true">movie</span>${p.producto === "REELS" ? "Reel" : "Video"}</span>`;
+    return `<span class="etiqueta info"><span class="material-symbols-outlined" aria-hidden="true">image</span>Imagen</span>`;
+  }
+
+  function medios(p) {
+    if (p.descarga === "error") {
+      return `<div class="preparando error"><span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <p>No se pudo bajar${p.intentos >= 3 ? "" : " (se vuelve a intentar sola)"}.<br>${esc(p.error || "")}</p>
+        <button type="button" class="btn btn-outlined" data-acc="reintentar" data-id="${esc(p.id)}">Reintentar ahora</button></div>`;
+    }
+    if (p.descarga !== "lista" || !p.archivos.length) {
+      const enCurso = datos.resumen.actual === p.id;
+      return `<div class="preparando"><span class="material-symbols-outlined ${enCurso ? "spin" : ""}" aria-hidden="true">${enCurso ? "progress_activity" : "hourglass_top"}</span>
+        <p>${enCurso ? "Bajando y preparando para WhatsApp…" : "En la fila para descargar…"}</p></div>`;
+    }
+    const a = p.archivos;
+    const max = 6;
+    const clase = a.length === 1 ? "n1" : a.length === 2 ? "n2" : a.length === 3 ? "n3" : a.length === 4 ? "n4" : "nmas";
+    return `<div class="medios ${clase}">${a.slice(0, max).map((x, i) => `
+      <button type="button" class="medio" data-acc="ver" data-pub="${esc(p.id)}" data-i="${i}" aria-label="Ver ${x.tipo === "video" ? "video" : "imagen"} ${i + 1} de ${a.length}">
+        <img src="${urlArchivo(x.id, x.conMiniatura ? "?mini=1" : "")}" alt="" loading="lazy" decoding="async">
+        ${x.tipo === "video" ? `<span class="play"><span class="material-symbols-outlined" aria-hidden="true">play_circle</span></span>${x.duracion ? `<span class="dur">${duracion(x.duracion)}</span>` : ""}` : ""}
+        ${i === max - 1 && a.length > max ? `<span class="mas">+${a.length - max}</span>` : ""}
+      </button>`).join("")}</div>`;
+  }
+
+  function tarjeta(p) {
+    const lista = p.descarga === "lista" && p.archivos.length;
+    const abierto = abiertos.has(p.id);
+    const largo = (p.texto || "").length > 160;
+    const marcar = p.estado === "nueva"
+      ? `<button type="button" class="btn btn-outlined con-icono" data-acc="estado" data-estado="publicada" data-id="${esc(p.id)}" title="Marcar como ya subido a los estados"><span class="material-symbols-outlined" aria-hidden="true">check</span> Ya lo subí</button>`
+      : `<button type="button" class="btn btn-outlined con-icono" data-acc="estado" data-estado="nueva" data-id="${esc(p.id)}" title="Volver a «Para subir»"><span class="material-symbols-outlined" aria-hidden="true">undo</span> Para subir</button>`;
+    const estadoTxt = p.estado === "publicada" ? `<span class="etiqueta ok"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Publicado</span>`
+      : p.estado === "descartada" ? `<span class="etiqueta">Descartado</span>` : "";
+    return `<article class="pub ${esc(p.estado)}" aria-label="Publicación del ${esc(fechaLinda(p.fecha))}">
+      ${medios(p)}
+      <div class="pub-cuerpo">
+        <div class="pub-meta">${etiquetaTipo(p)}<span>${esc(fechaLinda(p.fecha))}</span>${estadoTxt}</div>
+        ${p.texto ? `<p class="texto${abierto ? " entero" : ""}">${esc(p.texto)}</p>${largo ? `<button type="button" class="ver-mas" data-acc="texto" data-id="${esc(p.id)}">${abierto ? "Ver menos" : "Ver todo el texto"}</button>` : ""}` : ""}
+        <div class="pub-acc">
+          <button type="button" class="btn btn-filled con-icono" data-acc="compartir" data-id="${esc(p.id)}" ${lista ? "" : "disabled"}>
+            <span class="material-symbols-outlined" aria-hidden="true">share</span> ${p.archivos.length > 1 ? `Compartir los ${p.archivos.length}` : "Compartir"}
+          </button>
+          ${p.texto ? `<button type="button" class="btn btn-tonal con-icono" data-acc="copiar" data-id="${esc(p.id)}"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copiar texto</button>` : ""}
+          ${marcar}
+          <details class="menu">
+            <summary class="icon-btn" aria-label="Más opciones"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></summary>
+            <div class="menu-list">
+              ${lista ? p.archivos.map((x, i) => `<a class="menu-item" href="${urlArchivo(x.id, "?descargar=1")}" download><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar ${p.archivos.length > 1 ? `archivo ${i + 1}` : x.tipo === "video" ? "el video" : "la imagen"}</a>`).join("") : ""}
+              ${p.enlace ? `<a class="menu-item" href="${esc(p.enlace)}" target="_blank" rel="noopener"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span> Ver en Instagram</a>` : ""}
+              ${p.estado !== "descartada" ? `<button type="button" class="menu-item" data-acc="estado" data-estado="descartada" data-id="${esc(p.id)}"><span class="material-symbols-outlined" aria-hidden="true">delete</span> Descartar (no subir)</button>` : ""}
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  // ── Compartir (abre el menú del celular: WhatsApp → Mi estado) ──
+  async function archivoComoFile(a, pubId, i) {
+    if (cache.has(a.id)) return cache.get(a.id);
+    const r = await fetch(urlArchivo(a.id));
+    if (!r.ok) throw new Error("No se pudo traer el archivo");
+    const blob = await r.blob();
+    const ext = a.tipo === "video" ? "mp4" : "jpg";
+    const f = new File([blob], `valle-viejo-${pubId}-${i + 1}.${ext}`, { type: a.tipo === "video" ? "video/mp4" : "image/jpeg" });
+    cache.set(a.id, f);
+    return f;
+  }
+
+  async function compartir(pub, indices, boton) {
+    const archivos = indices.map((i) => pub.archivos[i]);
+    if (!navigator.share || !navigator.canShare) {
+      // Computadora sin "compartir": se descargan los archivos
+      for (const a of archivos) {
+        const l = document.createElement("a");
+        l.href = urlArchivo(a.id, "?descargar=1"); l.download = ""; document.body.appendChild(l); l.click(); l.remove();
+      }
+      FelipeUI.avisar("Este navegador no permite compartir: se descargaron los archivos.");
+      return;
+    }
+    const original = boton ? boton.innerHTML : "";
+    const yaEstaban = archivos.every((a) => cache.has(a.id));
+    try {
+      if (boton && !yaEstaban) { boton.disabled = true; boton.innerHTML = `<span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span> Preparando…`; }
+      const files = [];
+      for (let k = 0; k < archivos.length; k++) files.push(await archivoComoFile(archivos[k], pub.id, indices[k]));
+      if (!navigator.canShare({ files })) {
+        FelipeUI.informar({ titulo: "No se puede compartir", texto: "Este celular no permite compartir estos archivos desde el navegador. Usá «Descargar» del menú ⋮ y subilos desde la galería." });
+        return;
+      }
+      try {
+        await navigator.share({ files });
+      } catch (e) {
+        if (e.name === "AbortError") return; // canceló
+        if (e.name === "NotAllowedError") {
+          // Tardó en bajar y el navegador pide otro toque: ya está todo listo
+          FelipeUI.avisar("Listo. Tocá «Compartir» de nuevo.");
+          return;
+        }
+        throw e;
+      }
+      if (pub.estado === "nueva") {
+        const ok = await FelipeUI.confirmar({ titulo: "¿Ya lo subiste al estado?", texto: "Si lo marcás como publicado, pasa a la pestaña «Publicadas».", aceptar: "Sí, marcar publicado", cancelar: "Todavía no" });
+        if (ok) await cambiarEstado(pub.id, "publicada");
+      }
+    } catch (e) {
+      console.error(e);
+      FelipeUI.avisar("No se pudo compartir. Probá de nuevo o usá «Descargar».");
+    } finally {
+      if (boton) { boton.disabled = false; if (original) boton.innerHTML = original; }
+    }
+  }
+
+  async function cambiarEstado(id, estado) {
+    try {
+      await api(`/api/estados/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ estado }) });
+      const p = datos.publicaciones.find((x) => x.id === id);
+      if (p) p.estado = estado;
+      dibujar();
+      FelipeUI.avisar(estado === "publicada" ? "Marcado como publicado." : estado === "descartada" ? "Descartado." : "Vuelve a «Para subir».");
+    } catch (e) {
+      FelipeUI.avisar(e.message);
+    }
+  }
+
+  // ── Visor ─────────────────────────────────────────────────
+  let visorPub = null, visorI = 0;
+  function abrirVisor(pub, i) {
+    visorPub = pub; visorI = i;
+    mostrarVisor();
+    if (!$("visor").open) $("visor").showModal();
+  }
+  function mostrarVisor() {
+    const a = visorPub.archivos[visorI];
+    const cont = $("visor-media");
+    cont.innerHTML = a.tipo === "video"
+      ? `<video src="${urlArchivo(a.id)}" controls playsinline preload="metadata" ${a.conMiniatura ? `poster="${urlArchivo(a.id, "?mini=1")}"` : ""}></video>`
+      : `<img src="${urlArchivo(a.id)}" alt="Imagen ${visorI + 1} de la publicación">`;
+    const n = visorPub.archivos.length;
+    $("visor-cuenta").textContent = n > 1 ? `${visorI + 1} de ${n}` : "";
+    $("visor-ant").hidden = $("visor-sig").hidden = n < 2;
+    $("visor-ant").disabled = visorI === 0;
+    $("visor-sig").disabled = visorI === n - 1;
+    $("visor-bajar").href = urlArchivo(a.id, "?descargar=1");
+  }
+  $("visor-ant").addEventListener("click", () => { if (visorI > 0) { visorI--; mostrarVisor(); } });
+  $("visor-sig").addEventListener("click", () => { if (visorI < visorPub.archivos.length - 1) { visorI++; mostrarVisor(); } });
+  $("visor-cerrar").addEventListener("click", () => $("visor").close());
+  $("visor-compartir").addEventListener("click", (ev) => compartir(visorPub, [visorI], ev.currentTarget));
+  $("visor").addEventListener("close", () => { $("visor-media").innerHTML = ""; });
+  $("visor").addEventListener("click", (ev) => { if (ev.target === $("visor")) $("visor").close(); });
+
+  // ── Acciones de las tarjetas ──────────────────────────────
+  $("lista").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-acc]");
+    if (!b) return;
+    const id = b.dataset.id || b.dataset.pub;
+    const pub = datos.publicaciones.find((p) => p.id === id);
+    if (!pub) return;
+    const acc = b.dataset.acc;
+    if (acc === "ver") abrirVisor(pub, Number(b.dataset.i));
+    else if (acc === "compartir") compartir(pub, pub.archivos.map((_, i) => i), b);
+    else if (acc === "copiar") {
+      try { await navigator.clipboard.writeText(pub.texto || ""); FelipeUI.avisar("Texto copiado. Pegalo en el estado."); }
+      catch { FelipeUI.informar({ titulo: "Copiá el texto", texto: pub.texto }); }
+    }
+    else if (acc === "texto") { abiertos.has(id) ? abiertos.delete(id) : abiertos.add(id); dibujar(); }
+    else if (acc === "estado") {
+      if (b.dataset.estado === "descartada") {
+        const ok = await FelipeUI.confirmar({ titulo: "¿Descartar esta publicación?", texto: "No se va a mostrar en «Para subir». La podés recuperar desde «Descartadas».", aceptar: "Descartar" });
+        if (!ok) return;
+      }
+      cambiarEstado(id, b.dataset.estado);
+    }
+    else if (acc === "reintentar") {
+      try { await api(`/api/estados/${encodeURIComponent(id)}/reintentar`, { method: "POST" }); FelipeUI.avisar("Se vuelve a intentar."); cargar(); }
+      catch (e) { FelipeUI.avisar(e.message); }
+    }
+  });
+
+  // ── Filtros ───────────────────────────────────────────────
+  document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
+    filtro = b.dataset.filtro;
+    document.querySelectorAll("[data-filtro]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    dibujar();
+  }));
+
+  // ── Buscar nuevas ─────────────────────────────────────────
+  $("btn-revisar").addEventListener("click", async () => {
+    $("btn-revisar").disabled = true; $("ic-revisar").classList.add("spin");
+    try {
+      const r = await api("/api/estados/revisar", { method: "POST" });
+      FelipeUI.avisar(r.nuevas ? `Hay ${r.nuevas} publicación(es) nueva(s). Se están preparando.` : "No hay publicaciones nuevas.");
+    } catch (e) {
+      FelipeUI.avisar(e.message);
+    }
+    cargar();
+  });
+
+  // ── Conectar (guardar token) ──────────────────────────────
+  $("form-token").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("btn-conectar");
+    $("token-err").textContent = "";
+    btn.disabled = true;
+    try {
+      const r = await api("/api/estados/config", { method: "POST", body: JSON.stringify({ token: $("token").value, cuenta: $("cuenta").value }) });
+      $("token").value = "";
+      const vence = r.vence === 0 ? "El token no vence." : r.vence ? `Ojo: este token vence el ${new Date(r.vence).toLocaleDateString("es-AR", { timeZone: TZ })}. Conviene cargar uno que no venza (paso 2).` : "";
+      await FelipeUI.informar({ titulo: "Conectado", texto: `Felipe lee las publicaciones de @${r.cuenta} usando @${r.usuarioPropio}.\n${vence}\nEn unos segundos empiezan a aparecer las publicaciones.` });
+      $("conexion").open = false;
+      cargar();
+    } catch (e) {
+      $("token-err").textContent = e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Menú lateral en pantallas chicas ──────────────────────
+  (function () {
+    const nav = $("menu-lateral"), btn = $("nav-abrir"), scrim = $("nav-scrim"), contenido = $("contenido");
+    const chico = window.matchMedia("(max-width: 1023px)");
+    function abrir() {
+      nav.classList.add("abierto"); scrim.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      if ("inert" in contenido) contenido.inert = true;
+      nav.querySelector(".nav-item").focus();
+    }
+    function cerrar(devolverFoco) {
+      nav.classList.remove("abierto"); scrim.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      if ("inert" in contenido) contenido.inert = false;
+      if (devolverFoco) btn.focus();
+    }
+    btn.addEventListener("click", abrir);
+    scrim.addEventListener("click", () => cerrar(true));
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && nav.classList.contains("abierto")) cerrar(true); });
+    chico.addEventListener("change", (ev) => { if (!ev.matches) cerrar(false); });
+  })();
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) cargar(); });
+  cargar();
+</script>
+</body>
+</html>
