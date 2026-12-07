@@ -355,6 +355,12 @@ input.f:focus, select.f:focus, textarea.f:focus {
 input.f:disabled { opacity: .5; }
 input.f::placeholder, textarea.f::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: .9; }
 textarea.f { min-height: 120px; resize: vertical; }
+/* Safari iOS: los campos de fecha/hora tienen un ancho mínimo propio y se salen de la pantalla */
+input.f[type="date"], input.f[type="time"], input.f[type="datetime-local"] {
+  -webkit-appearance: none; appearance: none;
+  display: block; min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+input.f::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .pass-wrap { position: relative; display: flex; align-items: center; }
 .pass-wrap input.f { padding-right: 60px; }
 .ojo {
@@ -388,7 +394,8 @@ dialog[open]::backdrop { animation: fundido 200ms linear; }
   font-size: 15px; line-height: 20px; font-weight: 500; color: var(--md-sys-color-on-surface-variant);
 }
 .dlg label:focus-within { color: var(--md-sys-color-primary); }
-.dlg .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.dlg .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+.dlg .fila > * { min-width: 0; }
 .dlg .pie { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .dlg .destacado {
   font-size: 40px; line-height: 48px; font-weight: 500; text-align: center;

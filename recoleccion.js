@@ -220,6 +220,7 @@ function cronogramaVigente() {
 function menuZonas(datos) {
   const l = ["♻️ *RECOLECCIÓN DE RESIDUOS*", "", "¿En qué zona vivís? Respondé con el *número* o con el *nombre de tu barrio*:", ""];
   datos.zonas.forEach((z, i) => {
+    if (i > 0) l.push(""); // una línea en blanco entre zona y zona
     const nombres = z.grupos.flatMap((g) => nombresDeLugares(g.lugares));
     const muestra = nombres.length > 6 ? nombres.slice(0, 6).join(", ") + " y más" : unirY(nombres);
     l.push(`*${i + 1}.* ${z.nombre}${muestra ? `\n      _${muestra}_` : ""}`);
