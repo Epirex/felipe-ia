@@ -283,11 +283,14 @@
     const t = Math.round(s);
     return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
   }
-  const urlArchivo = (id, extra = "") => `/api/estados/archivo/${id}${extra}`;
+  // Dirección RELATIVA a propósito: en producción el panel está en valleviejociudad.com.ar/felipe/dashboard/…
+  // y el proxy solo corrige las direcciones que vienen en el HTML y los fetch, no las imágenes y videos
+  // que se agregan desde acá. "api/…" se resuelve contra la página y funciona igual en local.
+  const urlArchivo = (id, extra = "") => `api/estados/archivo/${id}${extra}`;
 
   async function api(url, opciones = {}) {
     const r = await fetch(url, { ...opciones, headers: { "Content-Type": "application/json", ...(opciones.headers || {}) } });
-    if (r.status === 401) { location.href = "/login"; throw new Error("Sesión vencida"); }
+    if (r.status === 401) { location.href = "login"; throw new Error("Sesión vencida"); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
     return d;
