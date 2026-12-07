@@ -25,6 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const { faqs, charla, submenus, bienvenida, noEntendido } = require("./faqs");
 const reclamos = require("./reclamos");
+const recoleccion = require("./recoleccion");
 const { registrarMensaje, registrarAlertaSaludMental, registrarAlertaViolenciaGenero } = require("./db");
 const { iniciarPanel }     = require("./panel");
 const botState             = require("./state");
@@ -292,8 +293,22 @@ function buscarRespuesta(mensaje, jid) {
 
   // Si el usuario está dentro de un submenú y manda una opción válida
   const activo = submenuActivo.get(jid);
-  if (activo && Date.now() - activo.ts < SUBMENU_TTL_MS) {
-    const opcion = submenus[activo.id].opciones[plano];
+  const enRecoleccion = activo && activo.id === "recoleccion" && Date.now() - activo.ts < SUBMENU_TTL_MS;
+  if (enRecoleccion) {
+    // Recolección: elige la zona con el número, el nombre de la zona o el de su barrio.
+    // Los barrios SOLO se reconocen acá adentro (afuera, "santa rosa" en un reclamo no dispara nada).
+    let eleccion = null;
+    try { eleccion = recoleccion.elegirZona(plano); } catch (err) { logger.error(`Recolección: no se pudo elegir la zona: ${err.message}`); }
+    if (eleccion?.zonaId) {
+      activo.ts = Date.now(); // sigue en el menú: puede pedir otra zona
+      return { respuesta: { tipo: "recoleccion_zona", zonaId: eleccion.zonaId }, faq: `recoleccion_${eleccion.zonaId}`, respondido: true, enviarVolver: false };
+    }
+    if (eleccion?.ambiguo) {
+      activo.ts = Date.now();
+      return { respuesta: { tipo: "recoleccion", aviso: `📍 *${eleccion.ambiguo}* aparece en más de una zona. Elegí tu zona con el número:` }, faq: "recoleccion_ambiguo", respondido: true, enviarVolver: true };
+    }
+  } else if (activo && Date.now() - activo.ts < SUBMENU_TTL_MS) {
+    const opcion = submenus[activo.id]?.opciones[plano];
     if (opcion) {
       return { respuesta: opcion.respuesta, faq: `${activo.id}_${plano}`, respondido: true, enviarVolver: true };
     }
@@ -304,6 +319,8 @@ function buscarRespuesta(mensaje, jid) {
   // Se revisan antes que saludos y nombre: "Hola, quiero hacer un reclamo" debe abrir Reclamos.
   let mejor = null, mejorLargo = 0;
   for (const item of faqs) {
+    // "excluir": palabras que descartan esta FAQ ("reclamo por la recolección" no es pedir el cronograma)
+    if (item.excluir && item.excluir.some((kw) => contienePalabra(plano, kw))) continue;
     for (const kw of item.palabras_clave) {
       if (!contienePalabra(plano, kw)) continue;
       const largo = textoPlano(normalizar(kw)).length;
@@ -311,8 +328,16 @@ function buscarRespuesta(mensaje, jid) {
     }
   }
   if (mejor) {
-    if (mejor.respuesta.tipo === "submenu") {
+    if (mejor.respuesta.tipo === "submenu" || mejor.respuesta.tipo === "recoleccion") {
       submenuActivo.set(jid, { id: mejor.respuesta.id, ts: Date.now() });
+      // "recolección en santa rosa": pidió Recolección y nombró su barrio → directo a su zona (no si es solo el número)
+      if (mejor.respuesta.tipo === "recoleccion" && !/^\d+$/.test(plano)) {
+        let eleccion = null;
+        try { eleccion = recoleccion.elegirZona(plano); } catch { eleccion = null; }
+        if (eleccion?.zonaId) {
+          return { respuesta: { tipo: "recoleccion_zona", zonaId: eleccion.zonaId }, faq: `recoleccion_${eleccion.zonaId}`, respondido: true, enviarVolver: false };
+        }
+      }
     } else {
       submenuActivo.delete(jid);
     }
@@ -365,6 +390,11 @@ function buscarRespuesta(mensaje, jid) {
       respondido: true,
       enviarVolver: false,
     };
+  }
+
+  // Dentro de Recolección escribió algo que no es ninguna zona ni barrio cargado: se le vuelven a mostrar las zonas
+  if (enRecoleccion) {
+    return { respuesta: { tipo: "recoleccion", aviso: "🤔 No encontré ese barrio. Elegí tu zona con el número:" }, faq: "recoleccion_sin_barrio", respondido: false, enviarVolver: true };
   }
 
   return { respuesta: noEntendido, faq: null, respondido: false, enviarVolver: false };
@@ -428,6 +458,11 @@ async function enviarRespuesta(sock, jid, respuesta, pie = null) {
   }
   if (respuesta.tipo === "submenu") {
     await sock.sendMessage(jid, { text: conPie(respuesta.texto, pie) });
+    return;
+  }
+
+  if (respuesta.tipo === "recoleccion" || respuesta.tipo === "recoleccion_zona") {
+    await enviarRecoleccion(sock, jid, respuesta, pie);
     return;
   }
 
@@ -548,6 +583,51 @@ async function enviarRespuesta(sock, jid, respuesta, pie = null) {
 
   // Fallback: convertir a string por si acaso
   await sock.sendMessage(jid, { text: conPie(String(respuesta), pie) });
+}
+
+// ── Recolección de residuos ───────────────────────────────────
+// El cronograma lo carga Servicios Públicos desde su panel (/recoleccion). Si por algún motivo no hay
+// cronograma o falla la lectura, Felipe manda el folleto impreso de siempre: el vecino nunca se queda sin respuesta.
+const RESPALDO_RECOLECCION = {
+  tipo: "imagenes",
+  texto: "♻️ *Cronograma de recolección de residuos* 👇",
+  archivos: ["recoleccion1.jpg", "recoleccion2.jpg"],
+};
+const PIE_ZONA = "↩️ Escribí el número de otra zona para verla, o *menú* para volver al inicio.";
+// Un epígrafe de foto largo puede cortarse en algunos celulares: pasado este largo, el mapa va con un
+// epígrafe corto y el cronograma en un mensaje de texto aparte.
+const MAX_EPIGRAFE = 1000;
+
+async function enviarRecoleccion(sock, jid, respuesta, pie) {
+  let r = null;
+  try {
+    if (respuesta.tipo === "recoleccion") {
+      const texto = recoleccion.textoMenuParaVecino(respuesta.aviso || "");
+      if (texto) r = { texto: conPie(texto, pie) };
+    } else {
+      r = recoleccion.respuestaZona(respuesta.zonaId, PIE_ZONA);
+    }
+  } catch (err) {
+    logger.error(`Recolección: no se pudo leer el cronograma: ${err.message}`);
+    r = null;
+  }
+  if (!r) {
+    submenuActivo.delete(jid);
+    await enviarRespuesta(sock, jid, RESPALDO_RECOLECCION);
+    return;
+  }
+  if (!r.mapa) {
+    await sock.sendMessage(jid, { text: r.texto });
+    return;
+  }
+  // Mapa + cronograma en un solo mensaje (foto con el texto como epígrafe)
+  if (r.texto.length <= MAX_EPIGRAFE) {
+    await sock.sendMessage(jid, { image: r.mapa, mimetype: r.mime, caption: r.texto });
+    return;
+  }
+  await sock.sendMessage(jid, { image: r.mapa, mimetype: r.mime, caption: `🗺️ Recorrido de fines de semana y feriados · *${r.zona}*` });
+  await new Promise((res) => setTimeout(res, 400));
+  await sock.sendMessage(jid, { text: r.texto });
 }
 
 // El panel web solo debe iniciarse una vez, no en cada reconexión de WhatsApp

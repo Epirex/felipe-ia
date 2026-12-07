@@ -2,6 +2,9 @@
 // BASE DE PREGUNTAS FRECUENTES DEL MUNICIPIO
 // ============================================================
 
+// Palabras de queja: un mensaje con estas palabras es un reclamo, no una consulta de horarios de recolección
+const { QUEJAS: QUEJAS_RECOLECCION } = require("./recoleccion");
+
 // ── Submenús (el usuario elige con 1, 2, 3...) ────────────────
 const submenus = {
   tramites: {
@@ -181,12 +184,15 @@ const faqs = [
     respuesta: submenus.turismo.opciones["5"].respuesta,
   },
   {
-    palabras_clave: ["reclamo", "reclamos", "denuncia", "queja", "bache", "baches", "alumbrado", "luz", "basura", "residuos", "arbol", "rama", "calle", "4"],
+    palabras_clave: ["reclamo", "reclamos", "denuncia", "queja", "bache", "baches", "alumbrado", "luz", "basura", "residuos", "arbol", "rama", "calle",
+      // Quejas por la recolección (para que no se confundan con pedir el cronograma)
+      "no paso el camion", "no pasa el camion", "no vino el camion", "no viene el camion",
+      "no paso la recoleccion", "no pasa la recoleccion", "no pasaron a buscar", "no vinieron a buscar", "4"],
     respuesta: { tipo: "reclamo" },
     enviarVolver: false,
   },
   {
-    palabras_clave: ["casa de la juventud", "juventud", "jovenes", "9"],
+    palabras_clave: ["casa de la juventud", "juventud", "jovenes", "10"],
     respuesta: {
       tipo: "ubicacion",
       latitud: -28.4507078,
@@ -207,7 +213,7 @@ const faqs = [
     },
   },
   {
-    palabras_clave: ["conviviendo", "programa conviviendo", "discapacidad", "10"],
+    palabras_clave: ["conviviendo", "programa conviviendo", "discapacidad", "11"],
     respuesta: {
       tipo: "ubicacion",
       latitud: -28.4487734,
@@ -233,25 +239,31 @@ const faqs = [
     },
   },
   {
-    palabras_clave: ["medio ambiente", "ambiente", "ecologia", "reciclaje", "poda", "quema", "agua servida", "8"],
-    respuesta: {
-      tipo: "imagenes",
-      texto:
-        "🌿 *DIRECCIÓN DE MEDIO AMBIENTE*\n" +
-        "Ponemos a tu disposición nuestro número de WhatsApp para recibir:\n\n" +
-        "🚨 *RECLAMOS Y DENUNCIAS*\n" +
-        "• Podas ✂️\n" +
-        "• Agua servida 💧\n" +
-        "• Quemas 🔥\n" +
-        "• Y otros delitos ambientales 🍃\n\n" +
-        "📲 Escribinos al: 3834402116\n\n" +
-        "🕒 *Horario de atención:*\n" +
-        "• Mañana: 7:00 a 13:00 hs\n" +
-        "• Tarde: 14:00 a 20:00 hs\n\n" +
-        "♻️ Te comparto también el cronograma de recolección de residuos 👇",
-      // Folleto de recolección: tapa primero, después los horarios por zona
-      archivos: ["recoleccion1.jpg", "recoleccion2.jpg"],
-    },
+    palabras_clave: ["medio ambiente", "ambiente", "ecologia", "reciclaje", "poda", "quema", "agua servida", "9"],
+    respuesta:
+      "🌿 *DIRECCIÓN DE MEDIO AMBIENTE*\n" +
+      "Ponemos a tu disposición nuestro número de WhatsApp para recibir:\n\n" +
+      "🚨 *RECLAMOS Y DENUNCIAS*\n" +
+      "• Podas ✂️\n" +
+      "• Agua servida 💧\n" +
+      "• Quemas 🔥\n" +
+      "• Y otros delitos ambientales 🍃\n\n" +
+      "📲 Escribinos al: 3834402116\n\n" +
+      "🕒 *Horario de atención:*\n" +
+      "• Mañana: 7:00 a 13:00 hs\n" +
+      "• Tarde: 14:00 a 20:00 hs",
+  },
+  {
+    // Recolección de residuos: el cronograma lo carga Servicios Públicos en su panel (ver recoleccion.js).
+    // Abre el menú de zonas; adentro el vecino elige con el número o el nombre de su barrio.
+    // "basura", "residuos" y "camión" NO están acá a propósito: la gente las usa sobre todo para quejarse (Reclamos).
+    palabras_clave: [
+      "recoleccion", "recoleccion de residuos", "recoleccion de basura", "cronograma", "cronograma de recoleccion",
+      "horario de recoleccion", "horarios de recoleccion", "dias de recoleccion", "8",
+    ],
+    // Si el mensaje es una queja ("reclamo por la recolección", "no pasó la recolección"), va a Reclamos
+    excluir: QUEJAS_RECOLECCION,
+    respuesta: { tipo: "recoleccion", id: "recoleccion" },
   },
   {
     // Abre el submenú de turismo
@@ -260,7 +272,7 @@ const faqs = [
   },
   {
     // Va ANTES de Postas: "saludo" contiene "salud", que es palabra clave de Postas
-    palabras_clave: ["saludo especial", "saludo", "audio", "mensaje especial", "12"],
+    palabras_clave: ["saludo especial", "saludo", "audio", "mensaje especial", "13"],
     respuesta: {
       tipo: "audio",
       texto: "🎙️ *Saludo especial*\nEste es un saludo de Felipe para vos 👇",
@@ -268,7 +280,7 @@ const faqs = [
     },
   },
   {
-    palabras_clave: ["posta", "postas", "postas sanitarias", "salud", "caps", "11"],
+    palabras_clave: ["posta", "postas", "postas sanitarias", "salud", "caps", "12"],
     respuesta: {
       tipo: "imagen",
       texto: "🏥 *Postas Sanitarias*\n¡Te comparto una imagen con todas las postas sanitarias y su información! 👇",
@@ -515,11 +527,12 @@ const bienvenida = {
     "5. Turismo\n" +
     "6. Deporte\n" +
     "7. Talleres\n" +
-    "8. Medio Ambiente\n" +
-    "9. Casa de la Juventud\n" +
-    "10. Conviviendo\n" +
-    "11. Postas Sanitarias\n" +
-    "12. Saludo especial"
+    "8. Recolección de residuos\n" +
+    "9. Medio Ambiente\n" +
+    "10. Casa de la Juventud\n" +
+    "11. Conviviendo\n" +
+    "12. Postas Sanitarias\n" +
+    "13. Saludo especial"
 };
 
 // Mensaje cuando no se entiende la consulta

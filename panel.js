@@ -32,6 +32,7 @@ const {
 } = require("./db");
 const estados = require("./estados");
 const { crearRouterReclamos } = require("./reclamosPanel");
+const { crearRouterRecoleccion } = require("./recoleccionPanel");
 const botState = require("./state");
 const clima    = require("./clima");
 
@@ -222,6 +223,8 @@ app.get("/favicon.ico", (req, res) => res.redirect(301, "/assets/favicon-32.png"
 // ── Reclamos: login propio por usuario/dirección (NO usa la sesión del admin) ──
 // Va antes de requerirSesion a propósito; internamente exige sesión y filtra por categoría.
 app.use(crearRouterReclamos(() => ({ user: ADMIN_USER, pass: ADMIN_PASS })));
+// ── Recolección: misma arquitectura que Reclamos (login y usuarios propios, para Servicios Públicos) ──
+app.use(crearRouterRecoleccion(() => ({ user: ADMIN_USER, pass: ADMIN_PASS })));
 
 app.use(requerirSesion);
 app.use(express.json());

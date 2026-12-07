@@ -767,6 +767,163 @@ function borrarPublicacionesEstadoAntesDe(fechaIso) {
   return archivos;
 }
 
+// ── Recolección: cronograma de recolección de residuos (lo carga Servicios Públicos) ──
+// App aparte con sus propios usuarios (no comparte usuarios con Reclamos).
+// - recoleccion_versiones: cada vez que alguien guarda el cronograma queda una versión nueva (JSON completo).
+//   La vigente es la última. Así hay historial y se puede volver a una versión anterior.
+// - recoleccion_avisos: avisos del día ("hoy no hay recolección en…"), con fecha de inicio y de fin.
+// - recoleccion_mapas: imágenes de los recorridos (se guardan en la base, así la copia de seguridad las incluye).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS usuarios_recoleccion (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario     TEXT    NOT NULL UNIQUE,
+    nombre      TEXT    NOT NULL,
+    pass_hash   TEXT    NOT NULL,
+    pass_salt   TEXT    NOT NULL,
+    permisos    TEXT,
+    creado      TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS recoleccion_versiones (
+    id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    datos  TEXT NOT NULL,
+    por    TEXT NOT NULL,
+    nota   TEXT,
+    fecha  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS recoleccion_avisos (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    texto   TEXT NOT NULL,
+    zona    TEXT,                 -- id de la zona, o NULL = todas las zonas
+    desde   TEXT NOT NULL,        -- YYYY-MM-DD
+    hasta   TEXT NOT NULL,        -- YYYY-MM-DD (incluido)
+    por     TEXT NOT NULL,
+    creado  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS recoleccion_mapas (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    mime    TEXT NOT NULL,
+    datos   BLOB NOT NULL,
+    creado  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
+`);
+
+// Acciones que se le pueden permitir a un usuario de recolección (el administrador las tiene todas)
+const PERMISOS_RECOLECCION_DEFECTO = { avisos: true, cronograma: true };
+
+function normalizarPermisosRecoleccion(p) {
+  const out = {};
+  for (const k of Object.keys(PERMISOS_RECOLECCION_DEFECTO)) {
+    out[k] = p && typeof p[k] === "boolean" ? p[k] : PERMISOS_RECOLECCION_DEFECTO[k];
+  }
+  return out;
+}
+function limpiarUsuarioRecoleccion(u) {
+  if (!u) return null;
+  let permisos = null;
+  try { permisos = JSON.parse(u.permisos || "null"); } catch { permisos = null; }
+  return { id: u.id, usuario: u.usuario, nombre: u.nombre, permisos: normalizarPermisosRecoleccion(permisos), creado: u.creado };
+}
+function crearUsuarioRecoleccion({ usuario, nombre, password, permisos }) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  db.prepare("INSERT INTO usuarios_recoleccion (usuario, nombre, pass_hash, pass_salt, permisos) VALUES (?, ?, ?, ?, ?)")
+    .run(usuario, nombre, hashPassword(password, salt), salt, JSON.stringify(normalizarPermisosRecoleccion(permisos)));
+}
+function listarUsuariosRecoleccion() {
+  return db.prepare("SELECT * FROM usuarios_recoleccion ORDER BY nombre COLLATE NOCASE").all().map(limpiarUsuarioRecoleccion);
+}
+function getUsuarioRecoleccion(usuario) {
+  return limpiarUsuarioRecoleccion(db.prepare("SELECT * FROM usuarios_recoleccion WHERE usuario = ?").get(usuario));
+}
+function getUsuarioRecoleccionPorId(id) {
+  return limpiarUsuarioRecoleccion(db.prepare("SELECT * FROM usuarios_recoleccion WHERE id = ?").get(id));
+}
+// `password` es opcional: si viene, se resetea la contraseña.
+function actualizarUsuarioRecoleccion(id, { nombre, permisos, password }) {
+  const ok = db.prepare("UPDATE usuarios_recoleccion SET nombre = ?, permisos = ? WHERE id = ?")
+    .run(nombre, JSON.stringify(normalizarPermisosRecoleccion(permisos)), id).changes > 0;
+  if (ok && password) {
+    const salt = crypto.randomBytes(16).toString("hex");
+    db.prepare("UPDATE usuarios_recoleccion SET pass_hash = ?, pass_salt = ? WHERE id = ?").run(hashPassword(password, salt), salt, id);
+  }
+  return ok;
+}
+function eliminarUsuarioRecoleccion(id) {
+  return db.prepare("DELETE FROM usuarios_recoleccion WHERE id = ?").run(id).changes > 0;
+}
+function verificarUsuarioRecoleccion(usuario, password) {
+  const u = db.prepare("SELECT * FROM usuarios_recoleccion WHERE usuario = ?").get(usuario);
+  // Hash también cuando el usuario no existe, para no revelar su existencia por tiempo de respuesta
+  const salt = u ? u.pass_salt : "0".repeat(32);
+  const calculado = Buffer.from(hashPassword(password, salt), "hex");
+  const real = Buffer.from(u ? u.pass_hash : "0".repeat(128), "hex");
+  const ok = crypto.timingSafeEqual(calculado, real) && Boolean(u);
+  return ok ? limpiarUsuarioRecoleccion(u) : null;
+}
+
+// Cronograma vigente: { id, datos, por, nota, fecha } o null si todavía no se cargó nada
+function getCronogramaRecoleccion() {
+  const v = db.prepare("SELECT * FROM recoleccion_versiones ORDER BY id DESC LIMIT 1").get();
+  return v ? { id: v.id, datos: JSON.parse(v.datos), por: v.por, nota: v.nota, fecha: v.fecha } : null;
+}
+function getVersionRecoleccion(id) {
+  const v = db.prepare("SELECT * FROM recoleccion_versiones WHERE id = ?").get(id);
+  return v ? { id: v.id, datos: JSON.parse(v.datos), por: v.por, nota: v.nota, fecha: v.fecha } : null;
+}
+function listarVersionesRecoleccion(limite = 60) {
+  return db.prepare("SELECT id, por, nota, fecha FROM recoleccion_versiones ORDER BY id DESC LIMIT ?").all(limite);
+}
+const MAX_VERSIONES_RECOLECCION = 300;
+// Guarda una versión nueva y devuelve su id. Se conservan las últimas MAX_VERSIONES_RECOLECCION;
+// los mapas que ya no usa ninguna versión guardada se borran.
+function guardarCronogramaRecoleccion(datos, por, nota = null) {
+  const id = Number(db.prepare("INSERT INTO recoleccion_versiones (datos, por, nota) VALUES (?, ?, ?)")
+    .run(JSON.stringify(datos), por, nota).lastInsertRowid);
+  const corte = db.prepare("SELECT id FROM recoleccion_versiones ORDER BY id DESC LIMIT 1 OFFSET ?").get(MAX_VERSIONES_RECOLECCION - 1);
+  if (corte) {
+    db.prepare("DELETE FROM recoleccion_versiones WHERE id < ?").run(corte.id);
+    limpiarMapasRecoleccion();
+  }
+  return id;
+}
+function limpiarMapasRecoleccion() {
+  const usados = new Set();
+  for (const v of db.prepare("SELECT datos FROM recoleccion_versiones").all()) {
+    try { for (const z of JSON.parse(v.datos).zonas || []) if (z.finde?.mapa) usados.add(Number(z.finde.mapa)); } catch { /* versión ilegible: se ignora */ }
+  }
+  // Los mapas recién subidos (todavía sin guardar en ninguna versión) se respetan durante un día
+  for (const m of db.prepare("SELECT id FROM recoleccion_mapas WHERE creado < datetime('now', 'localtime', '-1 day')").all()) {
+    if (!usados.has(m.id)) db.prepare("DELETE FROM recoleccion_mapas WHERE id = ?").run(m.id);
+  }
+}
+
+function guardarMapaRecoleccion(mime, datos) {
+  return Number(db.prepare("INSERT INTO recoleccion_mapas (mime, datos) VALUES (?, ?)").run(mime, datos).lastInsertRowid);
+}
+function getMapaRecoleccion(id) {
+  return db.prepare("SELECT id, mime, datos FROM recoleccion_mapas WHERE id = ?").get(id) || null;
+}
+
+// Avisos que todavía no vencieron (vigentes hoy o programados para más adelante)
+function listarAvisosRecoleccion() {
+  return db.prepare(`
+    SELECT * FROM recoleccion_avisos WHERE hasta >= date('now', 'localtime') ORDER BY desde, id
+  `).all();
+}
+// Avisos vigentes hoy (los que Felipe muestra)
+function avisosRecoleccionDeHoy() {
+  return db.prepare(`
+    SELECT * FROM recoleccion_avisos
+    WHERE desde <= date('now', 'localtime') AND hasta >= date('now', 'localtime') ORDER BY id
+  `).all();
+}
+function crearAvisoRecoleccion({ texto, zona, desde, hasta, por }) {
+  return Number(db.prepare("INSERT INTO recoleccion_avisos (texto, zona, desde, hasta, por) VALUES (?, ?, ?, ?, ?)")
+    .run(texto, zona || null, desde, hasta, por).lastInsertRowid);
+}
+function eliminarAvisoRecoleccion(id) {
+  return db.prepare("DELETE FROM recoleccion_avisos WHERE id = ?").run(id).changes > 0;
+}
+
 // ── Backup consistente (VACUUM INTO) ──────────────────────────
 // Genera una copia íntegra de la base aunque el bot esté escribiendo. Falla si el destino ya existe.
 function respaldarA(destino) {
@@ -776,6 +933,24 @@ function respaldarA(destino) {
 
 module.exports = {
   DB_DIR,
+  PERMISOS_RECOLECCION_DEFECTO,
+  crearUsuarioRecoleccion,
+  listarUsuariosRecoleccion,
+  getUsuarioRecoleccion,
+  getUsuarioRecoleccionPorId,
+  actualizarUsuarioRecoleccion,
+  eliminarUsuarioRecoleccion,
+  verificarUsuarioRecoleccion,
+  getCronogramaRecoleccion,
+  getVersionRecoleccion,
+  listarVersionesRecoleccion,
+  guardarCronogramaRecoleccion,
+  guardarMapaRecoleccion,
+  getMapaRecoleccion,
+  listarAvisosRecoleccion,
+  avisosRecoleccionDeHoy,
+  crearAvisoRecoleccion,
+  eliminarAvisoRecoleccion,
   ESTADOS_PUBLICACION,
   guardarPublicacionEstado,
   publicacionesEstadoPendientes,
