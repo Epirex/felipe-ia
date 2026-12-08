@@ -894,7 +894,7 @@
         <div class="clima-cuerpo">${d.alertas.map((a) => `
           <div class="clima-item ${a.color}">
             <span class="clima-chip">${escapeHtml(a.colorNombre)}</span><h3>${escapeHtml(a.evento)}</h3>
-            <p class="clima-vig">📍 ${escapeHtml(a.zonas || "")} · <strong>${a.incluyeLocal ? "Incluye" : "No incluye"} ${escapeHtml(d.zona)}</strong></p>
+            <p class="clima-vig">📍 ${escapeHtml(a.zonas || "")}${a.zonas === d.zona ? "" : ` · <strong>${a.incluyeLocal ? "Incluye" : "No incluye"} ${escapeHtml(d.zona)}</strong>`}</p>
             ${a.departamentos && a.departamentos.length > 6 ? `<p class="clima-fuente">Departamentos: ${escapeHtml(a.departamentos.join(", "))}</p>` : ""}
             <p class="clima-vig">${a.vigenteAhora ? "Vigente · " : "Próxima · "}${escapeHtml(a.vigencia)}</p>
             ${a.descripcion ? `<p class="clima-desc">${escapeHtml(a.descripcion)}</p>` : ""}

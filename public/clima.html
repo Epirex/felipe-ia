@@ -324,7 +324,7 @@
       <div class="alerta-barra"></div>
       <div class="alerta-cuerpo">
         <div class="alerta-cab"><span class="chip-nivel">${esc(a.colorNombre)}</span><h3>${esc(a.evento)}</h3>${origen}</div>
-        <p class="dato">📍 ${esc(a.zonas)} · <strong>${a.incluyeLocal ? "Incluye" : "No incluye"} ${esc(datos.zona)}</strong></p>
+        <p class="dato">📍 ${esc(a.zonas)}${a.zonas === datos.zona ? "" : ` · <strong>${a.incluyeLocal ? "Incluye" : "No incluye"} ${esc(datos.zona)}</strong>`}</p>
         <p class="dato">${a.vigenteAhora ? "Vigente" : "Próxima"} · ${esc(a.vigencia)}</p>
         ${a.descripcion ? `<p class="desc">${esc(a.descripcion)}</p>` : ""}
         <p class="fuente">${a.manual ? `Cargada el ${esc(a.emitida)}` : `Fuente: SMN, emitida el ${esc(a.emitida)}`}${enlace}</p>
@@ -356,8 +356,8 @@
     // Estado de las fuentes del SMN
     const f = [];
     if (d.feeds) {
-      f.push(`Feed general del SMN: ${d.feeds.general === null ? "no respondió" : `${d.feeds.general} avisos en el país`}`);
-      f.push(`Avisos a corto plazo: ${d.feeds.cortoPlazo === null ? "no respondió" : `${d.feeds.cortoPlazo} en el país`}`);
+      f.push(`Feed general del SMN: ${d.feeds.general === null ? "no se pudo leer" : `${d.feeds.general} avisos en el país`}`);
+      f.push(`Avisos a corto plazo: ${d.feeds.cortoPlazo === null ? "no se pudo leer" : `${d.feeds.cortoPlazo} en el país`}`);
     }
     if (d.error) f.push(`⚠️ ${d.error}`);
     $("fuentes").textContent = f.join(" · ");

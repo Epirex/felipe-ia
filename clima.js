@@ -121,6 +121,9 @@ function decodificarEntidades(s) {
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    // Letras con tilde y eñe con nombre (las usan las páginas web del SMN): &aacute; → á, &Ntilde; → Ñ
+    .replace(/&([aeiouAEIOU])acute;/g, (_, v) => v.normalize("NFD") + "́").normalize("NFC")
+    .replace(/&ntilde;/g, "ñ").replace(/&Ntilde;/g, "Ñ").replace(/&uuml;/g, "ü").replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .trim();
 }
@@ -367,7 +370,18 @@ async function descargar(url, intentos = 3, esperado = /<(?:[\w-]+:)?alert[\s>]/
       const txt = await res.text();
       if (/demasiadas solicitudes/i.test(txt)) throw new LimiteSMN("límite de pedidos del SMN (180 cada 10 min)");
       if (!esperado.test(txt)) {
-        // Se muestra el comienzo de lo que llegó (página de error, mantenimiento, vacío...) para poder diagnosticarlo
+        // A veces el SMN devuelve una página web (título "RSS CAP SMN") en vez del feed. Se muestra el título y el
+        // texto visible de la página, no el código HTML, para que se entienda en el panel.
+        if (/<!doctype html|<html[\s>]/i.test(txt)) {
+          const titulo = decodificarEntidades((txt.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").replace(/\s+/g, " ").trim();
+          const visible = decodificarEntidades(txt
+            .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, " ")
+            .replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 120);
+          const detalle = [titulo, visible].filter(Boolean).join(": ");
+          const e = new Error(`el SMN devolvió una página web en lugar de los datos${detalle ? ` («${detalle}»)` : ""}`);
+          e.html = txt;
+          throw e;
+        }
         const muestra = txt.replace(/\s+/g, " ").trim().slice(0, 100);
         throw new Error(`respuesta inesperada (no es CAP/RSS; HTTP ${res.status}, ${txt.length} bytes): ${muestra ? `"${muestra}"` : "vacía"}`);
       }
@@ -510,8 +524,8 @@ function textoParaVecino(alertas, ahora = Date.now()) {
   const a = alertaParaVecino(alertas);
   if (!a) return null;
   const c = COLORES[a.color];
-  // Si incluye a Valle Viejo se resalta; si no, solo se nombran las zonas (sin aclarar que no lo incluye)
-  const zonas = a.incluyeLocal ? `${capitalizar(textoZonas(a))} — *${textoLocal(a)}*` : capitalizar(textoZonas(a));
+  // Solo se nombran las zonas (sin aclarar si incluye o no a Valle Viejo)
+  const zonas = capitalizar(textoZonas(a));
   // Las cargadas a mano pueden traer un texto propio (lo que dice el SMN en la web, indicaciones de Defensa Civil...)
   const extra = a.manual && a.descripcion ? `\n${a.descripcion}` : "";
   const linea = `${c.emoji} *Alerta ${c.nombre.toLowerCase()} por ${nombreEvento(a).toLowerCase()}*\n📍 ${zonas}\n${capitalizar(fmtVigencia(a, ahora))}.${extra}`;
@@ -598,7 +612,12 @@ async function actualizar(logger, notificarAlerta) {
     // Se leen los dos feeds. Si uno falla, se sigue con el otro y se conservan los archivos ya leídos del que
     // falló (si no, sus alertas desaparecerían hasta la próxima consulta). Si fallan los dos, es un error.
     const esAcp = (u) => /avisocortoplazo/i.test(u);
-    const leerFeed = (url) => descargar(url, 3, /<rss[\s>]/).then(parsearFeed);
+    // Si el SMN manda una página web en vez del RSS pero la página enlaza archivos de alertas, se usan esos enlaces
+    const leerFeed = (url) => descargar(url, 3, /<rss[\s>]/).then(parsearFeed).catch((e) => {
+      const enlaces = e.html ? [...new Set(e.html.match(/https:\/\/ssl\.smn\.gob\.ar\/[^"'<>\s]+\.xml/gi) || [])] : [];
+      if (!enlaces.length) throw e;
+      return enlaces.map((u) => ({ titulo: "", url: u, descripcion: "" }));
+    });
     const [general, acp] = await Promise.allSettled([leerFeed(FEED_URL), leerFeed(FEED_ACP_URL)]);
     if (general.status === "rejected" && acp.status === "rejected") throw general.reason;
     const fallos = [];
@@ -631,7 +650,9 @@ async function actualizar(logger, notificarAlerta) {
     estado.alertas = seleccionarAlertas([...cacheCap.values()], ahora);
     estado.ultimaConsulta = ahora;
     estado.pendientes = pendientes;
-    estado.ultimoError = fallos.length ? `No se pudo leer el ${fallos.join(" ni el ")}` : null;
+    estado.ultimoError = fallos.length
+      ? `No se pudo leer el ${fallos.join(" ni el ")}. Felipe sigue con el otro feed y lo vuelve a intentar en cada consulta.`
+      : null;
     if (fallos.length && logger) logger.warn(`[Clima] ${estado.ultimoError}`);
     if (pendientes) programarContinuacion(logger, notificarAlerta);
 

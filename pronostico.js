@@ -179,7 +179,7 @@ function textoParaVecino(ahora = Date.now()) {
   }
   const consejo = consejoDelDia(dias);
   if (consejo) lineas.push(`\n${consejo}`);
-  lineas.push(`\n_Pronóstico de Open-Meteo, actualizado a las ${horaAR(estado.consultado)}. Las alertas oficiales son del SMN: smn.gob.ar_`);
+  lineas.push(`\n_Pronóstico actualizado a las ${horaAR(estado.consultado)}._`);
   return lineas.join("\n");
 }
 
