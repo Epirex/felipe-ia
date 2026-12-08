@@ -164,6 +164,14 @@
     .clima-fuente a { color: var(--md-sys-color-primary); }
     .clima-ok { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; border-radius: var(--md-sys-shape-large); border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-lowest); font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
     .clima-ok .material-symbols-outlined { color: var(--md-sys-color-success); }
+    .clima-link, .pron-mas { margin-left: auto; color: var(--md-sys-color-primary); font-weight: 500; }
+    .pron { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 8px; }
+    .pron-dia { flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--md-sys-shape-medium); background: var(--md-sys-color-surface-container); }
+    .pron-nom { font-size: 13px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    .pron-cielo { font-size: 18px; font-weight: 500; }
+    .pron-min { font-weight: 400; color: var(--md-sys-color-on-surface-variant); }
+    .pron-extra { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+    .pron-mas { align-self: center; padding: 0 8px; }
     @media (max-width: 680px) { .clima-cab, .clima-cuerpo { padding-left: 16px; padding-right: 16px; } .clima-cab .cuando { margin-left: 0; } }
     .hist > summary { min-height: 48px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; font-weight: 500; }
   </style>
@@ -199,6 +207,7 @@
       <a class="nav-item" href="/reclamos" title="Ver los reclamos cargados"><span class="material-symbols-outlined" aria-hidden="true">campaign</span> Reclamos</a>
       <a class="nav-item" href="/recoleccion" title="Cronograma de recolección de residuos que carga Servicios Públicos"><span class="material-symbols-outlined" aria-hidden="true">delete</span> Recolección</a>
       <a class="nav-item" href="/estados" title="Material del Instagram del municipio para subir a los estados de WhatsApp"><span class="material-symbols-outlined" aria-hidden="true">amp_stories</span> Estados</a>
+      <a class="nav-item" href="/clima" title="Alertas meteorológicas y pronóstico que informa Felipe"><span class="material-symbols-outlined" aria-hidden="true">partly_cloudy_day</span> Clima</a>
     </nav>
 
     <p class="nav-grupo">Herramientas</p>
@@ -839,6 +848,18 @@
   function horaCorta(ms) {
     return ms ? new Date(ms).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires" }) : "";
   }
+  // Tira con el pronóstico de los próximos 3 días (Open-Meteo), debajo del estado de las alertas
+  function tiraPronostico(p) {
+    if (!p || !p.dias || !p.dias.length) return "";
+    const g = (v) => (v === null || v === undefined ? "–" : `${Math.round(v)}°`);
+    const ahora = p.actual ? `<div class="pron-dia pron-ahora"><span class="pron-nom">Ahora</span><span class="pron-cielo"><span aria-hidden="true">${p.actual.emoji}</span> ${g(p.actual.temp)}</span><span class="pron-extra">${escapeHtml(p.actual.texto)}</span></div>` : "";
+    return `<div class="pron" role="group" aria-label="Pronóstico para ${escapeHtml("Valle Viejo")}">${ahora}${p.dias.map((x) => `
+      <div class="pron-dia">
+        <span class="pron-nom">${escapeHtml(x.nombre)}</span>
+        <span class="pron-cielo"><span aria-hidden="true">${x.emoji}</span> ${g(x.max)} <span class="pron-min">/ ${g(x.min)}</span></span>
+        <span class="pron-extra">${escapeHtml(x.texto)} · 💧 ${x.probLluvia ?? "–"} %</span>
+      </div>`).join("")}<a class="pron-mas" href="/clima">Ver pronóstico</a></div>`;
+  }
   async function cargarClima() {
     const el = $("alerta-clima");
     try {
@@ -846,6 +867,7 @@
       if (!r.ok) return;
       const d = await r.json();
       const consultado = d.ultimaConsulta ? `Consultado a las ${horaCorta(d.ultimaConsulta)}` : "Todavía no se pudo consultar";
+      const pron = tiraPronostico(d.pronostico);
       if (!d.alertas.length) {
         // No decir "sin alertas" a secas si todavía faltan archivos del SMN por revisar o si la última consulta falló
         const icono = d.error && !d.ultimaConsulta ? "cloud_off" : d.pendientes ? "sync" : d.error ? "cloud_off" : "partly_cloudy_day";
@@ -855,7 +877,8 @@
           : `Sin alertas meteorológicas del SMN en ${lugar}.`;
         const fallo = d.error && d.ultimaConsulta ? `<span>· La última consulta falló; se reintenta sola.</span>` : "";
         el.innerHTML = `<div class="clima-ok"><span class="material-symbols-outlined" aria-hidden="true">${icono}</span>
-          <span>${texto}</span><span>· ${escapeHtml(consultado)}</span>${fallo}</div>`;
+          <span>${texto}</span><span>· ${escapeHtml(consultado)}</span>${fallo}
+          <a class="clima-link" href="/clima">Cargar o administrar alertas</a></div>${pron}`;
         return;
       }
       const orden = { amarilla: 1, naranja: 2, roja: 3 };
@@ -874,12 +897,12 @@
             <p class="clima-vig">📍 ${escapeHtml(a.zonas || "")} · <strong>${a.incluyeLocal ? "Incluye" : "No incluye"} ${escapeHtml(d.zona)}</strong></p>
             ${a.departamentos && a.departamentos.length > 6 ? `<p class="clima-fuente">Departamentos: ${escapeHtml(a.departamentos.join(", "))}</p>` : ""}
             <p class="clima-vig">${a.vigenteAhora ? "Vigente · " : "Próxima · "}${escapeHtml(a.vigencia)}</p>
-            <p class="clima-desc">${escapeHtml(a.descripcion)}</p>
-            <p class="clima-fuente">Fuente: SMN, emitida el ${escapeHtml(a.emitida)} · <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Ver XML CAP</a></p>
+            ${a.descripcion ? `<p class="clima-desc">${escapeHtml(a.descripcion)}</p>` : ""}
+            <p class="clima-fuente">${a.manual ? `Cargada a mano (${escapeHtml(a.fuente)}) el ${escapeHtml(a.emitida)}` : `Fuente: SMN, emitida el ${escapeHtml(a.emitida)} · <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Ver XML CAP</a>`}</p>
           </div>`).join("")}
-          <p class="clima-fuente" style="margin-top:14px">Felipe se lo avisa a los vecinos que le escriben.</p>
+          <p class="clima-fuente" style="margin-top:14px">Felipe se lo avisa a los vecinos que le escriben. · <a href="/clima">Administrar alertas</a></p>
         </div>
-      </section>`;
+      </section>${pron}`;
     } catch (e) {
       console.error("No se pudo cargar el clima", e);
     }

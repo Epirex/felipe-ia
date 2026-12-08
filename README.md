@@ -71,7 +71,22 @@ Las alertas del SMN no traen el nombre del departamento: la zona viene como pol�
 
 Cada emisión del SMN publica unos 200 archivos nuevos de una vez (uno por zona), más de los que entran en el tope. Los archivos vienen en grupos ("Tormenta_Llanura", "Viento_Patagonia"...) que **no son geográficos** (el grupo "Patagonia" trae zonas de Misiones y del norte). Felipe aprende solo qué grupos traen zonas cerca de Catamarca, los abre primero y deja para el final los que nunca las traen; lo guarda en `data/clima-cache.json`. Si quedan archivos sin leer, vuelve a consultar apenas se libera el cupo (~10 min) y, mientras tanto, mantiene las alertas de la emisión anterior. En la práctica, una emisión nueva se termina de leer en unos 10-20 minutos. El panel muestra "Revisando avisos nuevos del SMN" en vez de "Sin alertas" hasta terminar, y avisa si la última consulta falló.
 
-**Límite:** Felipe solo ve lo que el SMN publica en ese feed. El 30/11/2026 el mapa de smn.gob.ar pintaba de amarillo el este de Catamarca, Tucumán y La Rioja, pero el feed no traía esas zonas (sus 90 archivos de "Tormenta_Patagonia" eran copia exacta de los de "Tormenta_Llanura"). En ese caso Felipe no puede detectarlo; el sitio web del SMN no admite consultas automáticas.
+**Límite:** Felipe solo ve lo que el SMN publica en sus feeds. El 30/11/2026 el mapa de smn.gob.ar pintaba de amarillo el este de Catamarca, Tucumán y La Rioja, pero el feed no traía esas zonas (sus 90 archivos de "Tormenta_Patagonia" eran copia exacta de los de "Tormenta_Llanura"). El 07/12/2026 la web mostraba alertas amarillas y naranjas y `AR.php` estaba **vacío**. La web del SMN usa otra API privada (con clave y protegida por Cloudflare) que no admite consultas automáticas. Para esos casos está la carga manual (ver abajo).
+
+**Feed de avisos a corto plazo:** además de `AR.php`, Felipe lee directamente `https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml`, que sigue funcionando cuando `AR.php` queda vacío. Si uno de los dos falla, se usa el otro y se conservan los avisos ya leídos. Ojo: esos avisos traen la hora UTC marcada como hora argentina (`00:50-03:00` para un aviso de las 21:50); si un aviso figura emitido en el futuro, Felipe le resta las 3 horas.
+
+### Sección Clima del panel (`/clima`)
+- **Cargar alerta:** nivel, fenómeno, desde/hasta, departamentos y fuente (SMN, Defensa Civil o Municipio). Felipe la avisa a los vecinos igual que una del feed, hasta que vence o se da de baja. No manda correo.
+- **Ocultar** una alerta del SMN: Felipe deja de avisarla. Se puede volver a mostrar. Si el SMN la reemite con otro horario, aparece de nuevo.
+- Se guarda en `data/clima-manual.json` (sobrevive a los reinicios).
+
+### Pronóstico (Open-Meteo)
+Cuando un vecino pregunta por el clima ("¿va a llover mañana?", "cómo está el tiempo", "pronóstico"...), Felipe responde el pronóstico de **hoy y los 2 días siguientes** para Valle Viejo y, si hay una alerta, la manda antes. Los datos son de [Open-Meteo](https://open-meteo.com/) (gratis, sin clave, licencia CC BY 4.0; es un pronóstico de modelos, no una alerta oficial). Se consulta cada hora y se guarda en `data/clima-pronostico.json`; si Open-Meteo no responde, se usa el último pronóstico hasta 6 horas. El Resumen y la sección Clima del panel también lo muestran.
+
+| Variable | Descripción |
+|---|---|
+| `PRONOSTICO_PUNTO` | (Opcional) `lat,lon` del pronóstico. Por defecto `-28.468,-65.722` (San Isidro). |
+| `PRONOSTICO_DESACTIVADO` | (Opcional) `1` para no consultar el pronóstico. |
 
 ### Backups de la base de datos
 El bot genera **una copia por día** de la base (reclamos, estadísticas, usuarios de áreas), comprimida (`bot-AAAA-MM-DD.db.gz`), y conserva los últimos `BACKUP_DIAS`. Si falta la del día (por un reinicio o deploy), la crea al arrancar. Si falla, avisa por correo.

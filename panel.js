@@ -35,6 +35,7 @@ const { crearRouterReclamos } = require("./reclamosPanel");
 const { crearRouterRecoleccion } = require("./recoleccionPanel");
 const botState = require("./state");
 const clima    = require("./clima");
+const pronostico = require("./pronostico");
 
 // ── Configuración ─────────────────────────────────────────────
 // Definí ADMIN_USER y ADMIN_PASS en las variables de entorno de Railway.
@@ -301,7 +302,62 @@ app.get("/api/status", (req, res) => {
 
 // ── API: alertas meteorológicas del SMN para la zona ─────────
 app.get("/api/clima", (req, res) => {
-  res.json(clima.resumenPanel());
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    ...clima.resumenPanel(),
+    pronostico: pronostico.resumenPanel(),
+    // Lo que respondería Felipe ahora si un vecino pregunta por el clima (vista previa en la sección Clima)
+    mensajeVecino: { alerta: clima.textoParaVecino(), pronostico: pronostico.textoParaVecino() },
+  });
+});
+
+// ── Clima: sección del panel para cargar alertas a mano, ocultar alertas del SMN y ver el pronóstico ──
+app.get("/clima", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "public", "clima.html"));
+});
+
+app.post("/api/clima/alertas", (req, res) => {
+  try {
+    const a = clima.crearAlertaManual(req.body);
+    res.json({ ok: true, id: a.id });
+  } catch (err) {
+    res.status(err instanceof clima.DatoInvalido ? 400 : 500).json({ error: err.message });
+  }
+});
+
+app.delete("/api/clima/alertas/:id", (req, res) => {
+  const id = String(req.params.id);
+  if (!/^m[a-z0-9]{4,20}$/.test(id)) return res.status(400).json({ error: "Datos inválidos." });
+  try {
+    if (!clima.borrarAlertaManual(id)) return res.status(404).json({ error: "Esa alerta ya no está." });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Ocultar (o volver a mostrar) una alerta del SMN: Felipe deja de avisarla a los vecinos
+app.post("/api/clima/ocultas", (req, res) => {
+  const clave = typeof req.body?.clave === "string" ? req.body.clave : "";
+  const ocultar = req.body?.ocultar !== false;
+  if (!clave || clave.length > 300) return res.status(400).json({ error: "Datos inválidos." });
+  try {
+    if (!clima.ocultarAlerta(clave, ocultar)) return res.status(404).json({ error: "Esa alerta ya no está en el SMN." });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+let ultimaConsultaClima = 0;
+app.post("/api/clima/actualizar", async (req, res) => {
+  if (Date.now() - ultimaConsultaClima < 60 * 1000) {
+    return res.status(429).json({ error: "Recién se consultó. Esperá un minuto y probá de nuevo." });
+  }
+  ultimaConsultaClima = Date.now();
+  await Promise.allSettled([clima.actualizarAhora(), pronostico.actualizar()]);
+  res.json({ ok: true });
 });
 
 // ── API: estadísticas completas ───────────────────────────────

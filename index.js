@@ -32,6 +32,7 @@ const botState             = require("./state");
 const { notificarAlerta }  = require("./alertas");
 const { iniciarBackups }    = require("./backup");
 const clima                = require("./clima");
+const pronosticoTiempo     = require("./pronostico");
 const { transcribirAudio, transcripcionDisponible, MAX_SEGUNDOS_AUDIO } = require("./transcripcion");
 
 // ── Configuración ────────────────────────────────────────────
@@ -463,6 +464,21 @@ async function enviarRespuesta(sock, jid, respuesta, pie = null) {
 
   if (respuesta.tipo === "recoleccion" || respuesta.tipo === "recoleccion_zona") {
     await enviarRecoleccion(sock, jid, respuesta, pie);
+    return;
+  }
+
+  if (respuesta.tipo === "clima") {
+    // Si hay una alerta (oficial o cargada en el panel), va primero: es lo más importante
+    let alerta = null, pronostico = null;
+    try { alerta = clima.textoParaVecino(); } catch (err) { logger.error(`Clima: no se pudo armar la alerta: ${err.message}`); }
+    try { pronostico = pronosticoTiempo.textoParaVecino(); } catch (err) { logger.error(`Pronóstico: no se pudo armar el texto: ${err.message}`); }
+    if (alerta) {
+      await sock.sendMessage(jid, { text: alerta });
+      await new Promise((r) => setTimeout(r, 600));
+    }
+    const texto = pronostico
+      || "🌤️ En este momento no pude consultar el pronóstico. Podés verlo en https://www.smn.gob.ar/";
+    await sock.sendMessage(jid, { text: conPie(texto, pie) });
     return;
   }
 
@@ -1059,6 +1075,7 @@ async function iniciarBot(intentosReconexion = 0) {
     iniciarPanel(logger);
     iniciarBackups(logger, notificarAlerta);
     clima.iniciarClima(logger, notificarAlerta);
+    pronosticoTiempo.iniciarPronostico(logger);
     panelIniciado = true;
   }
 }

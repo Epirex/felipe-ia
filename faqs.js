@@ -266,6 +266,18 @@ const faqs = [
     respuesta: { tipo: "recoleccion", id: "recoleccion" },
   },
   {
+    // Clima: pronóstico de 3 días (Open-Meteo, ver pronostico.js) y, si hay, la alerta vigente (clima.js).
+    // Va con las FAQs del municipio (no con la charla) para que gane aunque el mensaje empiece con "hola".
+    // "lluvia" y "tormenta" solas NO están a propósito: aparecen en reclamos ("se inundó por la lluvia").
+    palabras_clave: [
+      "clima", "el tiempo", "que tiempo hace", "como esta el tiempo", "como va a estar el tiempo", "tiempo para hoy",
+      "tiempo para manana", "pronostico", "pronostico del tiempo", "pronostico extendido", "va a llover", "va llover",
+      "llovera", "llueve hoy", "llueve manana", "hace calor", "hace frio", "temperatura", "cuantos grados",
+      "alerta meteorologica", "alerta amarilla", "alerta naranja", "alerta roja",
+    ],
+    respuesta: { tipo: "clima" },
+  },
+  {
     // Abre el submenú de turismo
     palabras_clave: ["turismo", "visitar", "pasear", "lugares", "5"],
     respuesta: { tipo: "submenu", id: "turismo", texto: submenus.turismo.texto },
@@ -427,10 +439,6 @@ const charla = [
   {
     palabras_clave: ["que dia es", "que fecha es", "fecha de hoy", "que dia es hoy", "a cuanto estamos"],
     respuesta: () => `📅 Hoy es ${hoyAR({ weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`,
-  },
-  {
-    palabras_clave: ["clima", "va a llover", "hace calor", "hace frio", "temperatura", "pronostico"],
-    respuesta: "🌤️ No tengo datos del clima en tiempo real, pero podés consultar el pronóstico oficial en https://www.smn.gob.ar/",
   },
   {
     palabras_clave: ["chiste", "contame un chiste", "decime un chiste", "haceme reir", "otro chiste"],

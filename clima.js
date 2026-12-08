@@ -32,6 +32,9 @@ const fs   = require("fs");
 const path = require("path");
 
 const FEED_URL    = "https://ssl.smn.gob.ar/CAP/AR.php";
+// Feed propio de los avisos a muy corto plazo. AR.php a veces queda vacío o atrasado mientras este sí trae
+// los avisos (comprobado el 07/12/2026: AR.php con 0 ítems y este con avisos para Catamarca). Se leen los dos.
+const FEED_ACP_URL = "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml";
 const USER_AGENT  = "FelipeBot/1.0 (asistente municipal de Valle Viejo, Catamarca; consulta de alertas SMN)";
 const TZ          = "America/Argentina/Buenos_Aires";
 const INTERVALO_MS = Math.max(10, Number(process.env.SMN_INTERVALO_MIN) || 15) * 60 * 1000; // 10-15 min recomendado
@@ -85,6 +88,7 @@ const CAJA_PROVINCIA = {
 const DATA_DIR = process.env.DB_PATH ? path.dirname(process.env.DB_PATH) : path.join(__dirname, "data");
 const AVISADAS_FILE = path.join(DATA_DIR, "clima-avisadas.json");
 const CACHE_FILE    = path.join(DATA_DIR, "clima-cache.json"); // archivos ya leídos + registro de pedidos
+const MANUAL_FILE   = path.join(DATA_DIR, "clima-manual.json"); // alertas cargadas a mano + alertas del SMN ocultas
 
 const COLORES = {
   amarilla: { orden: 1, nombre: "AMARILLA", emoji: "🟡", hex: "#f1c40f" },
@@ -145,7 +149,7 @@ function parsearPoligono(txt) {
     .filter((p) => p.length === 2 && p.every(Number.isFinite));
 }
 
-function parsearCap(xml, url) {
+function parsearCap(xml, url, ahora = Date.now()) {
   const infos = etiquetas(xml, "info");
   const info = infos.find((i) => /es/i.test(etiqueta(i, "language") || "es")) || infos[0];
   if (!info) return null;
@@ -166,22 +170,31 @@ function parsearCap(xml, url) {
   const sent = etiqueta(xml, "sent");
   const referencias = etiqueta(xml, "references").split(/\s+/).map((r) => r.split(",")[1]).filter(Boolean);
 
+  // OJO: los avisos a corto plazo traen la hora UTC marcada como hora argentina ("00:50-03:00" para un aviso
+  // emitido a las 21:50 de Argentina; comprobado el 07/12/2026 contra el pubDate del feed). Un aviso no puede
+  // estar emitido en el futuro: si <sent> cae más de 30 min después de ahora, se corrigen las 3 horas.
+  const esAcp = /avisocortoplazo/i.test(url);
+  const emitidaCruda = Date.parse(sent) || null;
+  const correccion = esAcp && emitidaCruda && emitidaCruda > ahora + 30 * 60 * 1000 ? -3 * 3600 * 1000 : 0;
+  const corregir = (ms) => (ms ? ms + correccion : ms);
+
   return {
     url,
     identificador: etiqueta(xml, "identifier"),
     tipoMensaje: etiqueta(xml, "msgType"),     // Alert | Update | Cancel
     estadoCap: etiqueta(xml, "status"),        // Actual | Exercise | Test ...
     referencias,
-    esAvisoCortoPlazo: /avisocortoplazo/i.test(url),
+    esAvisoCortoPlazo: esAcp,
+    horaCorregida: Boolean(correccion),
     evento: etiqueta(info, "event"),
     titular: headline,
     descripcion: etiqueta(info, "description"),
     instruccion: etiqueta(info, "instruction"),
     severidad,
     color,
-    emitida: Date.parse(sent) || null,
-    inicio: Date.parse(etiqueta(info, "onset")) || Date.parse(etiqueta(info, "effective")) || Date.parse(sent) || null,
-    fin: Date.parse(etiqueta(info, "expires")) || null,
+    emitida: corregir(emitidaCruda),
+    inicio: corregir(Date.parse(etiqueta(info, "onset")) || Date.parse(etiqueta(info, "effective")) || emitidaCruda),
+    fin: corregir(Date.parse(etiqueta(info, "expires")) || null),
     areas,
   };
 }
@@ -499,11 +512,22 @@ function textoParaVecino(alertas, ahora = Date.now()) {
   const c = COLORES[a.color];
   // Si incluye a Valle Viejo se resalta; si no, solo se nombran las zonas (sin aclarar que no lo incluye)
   const zonas = a.incluyeLocal ? `${capitalizar(textoZonas(a))} — *${textoLocal(a)}*` : capitalizar(textoZonas(a));
-  const linea = `${c.emoji} *Alerta ${c.nombre.toLowerCase()} por ${nombreEvento(a).toLowerCase()}*\n📍 ${zonas}\n${capitalizar(fmtVigencia(a, ahora))}.`;
+  // Las cargadas a mano pueden traer un texto propio (lo que dice el SMN en la web, indicaciones de Defensa Civil...)
+  const extra = a.manual && a.descripcion ? `\n${a.descripcion}` : "";
+  const linea = `${c.emoji} *Alerta ${c.nombre.toLowerCase()} por ${nombreEvento(a).toLowerCase()}*\n📍 ${zonas}\n${capitalizar(fmtVigencia(a, ahora))}.${extra}`;
   const c0 = consejo(a);
   const cuidado = a.incluyeLocal ? c0 : `Si vas a estar en esa zona: ${c0.charAt(0).toLowerCase()}${c0.slice(1)}`;
-  return `⚠️ *Alerta del Servicio Meteorológico Nacional en ${NOMBRE_PROVINCIA}*\n\n${linea}\n\n🛡️ ${cuidado}\n\n_Fuente: SMN, emitida el ${fmtEmision(a.emitida)}._ Emergencias: *103* (Defensa Civil) · *911*.`;
+  const f = fuenteDe(a);
+  return `⚠️ *Alerta ${f.del} en ${NOMBRE_PROVINCIA}*\n\n${linea}\n\n🛡️ ${cuidado}\n\n_Fuente: ${f.corto}, ${a.manual ? "informada" : "emitida"} el ${fmtEmision(a.emitida)}._ Emergencias: *103* (Defensa Civil) · *911*.`;
 }
+
+// Quién emite la alerta. Las del feed son siempre del SMN; las cargadas a mano dicen de dónde salen.
+const FUENTES = {
+  smn:           { del: "del Servicio Meteorológico Nacional", corto: "SMN" },
+  defensa_civil: { del: "de Defensa Civil", corto: "Defensa Civil" },
+  municipio:     { del: `del Municipio de ${process.env.SMN_NOMBRE_ZONA || "Valle Viejo"}`, corto: `Municipio de ${process.env.SMN_NOMBRE_ZONA || "Valle Viejo"}` },
+};
+const fuenteDe = (a) => FUENTES[a.manual ? a.fuente : "smn"] || FUENTES.smn;
 const capitalizar = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ── Aviso por correo (una sola vez por alerta, persiste entre reinicios) ──
@@ -571,7 +595,30 @@ async function actualizar(logger, notificarAlerta) {
       if (logger) logger.info("[Clima] En pausa para no exceder el límite del SMN; se consulta en el próximo ciclo.");
       return;
     }
-    const items = parsearFeed(await descargar(FEED_URL, 3, /<rss[\s>]/));
+    // Se leen los dos feeds. Si uno falla, se sigue con el otro y se conservan los archivos ya leídos del que
+    // falló (si no, sus alertas desaparecerían hasta la próxima consulta). Si fallan los dos, es un error.
+    const esAcp = (u) => /avisocortoplazo/i.test(u);
+    const leerFeed = (url) => descargar(url, 3, /<rss[\s>]/).then(parsearFeed);
+    const [general, acp] = await Promise.allSettled([leerFeed(FEED_URL), leerFeed(FEED_ACP_URL)]);
+    if (general.status === "rejected" && acp.status === "rejected") throw general.reason;
+    const fallos = [];
+    if (general.status === "rejected") fallos.push(`feed general (${general.reason.message})`);
+    if (acp.status === "rejected") fallos.push(`feed de avisos a corto plazo (${acp.reason.message})`);
+    // Ítems del feed que falló: los archivos que ya estaban leídos (los avisos de la provincia los reconoce por la URL)
+    const conservar = (deAcp) => [...cacheCap.keys()].filter((u) => esAcp(u) === deAcp).map((u) => ({ url: u, descripcion: "" }));
+    const porUrl = new Map();
+    for (const i of [
+      ...(general.status === "fulfilled" ? general.value : conservar(false)),
+      ...(acp.status === "fulfilled" ? acp.value : conservar(true)),
+    ]) {
+      const previo = porUrl.get(i.url);
+      if (!previo || (!previo.descripcion && i.descripcion)) porUrl.set(i.url, i);
+    }
+    const items = [...porUrl.values()];
+    estado.feeds = {
+      general: general.status === "fulfilled" ? general.value.length : null,
+      cortoPlazo: acp.status === "fulfilled" ? acp.value.length : null,
+    };
     // Avisos a corto plazo: solo los de la provincia (la lista ya lo dice) y primero, porque duran 1-3 h.
     // Alertas comunes: todas (no dicen la zona hasta abrir el archivo).
     const prov = normalizar(PROVINCIA);
@@ -584,7 +631,8 @@ async function actualizar(logger, notificarAlerta) {
     estado.alertas = seleccionarAlertas([...cacheCap.values()], ahora);
     estado.ultimaConsulta = ahora;
     estado.pendientes = pendientes;
-    estado.ultimoError = null;
+    estado.ultimoError = fallos.length ? `No se pudo leer el ${fallos.join(" ni el ")}` : null;
+    if (fallos.length && logger) logger.warn(`[Clima] ${estado.ultimoError}`);
     if (pendientes) programarContinuacion(logger, notificarAlerta);
 
     if (notificarAlerta) {
@@ -599,7 +647,7 @@ async function actualizar(logger, notificarAlerta) {
       const resumen = estado.alertas.map((a) => `${COLORES[a.color].nombre} ${a.evento} ${fmtMomento(a.inicio, ahora).dia} ${fmtMomento(a.inicio, ahora).hora}`
         + ` en ${textoZonas(a)}${a.incluyeLocal ? ` [incluye ${NOMBRE_ZONA}]` : ""}`).join("; ");
       const falta = pendientes ? ` Faltan leer ${pendientes} de ${urls.length} archivos (tope de pedidos); se sigue a las ${horaCorta(estado.continuarA)}.` : "";
-      logger.info(`[Clima] Feed SMN leído (${items.length} avisos en el país). ${NOMBRE_PROVINCIA}: ${resumen || (pendientes ? "sin alertas por ahora" : "sin alertas")}.${falta}`);
+      logger.info(`[Clima] Feeds SMN leídos (general: ${estado.feeds.general ?? "falló"}, corto plazo: ${estado.feeds.cortoPlazo ?? "falló"} ítems). ${NOMBRE_PROVINCIA}: ${resumen || (pendientes ? "sin alertas por ahora" : "sin alertas")}.${falta}`);
     }
   } catch (e) {
     estado.ultimoError = e.message;
@@ -625,15 +673,103 @@ const horaCorta = (ms) => { const p = partesAR(ms); return `${p.hh}:${p.min}`; }
 let intervalo = null;
 function iniciarClima(logger, notificarAlerta) {
   if (intervalo || process.env.SMN_DESACTIVADO === "1") return;
+  ultimoLogger = logger; ultimoNotificar = notificarAlerta;
   cargarPersistencia();
   actualizar(logger, notificarAlerta);
   intervalo = setInterval(() => actualizar(logger, notificarAlerta), INTERVALO_MS);
   intervalo.unref?.();
 }
 
-// Alertas vigentes o próximas (recalcula vencimientos con la hora actual, sin esperar al próximo ciclo)
-function alertasActuales(ahora = Date.now()) {
-  return estado.alertas.filter((a) => a.fin > ahora).map((a) => ({ ...a, vigenteAhora: a.inicio <= ahora }));
+// ── Alertas cargadas a mano y alertas del SMN ocultas (desde el panel, sección Clima) ──
+// Sirven para cuando el SMN muestra una alerta en su web y todavía no la publica en el feed, o para
+// sacar una alerta del feed que no corresponde. Se guardan en disco: sobreviven a los reinicios.
+const MAX_DURACION_MANUAL = 7 * 24 * 3600 * 1000;
+let manual = null; // { alertas: [...], ocultas: { clave: { cuando, texto } } }
+function leerManual() {
+  if (manual) return manual;
+  manual = { alertas: [], ocultas: {} };
+  try {
+    const d = JSON.parse(fs.readFileSync(MANUAL_FILE, "utf8"));
+    if (Array.isArray(d.alertas)) manual.alertas = d.alertas.filter((a) => a && a.id && COLORES[a.color]);
+    if (d.ocultas && typeof d.ocultas === "object") manual.ocultas = { ...d.ocultas };
+  } catch { /* primera vez o archivo dañado: sin alertas manuales */ }
+  return manual;
+}
+function guardarManual() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = MANUAL_FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(manual));
+  fs.renameSync(tmp, MANUAL_FILE);
+}
+// Limpia lo vencido: alertas manuales terminadas y ocultas de alertas que ya no están en el feed hace 2 días
+function limpiarManual(ahora = Date.now()) {
+  const m = leerManual();
+  const antes = JSON.stringify(m);
+  m.alertas = m.alertas.filter((a) => a.fin > ahora);
+  const enFeed = new Set(estado.alertas.map((a) => a.clave));
+  for (const [k, v] of Object.entries(m.ocultas)) if (!enFeed.has(k) && ahora - (v.cuando || 0) > 2 * 86400000) delete m.ocultas[k];
+  if (JSON.stringify(m) !== antes) { try { guardarManual(); } catch { /* se reintenta la próxima vez */ } }
+  return m;
+}
+
+class DatoInvalido extends Error {}
+function crearAlertaManual(datos, ahora = Date.now()) {
+  const d = datos || {};
+  const color = String(d.color || "");
+  if (!COLORES[color]) throw new DatoInvalido("Elegí el nivel de la alerta (amarilla, naranja o roja).");
+  const evento = String(d.evento || "").replace(/\s+/g, " ").trim();
+  if (evento.length < 3 || evento.length > 60) throw new DatoInvalido("Escribí el fenómeno (por ejemplo «Tormentas»), de 3 a 60 letras.");
+  const descripcion = String(d.descripcion || "").trim().slice(0, 600);
+  const fuente = FUENTES[d.fuente] ? d.fuente : "smn";
+  const inicio = Number(d.inicio), fin = Number(d.fin);
+  if (!Number.isFinite(inicio) || !Number.isFinite(fin)) throw new DatoInvalido("Completá desde cuándo y hasta cuándo rige.");
+  if (fin <= inicio) throw new DatoInvalido("El fin tiene que ser después del inicio.");
+  if (fin <= ahora) throw new DatoInvalido("La alerta ya terminó: revisá la fecha y hora de fin.");
+  if (fin - inicio > MAX_DURACION_MANUAL) throw new DatoInvalido("Una alerta no puede durar más de 7 días.");
+  const validos = DEPARTAMENTOS.map((x) => x.nombre);
+  const departamentos = validos.filter((n) => Array.isArray(d.departamentos) && d.departamentos.includes(n));
+  if (!departamentos.length) throw new DatoInvalido("Marcá al menos un departamento.");
+  const m = leerManual();
+  const a = {
+    id: `m${ahora.toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    manual: true, fuente, color, evento, titular: "", descripcion, inicio, fin, emitida: ahora,
+    departamentos, incluyeLocal: departamentos.includes(NOMBRE_ZONA), url: "",
+  };
+  m.alertas.push(a);
+  guardarManual();
+  return a;
+}
+function borrarAlertaManual(id) {
+  const m = leerManual();
+  const n = m.alertas.length;
+  m.alertas = m.alertas.filter((a) => a.id !== id);
+  if (m.alertas.length === n) return false;
+  guardarManual();
+  return true;
+}
+function ocultarAlerta(clave, ocultar = true) {
+  const m = leerManual();
+  if (ocultar) {
+    const a = estado.alertas.find((x) => x.clave === clave);
+    if (!a) return false;
+    m.ocultas[clave] = { cuando: Date.now(), texto: `${COLORES[a.color].nombre} · ${nombreEvento(a)}` };
+  } else {
+    if (!m.ocultas[clave]) return false;
+    delete m.ocultas[clave];
+  }
+  guardarManual();
+  return true;
+}
+
+// Alertas vigentes o próximas: las del SMN que no se ocultaron más las cargadas a mano
+// (recalcula vencimientos con la hora actual, sin esperar al próximo ciclo)
+function alertasActuales(ahora = Date.now(), { incluirOcultas = false } = {}) {
+  const m = limpiarManual(ahora);
+  const smn = estado.alertas.filter((a) => a.fin > ahora && (incluirOcultas || !m.ocultas[a.clave]));
+  const manuales = m.alertas.map((a) => ({ ...a, clave: `manual|${a.id}` }));
+  return [...manuales, ...smn].map((a) => ({ ...a, vigenteAhora: a.inicio <= ahora }))
+    .sort((x, y) => (y.incluyeLocal - x.incluyeLocal) || (y.vigenteAhora - x.vigenteAhora)
+      || (COLORES[y.color].orden - COLORES[x.color].orden) || (x.inicio - y.inicio));
 }
 
 // Texto para mandarle al vecino al iniciar la conversación, una sola vez cada 30 min por alerta avisada
@@ -651,13 +787,13 @@ function mensajeParaVecino(jid, ahora = Date.now()) {
 
 // Datos para el panel administrativo
 function resumenPanel(ahora = Date.now()) {
-  return {
-    zona: NOMBRE_ZONA,
-    provincia: NOMBRE_PROVINCIA,
-    ultimaConsulta: estado.ultimaConsulta,
-    error: estado.ultimoError,
-    pendientes: estado.pendientes,
-    alertas: alertasActuales(ahora).map((a) => ({
+  const m = leerManual();
+  const paraPanel = (a) => ({
+      clave: a.clave,
+      id: a.manual ? a.id : null,
+      manual: Boolean(a.manual),
+      oculta: Boolean(!a.manual && m.ocultas[a.clave]),
+      fuente: fuenteDe(a).corto,
       color: a.color,
       colorNombre: COLORES[a.color].nombre,
       evento: nombreEvento(a),
@@ -670,12 +806,33 @@ function resumenPanel(ahora = Date.now()) {
       vigencia: capitalizar(fmtVigencia(a, ahora)),
       emitida: fmtEmision(a.emitida),
       url: a.url,
-    })),
+  });
+  const todas = alertasActuales(ahora, { incluirOcultas: true });
+  return {
+    zona: NOMBRE_ZONA,
+    provincia: NOMBRE_PROVINCIA,
+    desactivado: process.env.SMN_DESACTIVADO === "1",
+    ultimaConsulta: estado.ultimaConsulta,
+    error: estado.ultimoError,
+    pendientes: estado.pendientes,
+    feeds: estado.feeds || null,
+    departamentos: DEPARTAMENTOS.map((d) => d.nombre),
+    // Las que ve el vecino (oficiales no ocultas + manuales) y, aparte, las oficiales que se ocultaron
+    alertas: todas.filter((a) => a.manual || !m.ocultas[a.clave]).map(paraPanel),
+    ocultas: todas.filter((a) => !a.manual && m.ocultas[a.clave]).map(paraPanel),
   };
 }
 
+// Consulta manual desde el panel ("Actualizar ahora"), respetando el tope de pedidos del SMN
+let ultimoLogger = null, ultimoNotificar = null;
+async function actualizarAhora() {
+  if (process.env.SMN_DESACTIVADO === "1") return;
+  await actualizar(ultimoLogger, ultimoNotificar);
+}
+
 module.exports = {
-  iniciarClima, mensajeParaVecino, resumenPanel,
+  iniciarClima, mensajeParaVecino, resumenPanel, textoParaVecino: (ahora = Date.now()) => textoParaVecino(alertasActuales(ahora), ahora),
+  crearAlertaManual, borrarAlertaManual, ocultarAlerta, actualizarAhora, DatoInvalido, COLORES, FUENTES,
   // para pruebas
   _test: { parsearFeed, parsearCap, seleccionarAlertas, textoParaVecino, lineaResumen, fmtVigencia, puntoEnPoligono, afectaZona, actualizar, estado, PUNTOS, cupoDisponible, cargarPersistencia, _pedidos: () => pedidos,
     regionDe, cercaDeLaZona, prioridad, obtenerCaps, cacheCap, _regiones: () => regiones, departamentosDe, departamentosDelTexto, DEPARTAMENTOS },
