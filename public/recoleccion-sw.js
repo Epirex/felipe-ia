@@ -8,7 +8,7 @@
 //   el service worker de Reclamos, que usa la carpeta completa.
 // Al cambiar archivos de la lista, subí el número de VERSION.
 // ============================================================
-const VERSION = "recoleccion-v2";
+const VERSION = "recoleccion-v3";
 const BASE = new URL("./", self.location).pathname; // "/felipe/dashboard/" o "/"
 const PANTALLA = BASE + "recoleccion";
 const CASCARA = [

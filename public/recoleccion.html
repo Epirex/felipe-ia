@@ -209,24 +209,6 @@
     .acc-movil .menu-list { min-width: 260px; }
     .menu-item { min-height: 56px; }
 
-    .page {
-      gap: 16px;
-      padding: 16px calc(16px + env(safe-area-inset-right, 0px)) calc(112px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
-    }
-    .page-head h2 { font-size: 24px; line-height: 32px; }
-    .page-head .acc .btn-outlined { display: none; } /* el historial pasa al menú */
-    /* Nuevo aviso: botón flotante, siempre a mano con el pulgar */
-    #btn-aviso {
-      position: fixed; z-index: 15;
-      right: calc(16px + env(safe-area-inset-right, 0px));
-      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-      min-height: 56px; padding: 0 20px 0 16px; border-radius: var(--md-sys-shape-large);
-      background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
-      box-shadow: var(--md-sys-elevation-shadow-3);
-    }
-    .s-cab h2 { font-size: 22px; line-height: 28px; }
-    .z-finde img { width: 72px; height: 72px; }
-
     /* Diálogos como hojas que suben desde abajo */
     dialog, dialog.ancho {
       width: 100%; max-width: 100%; margin: auto 0 0;
@@ -246,9 +228,164 @@
     .bloque { padding: 12px !important; }
     .u-cab > .btn { width: 100%; }
     .u-item { padding: 14px; gap: 8px; }
-    .dias-sel span { min-height: 40px; font-size: 13px; }
 
     #login { place-items: start center; }
+  }
+
+  /* ══ Pantallas para el celular (inicio → zona → paso a paso) ══
+     Solo se ven hasta 760 px; en la computadora se usa la vista completa. */
+  #movil { display: none; }
+  @media (max-width: 760px) {
+    #app.page { display: block; padding: 0; max-width: none; }
+    #app > :not(#movil) { display: none; }
+    #movil { display: block; }
+    body.en-sub .appbar { display: none; }
+
+    .m-vista {
+      display: flex; flex-direction: column; gap: 32px;
+      padding: 20px calc(16px + env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    }
+    .m-adelante { animation: m-adelante 220ms var(--md-sys-motion-easing); }
+    .m-atras { animation: m-atras 220ms var(--md-sys-motion-easing); }
+    @keyframes m-adelante { from { opacity: 0; transform: translateX(24px); } }
+    @keyframes m-atras { from { opacity: 0; transform: translateX(-24px); } }
+    #movil h2:focus { outline: none; }
+
+    .snack { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: none; max-width: none; font-size: 16px; }
+    .m-cargando { padding: 24px 16px; }
+    .m-sec { display: flex; flex-direction: column; gap: 12px; }
+    .m-sec > h3, .m-fecha { font-size: 22px; line-height: 28px; font-weight: 500; }
+    .m-nota { font-size: 16px; line-height: 24px; color: var(--md-sys-color-on-surface-variant); }
+    .m-grande { width: 100%; min-height: 56px; font-size: 17px; }
+    .m-lista {
+      background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-large); overflow: hidden;
+    }
+    .m-lista > * + *, .m-lista > .m-fila + .m-fila { border-top: 1px solid var(--md-sys-color-outline-variant); }
+
+    /* Filas que se tocan */
+    .m-fila {
+      display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 12px 12px 16px;
+      border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    }
+    .m-fila:active { background: var(--md-sys-color-surface-container-high); }
+    .m-fila:focus-visible { outline-offset: -3px; }
+    .m-fila .m-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .m-fila .m-tit { font-size: 18px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+    .m-fila .m-sub { font-size: 15px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .m-fila > .material-symbols-outlined { color: var(--md-sys-color-on-surface-variant); }
+    .m-fila.peligro, .m-fila.peligro > .material-symbols-outlined { color: var(--md-sys-color-error); }
+
+    /* Qué pasa cada día */
+    .m-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .m-semana button {
+      min-height: 48px; padding: 0; border: 0; border-radius: var(--md-sys-shape-medium); cursor: pointer;
+      background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); font: inherit; font-size: 15px; font-weight: 500;
+    }
+    .m-semana button[aria-pressed="true"] { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+    .m-pasada { align-items: flex-start; }
+    .m-hora { flex: 0 0 64px; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+    .m-hora strong { font-size: 20px; line-height: 24px; font-weight: 500; }
+    .m-hora span { font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .m-pasada .m-tit { font-size: 16px; line-height: 22px; font-weight: 400; }
+    .m-ahora { align-self: flex-start; padding: 2px 8px; border-radius: var(--md-sys-shape-small); font-size: 14px; line-height: 20px; font-weight: 500; background: var(--md-sys-color-success-container); color: var(--md-sys-color-on-success-container); }
+
+    /* Avisos publicados */
+    .m-aviso { display: flex; flex-direction: column; gap: 4px; padding: 16px 16px 8px; border-radius: var(--md-sys-shape-large); background: var(--md-sys-color-warning-container); color: var(--md-sys-color-on-warning-container); }
+    .m-aviso.prog { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+    .m-aviso p { font-size: 18px; line-height: 25px; font-weight: 500; overflow-wrap: anywhere; }
+    .m-aviso .m-cuando { font-size: 15px; line-height: 21px; }
+    .m-aviso .btn { align-self: flex-end; color: inherit; }
+
+    /* Encabezado de las pantallas internas */
+    .m-cab {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 4px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 8px calc(4px + env(safe-area-inset-left, 0px));
+      background: var(--md-sys-color-surface-container); border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .m-cab h2 { font-size: 20px; line-height: 26px; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+
+    /* Ficha de un recorrido */
+    .m-ficha { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large); }
+    .m-ficha h4 { margin: 0; font-size: 18px; line-height: 25px; font-weight: 500; overflow-wrap: anywhere; }
+    .m-ficha h4 + p { margin-top: -10px; font-size: 16px; line-height: 23px; overflow-wrap: anywhere; }
+    .m-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .m-dias span {
+      display: grid; place-items: center; height: 36px; border-radius: var(--md-sys-shape-small);
+      font-size: 15px; color: var(--md-sys-color-on-surface-variant);
+    }
+    .m-dias .si { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-weight: 700; }
+    .m-horario { display: flex; align-items: flex-start; gap: 8px; font-size: 20px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .m-horario > .material-symbols-outlined { margin-top: 1px; color: var(--md-sys-color-on-surface-variant); }
+    .m-horario div > div { white-space: nowrap; }
+    .m-ficha .btn { width: 100%; }
+    .m-plegar > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+    .m-plegar > summary::-webkit-details-marker { display: none; }
+    .m-plegar > summary .material-symbols-outlined { transition: transform 180ms var(--md-sys-motion-easing); }
+    .m-plegar[open] > summary .material-symbols-outlined { transform: rotate(180deg); }
+    .m-ficha .m-plegar + .m-plegar, .m-ficha .m-plegar + .m-mapa { margin-top: -10px; }
+    .m-calles li { padding: 8px 0; font-size: 16px; line-height: 22px; border-top: 1px solid var(--md-sys-color-outline-variant); overflow-wrap: anywhere; }
+    .m-mapa { display: block; width: 100%; padding: 0; border: 0; background: transparent; border-radius: var(--md-sys-shape-medium); overflow: hidden; cursor: zoom-in; }
+    .m-mapa img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+    .m-vista > .m-plegar { border-top: 1px solid var(--md-sys-color-outline-variant); }
+
+    /* Paso a paso: una pregunta por pantalla, con los botones siempre abajo */
+    .m-asis { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--md-sys-color-surface); }
+    .m-asis .m-cab { position: static; padding-bottom: 4px; border-bottom: 0; }
+    .m-asis .m-cab > div { min-width: 0; display: flex; flex-direction: column; }
+    .m-asis .m-cab strong { font-size: 17px; line-height: 23px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-asis .m-cab span.m-num { font-size: 15px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .m-avance { display: flex; gap: 4px; padding: 4px 16px 12px; background: var(--md-sys-color-surface-container); }
+    .m-avance i { flex: 1; height: 6px; border-radius: 3px; background: var(--md-sys-color-outline-variant); }
+    .m-avance i.si { background: var(--md-sys-color-primary); }
+    .m-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px calc(16px + env(safe-area-inset-right, 0px)) 32px calc(16px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 20px; }
+    .m-cuerpo > * { flex-shrink: 0; }
+    .m-cuerpo h2 { font-size: 26px; line-height: 32px; font-weight: 500; text-wrap: balance; }
+    .m-cuerpo h2 + .m-nota { margin-top: -12px; }
+    .m-pie { padding: 12px calc(16px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 10px; background: var(--md-sys-color-surface-container); border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .m-pie > div:last-child { display: flex; gap: 8px; }
+    .m-pie .btn { min-height: 56px; font-size: 17px; flex: 1 1 0; }
+    .m-pie .btn-filled { flex-grow: 2; }
+    .m-pie .err { font-size: 16px; }
+
+    /* Opciones para elegir (días, motivo, zona) */
+    .m-op { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; cursor: pointer; }
+    .m-op:has(input:checked) { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+    .m-op:has(input:focus-visible) { outline: 3px solid var(--md-sys-color-primary); outline-offset: -3px; }
+    .m-op input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--md-sys-color-primary); outline: none; }
+    .m-op span:not(.material-symbols-outlined) { flex: 1 1 auto; min-width: 0; font-size: 18px; line-height: 24px; overflow-wrap: anywhere; }
+    .m-op small { display: block; font-size: 15px; line-height: 20px; }
+    .m-resumen { font-size: 17px; line-height: 24px; font-weight: 500; }
+
+    /* Horario: botones de media hora, o tocar la hora para elegirla exacta */
+    .m-franja { display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large); }
+    .m-franja label { display: block; margin-bottom: 6px; font-size: 16px; line-height: 22px; font-weight: 500; }
+    .m-reloj { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; }
+    .m-reloj button { height: 60px; display: grid; place-items: center; border: 0; border-radius: var(--md-sys-shape-medium); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); cursor: pointer; }
+    .m-reloj button:active { transform: scale(.95); }
+    .m-reloj input.f { height: 60px; padding: 8px; text-align: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: var(--md-sys-shape-small); }
+    .m-reloj input.f::-webkit-date-and-time-value { text-align: center; }
+    .m-reloj input.f::-webkit-calendar-picker-indicator { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; }
+    .m-reloj input.f { position: relative; }
+    .m-quitar { color: var(--md-sys-color-error); }
+
+    /* Listas para escribir (calles, contenedores) */
+    .m-renglones { display: flex; flex-direction: column; gap: 8px; }
+    .m-renglon { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 4px; align-items: center; }
+    .m-cuerpo .campo { font-size: 16px; line-height: 22px; }
+    .m-cuerpo .f { font-weight: 400; font-size: 17px; line-height: 24px; border-radius: var(--md-sys-shape-small); }
+    .m-cuerpo .m-reloj .f { font-size: 24px; font-weight: 500; }
+    .m-mapa-ver { width: 100%; border-radius: var(--md-sys-shape-large); border: 1px solid var(--md-sys-color-outline-variant); display: block; }
+
+    /* Revisar */
+    .m-rev { display: flex; align-items: flex-start; gap: 8px; padding: 12px 4px 12px 16px; }
+    .m-rev > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
+    .m-rev .m-et { font-size: 15px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+    .m-rev .m-val { font-size: 17px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+    .m-rev .m-antes { font-size: 15px; line-height: 21px; overflow-wrap: anywhere; color: var(--md-sys-color-on-surface-variant); }
+    .m-rev.cambio { background: var(--md-sys-color-success-container); color: var(--md-sys-color-on-success-container); }
+    .m-rev.cambio .m-et, .m-rev.cambio .m-antes, .m-rev.cambio .btn { color: inherit; }
+    .m-rev .btn { flex-shrink: 0; padding: 0 12px; }
   }
 
   /* Ingreso (compu y celular): pantalla completa, sin tarjeta flotante, con el logo de Valle Viejo */
@@ -294,6 +431,8 @@
         <div class="menu-list">
           <a class="menu-item" id="mi-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Panel principal</a>
           <button type="button" class="menu-item" id="mi-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
+          <button type="button" class="menu-item" id="mi-zona" onclick="abrirZonaNueva()" hidden><span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span> Agregar una zona</button>
+          <button type="button" class="menu-item" id="mi-contacto" onclick="abrirContacto()" hidden><span class="material-symbols-outlined" aria-hidden="true">call</span> Teléfonos del mensaje</button>
           <button type="button" class="menu-item" onclick="abrirHistorial()"><span class="material-symbols-outlined" aria-hidden="true">history</span> Historial de cambios</button>
           <button type="button" class="menu-item" id="mi-instalar" onclick="instalarApp()" hidden><span class="material-symbols-outlined" aria-hidden="true">install_mobile</span> Instalar la app</button>
           <button type="button" class="menu-item" data-alternar-tema><span class="material-symbols-outlined" data-tema-icono aria-hidden="true">dark_mode</span> <span data-tema-texto>Usar modo oscuro</span></button>
@@ -331,6 +470,9 @@
 </section>
 
 <main id="app" class="page" hidden>
+  <!-- Celular: pantallas propias (inicio, zona y paso a paso). El resto de <main> es la vista de la computadora. -->
+  <div id="movil"><p class="m-cargando">Cargando el cronograma…</p></div>
+
   <div class="page-head">
     <h2>Cronograma de recolección</h2>
     <div class="acc">
@@ -656,7 +798,7 @@
     for (const id of ["btn-usuarios", "btn-panel", "mi-usuarios", "mi-panel"]) $(id).hidden = !esAdmin();
     $("btn-aviso").hidden = !puede("avisos");
     $("btn-zona").hidden = !puede("cronograma");
-    $("btn-contacto").hidden = !puede("cronograma");
+    for (const id of ["btn-contacto", "mi-zona", "mi-contacto"]) $(id).hidden = !puede("cronograma");
     colorBarra();
     cargar();
   }
@@ -679,6 +821,7 @@
   }
 
   async function cerrarSesion() {
+    pila = [{ v: "inicio" }]; asis = null; diaVisto = null;
     await fetch("/api/recoleccion/logout", { method: "POST" }).catch(() => {});
     crono = null; mostrarLogin();
   }
@@ -764,6 +907,8 @@
         el("div", { className: "info", textContent: d.pie ? "Cierre: «" + d.pie + "»" : "Sin frase de cierre" }),
       );
     }
+
+    pintarMovil();
   }
 
   function tarjetaZona(z, i) {
@@ -1006,26 +1151,28 @@
   function quitarMapa() { finde.mapa = null; pintarMapa(); vistaPrevia(); }
 
   // La foto se achica en el navegador (máx. 1600 px) antes de mandarla: más rápida de subir y de ver en WhatsApp
+  async function subirImagenMapa(archivo) {
+    const url = URL.createObjectURL(archivo);
+    let img;
+    try {
+      img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("No se pudo leer la imagen.")); i.src = url; });
+    } finally { URL.revokeObjectURL(url); }
+    const escala = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * escala); c.height = Math.round(img.naturalHeight * escala);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return (await enviar("/api/recoleccion/mapas", "POST", { imagen: c.toDataURL("image/jpeg", 0.85) })).id;
+  }
   async function subirMapa(input) {
     const archivo = input.files && input.files[0];
     input.value = "";
     if (!archivo) return;
     $("z-err").textContent = "";
     $("z-mapa-btn").textContent = "Subiendo…";
-    try {
-      const url = URL.createObjectURL(archivo);
-      const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("No se pudo leer la imagen.")); i.src = url; });
-      URL.revokeObjectURL(url);
-      const escala = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.naturalWidth * escala); c.height = Math.round(img.naturalHeight * escala);
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      const j = await enviar("/api/recoleccion/mapas", "POST", { imagen: c.toDataURL("image/jpeg", 0.85) });
-      finde.mapa = j.id;
-      vistaPrevia();
-    } catch (e) { $("z-err").textContent = e.message; }
+    try { finde.mapa = await subirImagenMapa(archivo); vistaPrevia(); }
+    catch (e) { $("z-err").textContent = e.message; }
     pintarMapa();
   }
 
@@ -1240,6 +1387,741 @@
     if (!ok) return;
     try { await enviar("/api/recoleccion-usuarios/" + u.id, "DELETE"); await cargarUsuarios(); FelipeUI.avisar("Usuario eliminado."); }
     catch (e) { $("u-err-lista").textContent = e.message; }
+  }
+
+  // ══ Celular: inicio → zona → paso a paso ══════════════════════
+  // Cada pantalla es una entrada de "pila" y también del historial del navegador: el botón «atrás» del teléfono funciona.
+  // asis = asistente en curso: { titulo, pasos, d (lo que se está editando), orig, guardar… }. Nada se guarda hasta el último paso.
+  const DIA_CORTO = { 1: "Lu", 2: "Ma", 3: "Mi", 4: "Ju", 5: "Vi", 6: "Sá", 0: "Do" };
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function diaLargo(iso, conMes = true) {
+    const d = new Date(iso + "T12:00:00");
+    return `${NOMBRE_DIA[d.getDay()]} ${d.getDate()}` + (conMes ? ` de ${MESES[d.getMonth()]}` : "");
+  }
+
+  let pila = [{ v: "inicio" }], asis = null, saliendo = false, diaVisto = null;
+  history.replaceState({ m: 0 }, "");
+
+  function ir(vista) {
+    pila[pila.length - 1].y = window.scrollY;
+    pila.push(vista);
+    history.pushState({ m: pila.length - 1 }, "");
+    pintarMovil("adelante");
+  }
+  const pasosAbiertos = () => pila.filter((p) => p.v === "paso").length;
+  const hayCambios = () => !!asis && !igual(asis.d, asis.inicial);
+  const confirmarSalida = () => FelipeUI.confirmar({ titulo: "¿Salir sin guardar?", texto: "Se pierde lo que cambiaste.", cancelar: "Seguir acá", aceptar: "Salir", peligro: true });
+
+  window.addEventListener("popstate", async (ev) => {
+    const n = (ev.state && ev.state.m) || 0;
+    if (n > pila.length - 1) return history.back(); // «adelante» del navegador: no hay nada ahí
+    if (hayCambios() && !saliendo && pila[n].v !== "paso") {
+      // Se iba del paso a paso con cambios: se queda en la pantalla y se pregunta
+      for (let i = n + 1; i < pila.length; i++) history.pushState({ m: i }, "");
+      if (document.querySelector("dialog[open]")) return;
+      if (await confirmarSalida()) cerrarAsistente();
+      return;
+    }
+    pila.length = n + 1;
+    if (pila[n].v !== "paso") { asis = null; saliendo = false; }
+    pintarMovil("atras");
+  });
+  function cerrarAsistente() { saliendo = true; history.go(-pasosAbiertos()); }
+  async function salirAsistente() {
+    if (!hayCambios() || await confirmarSalida()) cerrarAsistente();
+  }
+
+  function pintarMovil(direccion) {
+    const vista = pila[pila.length - 1];
+    if (vista.v === "paso" && !direccion) return; // una actualización de datos no interrumpe lo que se está escribiendo
+    const cont = $("movil");
+    const zona = vista.v === "zona" && zonas().find((z) => z.id === vista.id);
+    const nodos = vista.v === "paso" ? pantallaPaso(vista) : zona ? pantallaZona(zona) : pantallaInicio();
+    document.body.classList.toggle("en-sub", vista.v === "paso" || !!zona);
+    cont.replaceChildren(...nodos);
+    if (!direccion) return;
+    cont.querySelector(".m-cuerpo, .m-vista").classList.add("m-" + direccion);
+    window.scrollTo(0, direccion === "atras" ? (vista.y || 0) : 0);
+    // Desde un horario de hoy se entra directo a la ficha de ese recorrido
+    const ficha = direccion === "adelante" && vista.ficha ? cont.querySelectorAll(".m-ficha")[vista.ficha] : null;
+    if (ficha) window.scrollTo(0, ficha.getBoundingClientRect().top + window.scrollY - 80);
+    const h = cont.querySelector("h2");
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  // ── Piezas ──
+  function btn(texto, clase, alTocar, ic) {
+    const b = el("button", { type: "button", className: "btn " + clase + (ic ? " con-icono" : "") }, [ic ? icono(ic) : null, texto]);
+    b.onclick = alTocar;
+    return b;
+  }
+  function fila(titulo, sub, alTocar, { ic = null, flecha = true, clase = "" } = {}) {
+    const b = el("button", { type: "button", className: "m-fila " + clase }, [
+      ic ? icono(ic) : null,
+      el("span", { className: "m-txt" }, [el("span", { className: "m-tit", textContent: titulo }), sub ? el("span", { className: "m-sub", textContent: sub }) : null]),
+      flecha ? icono("chevron_right") : null,
+    ]);
+    b.onclick = alTocar;
+    return b;
+  }
+  const nota = (texto) => el("p", { className: "m-nota", textContent: texto });
+  const tiraDias = (dias) => el("div", { className: "m-dias", role: "img", ariaLabel: textoDias(dias) },
+    ORDEN.map((d) => el("span", { className: dias.includes(d) ? "si" : "", textContent: DIA_CORTO[d] })));
+  const horarioGrande = (franjas) => el("div", { className: "m-horario" }, [icono("schedule"), el("div", {}, franjas.map((f) => el("div", { textContent: `${f.desde} a ${f.hasta} hs` })))]);
+  const nombreGrupo = (g) => g.titulo || g.lugares;
+  const cantidad = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+  function plegable(titulo, lista) {
+    return el("details", { className: "m-plegar" }, [
+      el("summary", {}, [titulo, icono("expand_more")]),
+      el("ul", { className: "m-calles" }, lista.map((t) => el("li", { textContent: t }))),
+    ]);
+  }
+
+  // ── Inicio: qué pasa hoy, avisos y zonas ──
+  function pasadasDel(dia) {
+    const l = [];
+    for (const z of zonas()) {
+      z.grupos.forEach((g, i) => { if (g.dias.includes(dia)) for (const f of g.franjas) {
+        const lugares = mayuscula(g.lugares.replace(/^barrios? (de )?/i, ""));
+        l.push({ f, z, ficha: i, que: g.titulo ? g.titulo + (g.lugares ? ": " + g.lugares : "") : lugares });
+      } });
+      if (z.finde && (dia === 0 || dia === 6)) for (const f of z.finde.franjas) l.push({ f, z, ficha: z.grupos.length, que: "Recorrido de fin de semana" });
+    }
+    return l.sort((a, b) => a.f.desde.localeCompare(b.f.desde));
+  }
+  function bloqueDia() {
+    const hoy = new Date().getDay();
+    const dia = diaVisto == null ? hoy : diaVisto;
+    const ahora = new Date().toTimeString().slice(0, 5);
+    const pasa = pasadasDel(dia);
+    const sec = el("section", { className: "m-sec" }, [
+      el("h3", { textContent: dia === hoy ? "Hoy pasa el camión" : "El " + NOMBRE_DIA[dia] + " pasa el camión" }),
+      el("div", { className: "m-semana", role: "group", ariaLabel: "Ver otro día" }, ORDEN.map((d) => {
+        const b = el("button", { type: "button", textContent: d === hoy ? "Hoy" : DIA_CORTO[d], ariaLabel: NOMBRE_DIA[d] + (d === hoy ? " (hoy)" : ""), ariaPressed: String(d === dia) });
+        b.onclick = () => {
+          diaVisto = d;
+          const nueva = bloqueDia();
+          sec.replaceWith(nueva);
+          nueva.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+        };
+        return b;
+      })),
+      pasa.length
+        ? el("div", { className: "m-lista" }, pasa.map(({ f, z, que, ficha }) => {
+            const enCurso = dia === hoy && f.desde <= ahora && ahora < f.hasta;
+            const b = el("button", { type: "button", className: "m-fila m-pasada" }, [
+              el("span", { className: "m-hora" }, [el("strong", { textContent: f.desde }), el("span", { textContent: "a " + f.hasta })]),
+              el("span", { className: "m-txt" }, [
+                el("span", { className: "m-tit", textContent: que }),
+                el("span", { className: "m-sub", textContent: z.nombre }),
+                enCurso ? el("span", { className: "m-ahora", textContent: "En horario ahora" }) : null,
+              ]),
+              icono("chevron_right"),
+            ]);
+            b.onclick = () => ir({ v: "zona", id: z.id, ficha });
+            return b;
+          }))
+        : nota("No hay recolección cargada para este día."),
+    ]);
+    return sec;
+  }
+  function pantallaInicio() {
+    if (!crono && !ultimaCarga) {
+      return [el("div", { className: "m-vista" }, [nota("No se pudo cargar el cronograma. Revisá la conexión a internet."), btn("Volver a intentar", "btn-filled m-grande", cargar, "refresh")])];
+    }
+    const hoy = hoyISO();
+    const partes = [
+      el("div", { className: "m-sec" }, [
+        el("h2", { className: "m-fecha", textContent: mayuscula(diaLargo(hoy)) }),
+        puede("avisos") ? btn("Publicar un aviso", "btn-filled m-grande", abrirAvisoGuiado, "campaign") : null,
+      ]),
+    ];
+    if (avisos.length) {
+      partes.push(el("section", { className: "m-sec" }, [
+        el("h3", { textContent: avisos.length === 1 ? "Aviso publicado" : "Avisos publicados" }),
+        ...avisos.map((a) => {
+          const vigente = a.desde <= hoy;
+          const cuando = !vigente
+            ? (a.desde === a.hasta ? "Se va a ver el " + diaLargo(a.desde) : `Se va a ver del ${diaLargo(a.desde, false)} al ${diaLargo(a.hasta)}`)
+            : a.hasta === hoy ? "Se ve solo hoy" : "Se ve hasta el " + diaLargo(a.hasta);
+          return el("div", { className: "m-aviso" + (vigente ? "" : " prog") }, [
+            el("p", { textContent: a.texto }),
+            el("span", { className: "m-cuando", textContent: (a.zona ? nombreZona(a.zona) || "Zona eliminada" : "Todas las zonas") + ". " + cuando + "." }),
+            puede("avisos") ? btn("Quitar aviso", "", () => quitarAviso(a), "close") : null,
+          ]);
+        }),
+      ]));
+    }
+    partes.push(bloqueDia());
+    const lista = zonas().map((z) => fila(z.nombre, cantidad(z.grupos.length, "recorrido", "recorridos") + (z.finde ? " y fin de semana" : ""), () => ir({ v: "zona", id: z.id })));
+    partes.push(el("section", { className: "m-sec" }, [
+      el("h3", { textContent: "Zonas" }),
+      nota(puede("cronograma") ? "Tocá una zona para ver o cambiar sus días, horarios y barrios." : "Tocá una zona para ver sus días, horarios y barrios."),
+      lista.length ? el("div", { className: "m-lista" }, lista) : nota("Todavía no hay zonas cargadas."),
+      crono ? nota(`Último cambio: ${fechaHora(crono.fecha)}, ${crono.por}.`) : null,
+    ]));
+    return [el("div", { className: "m-vista" }, partes)];
+  }
+
+  // ── Una zona ──
+  function pantallaZona(z) {
+    const edita = puede("cronograma");
+    const atras = el("button", { type: "button", className: "icon-btn", ariaLabel: "Volver al inicio" }, [icono("arrow_back")]);
+    atras.onclick = () => history.back();
+    const partes = [
+      btn("Ver el mensaje que recibe el vecino", "btn-outlined m-grande", () => verMensaje(z), "chat"),
+      el("section", { className: "m-sec" }, [
+        el("h3", { textContent: "Recorridos de la semana" }),
+        ...z.grupos.map((g) => el("article", { className: "m-ficha" }, [
+          el("h4", { textContent: nombreGrupo(g) }),
+          g.titulo && g.lugares ? el("p", { textContent: g.lugares }) : null,
+          tiraDias(g.dias),
+          horarioGrande(g.franjas),
+          edita ? Object.assign(btn("Cambiar", "btn-tonal", () => abrirRecorrido(z, g), "edit"), { ariaLabel: "Cambiar " + nombreGrupo(g) }) : null,
+        ])),
+        z.grupos.length ? null : nota("No hay recorridos cargados en la semana."),
+        edita ? btn("Agregar un recorrido", "btn-outlined m-grande", () => abrirRecorrido(z, null), "add") : null,
+      ]),
+      el("section", { className: "m-sec" }, [
+        el("h3", { textContent: "Fines de semana y feriados" }),
+        z.finde ? fichaFinde(z) : nota("En esta zona no hay recolección los fines de semana ni feriados."),
+        !z.finde && edita ? btn("Agregar fin de semana", "btn-outlined m-grande", () => abrirFinde(z), "add") : null,
+      ]),
+    ];
+    if (edita) {
+      const i = zonas().findIndex((x) => x.id === z.id);
+      const lugar = `Es la opción ${i + 1} del menú de Felipe`;
+      partes.push(el("details", { className: "m-plegar" }, [
+        el("summary", {}, ["Más opciones de la zona", icono("expand_more")]),
+        el("div", { className: "m-lista" }, [
+          fila("Cambiar el nombre", null, () => abrirNombre(z), { ic: "edit", flecha: false }),
+          i > 0 ? fila("Subir en la lista", lugar, () => moverZonaMovil(z, -1), { ic: "arrow_upward", flecha: false }) : null,
+          i < zonas().length - 1 ? fila("Bajar en la lista", lugar, () => moverZonaMovil(z, 1), { ic: "arrow_downward", flecha: false }) : null,
+          fila("Eliminar la zona", null, () => eliminarZonaMovil(z), { ic: "delete", flecha: false, clase: "peligro" }),
+        ]),
+      ]));
+    }
+    return [el("header", { className: "m-cab" }, [atras, el("h2", { textContent: z.nombre })]), el("div", { className: "m-vista" }, partes)];
+  }
+  function fichaFinde(z) {
+    const f = z.finde;
+    let mapa = null;
+    if (f.mapa) {
+      mapa = el("button", { type: "button", className: "m-mapa", ariaLabel: "Ver el mapa en grande" }, [el("img", { src: urlMapa(f.mapa), alt: "Mapa del recorrido de " + z.nombre })]);
+      mapa.onclick = () => verMapa(z);
+    }
+    return el("article", { className: "m-ficha" }, [
+      horarioGrande(f.franjas),
+      mapa,
+      f.calles.length ? plegable("Ver " + cantidad(f.calles.length, "calle", "calles"), f.calles) : null,
+      f.contenedores.length ? plegable("Ver " + cantidad(f.contenedores.length, "contenedor", "contenedores"), f.contenedores) : null,
+      puede("cronograma") ? Object.assign(btn("Cambiar", "btn-tonal", () => abrirFinde(z), "edit"), { ariaLabel: "Cambiar fines de semana y feriados" }) : null,
+    ]);
+  }
+  async function moverZonaMovil(z, paso) {
+    const antes = zonas().findIndex((x) => x.id === z.id);
+    await moverZona(antes, paso);
+    const ahora = zonas().findIndex((x) => x.id === z.id);
+    if (ahora !== antes) FelipeUI.avisar(`Listo: ${z.nombre} ahora es la opción ${ahora + 1}.`);
+  }
+  async function eliminarZonaMovil(z) {
+    const ok = await FelipeUI.confirmar({
+      titulo: "¿Eliminar " + z.nombre + "?",
+      texto: "Felipe deja de mostrar esta zona. Si te equivocaste, la podés recuperar desde el historial de cambios.",
+      aceptar: "Sí, eliminar", peligro: true,
+    });
+    if (!ok) return;
+    try {
+      await guardarCambio((datos) => { datos.zonas = datos.zonas.filter((x) => x.id !== z.id); }, "Eliminó la zona " + z.nombre);
+      history.back();
+      FelipeUI.avisar("Zona eliminada.");
+    } catch (e) { FelipeUI.avisar(textoError(e)); }
+  }
+
+  // ── Guardar un cambio chico sobre la última versión ──
+  // Si otra persona guardó en el medio, se vuelve a aplicar sobre lo nuevo. aplicar() avisa si justo cambió lo mismo.
+  async function guardarCambio(aplicar, textoNota) {
+    for (let intento = 0; ; intento++) {
+      const datos = crono ? copia(crono.datos) : { zonas: [], telefonos: [], pie: "" };
+      aplicar(datos);
+      try { await enviar("/api/recoleccion/cronograma", "PUT", { base: crono ? crono.id : null, datos, nota: textoNota.slice(0, 120) }); break; }
+      catch (e) {
+        if (e.status !== 409 || intento) throw e;
+        await cargar();
+      }
+    }
+    await cargar();
+  }
+  const YA_CAMBIO = "Otra persona cambió esto mismo recién. Salí y volvé a entrar para ver cómo quedó.";
+  function zonaDe(datos, id) {
+    const z = datos.zonas.find((x) => x.id === id);
+    if (!z) throw new Error("Esta zona ya no existe: otra persona la eliminó.");
+    return z;
+  }
+
+  function conHorario(z) {
+    if (!z.grupos.length && !z.finde) throw new Error("Es lo único que tiene esta zona. Si la zona ya no existe, salí y usá «Eliminar la zona», en «Más opciones de la zona».");
+  }
+
+  // ── Asistentes ──
+  function abrirAsistente(a) {
+    if (a.finde) for (const c of ["calles", "contenedores"]) if (!a.d[c].length) a.d[c] = [""];
+    a.inicial = copia(a.d);
+    asis = a; saliendo = false;
+    ir({ v: "paso", id: a.pasos[0] });
+  }
+  function abrirRecorrido(z, g) {
+    const ubicar = (datos) => {
+      const zz = zonaDe(datos, z.id), i = zz.grupos.findIndex((x) => igual(x, g));
+      if (i < 0) throw new Error(YA_CAMBIO);
+      return { zz, i };
+    };
+    abrirAsistente({
+      titulo: z.nombre, orig: g,
+      d: g ? copia(g) : { titulo: "", lugares: "", dias: [], franjas: [franjaVacia()] },
+      pasos: ["barrios", "dias", "horario", "revisar"],
+      quitar: g ? {
+        texto: "Quitar este recorrido", titulo: "¿Quitar este recorrido?",
+        detalle: `«${nombreGrupo(g)}»\n\nFelipe deja de mostrarlo. Lo podés recuperar desde el historial de cambios.`,
+        hacer: () => guardarCambio((datos) => { const { zz, i } = ubicar(datos); zz.grupos.splice(i, 1); conHorario(zz); }, `${z.nombre}: quitó «${nombreGrupo(g)}»`),
+      } : null,
+      guardar: (d) => guardarCambio((datos) => {
+        if (!g) { zonaDe(datos, z.id).grupos.push(d); return; }
+        const { zz, i } = ubicar(datos);
+        zz.grupos[i] = d;
+      }, g ? `${z.nombre}: cambió ${cambiosDe(g, d)} de «${nombreGrupo(d)}»` : `${z.nombre}: agregó «${nombreGrupo(d)}»`),
+      listo: g ? "Cambio guardado. Felipe ya manda lo nuevo." : "Recorrido agregado. Felipe ya lo muestra.",
+      vista: (datos, d) => {
+        if (g) { const { zz, i } = ubicar(datos); zz.grupos[i] = d; } else zonaDe(datos, z.id).grupos.push(d);
+        return z.id;
+      },
+    });
+  }
+  function abrirFinde(z) {
+    const f = z.finde;
+    abrirAsistente({
+      titulo: z.nombre + ", fin de semana", orig: f, finde: true,
+      d: f ? copia(f) : { franjas: [franjaVacia()], calles: [], contenedores: [], mapa: null },
+      pasos: ["horario", "calles", "contenedores", "mapa", "revisar"],
+      quitar: f ? {
+        texto: "Quitar los fines de semana", titulo: "¿Quitar los fines de semana y feriados?",
+        detalle: `Felipe deja de mostrar el horario, las calles y el mapa de fin de semana de ${z.nombre}. Lo podés recuperar desde el historial de cambios.`,
+        hacer: () => guardarCambio((datos) => { const zz = zonaDe(datos, z.id); zz.finde = null; conHorario(zz); }, `${z.nombre}: quitó fines de semana y feriados`),
+      } : null,
+      guardar: (d) => guardarCambio((datos) => {
+        const zz = zonaDe(datos, z.id);
+        if (!igual(zz.finde, f)) throw new Error(YA_CAMBIO);
+        zz.finde = d;
+      }, f ? `${z.nombre}: cambió ${cambiosDe(f, d)} de fin de semana` : `${z.nombre}: agregó fines de semana y feriados`),
+      listo: "Cambio guardado. Felipe ya manda lo nuevo.",
+      vista: (datos, d) => { zonaDe(datos, z.id).finde = d; return z.id; },
+    });
+  }
+  function abrirZonaNueva() {
+    const armar = (d) => ({ id: idNuevo(d.nombre), nombre: d.nombre, grupos: [{ titulo: d.titulo, lugares: d.lugares, dias: d.dias, franjas: d.franjas }], finde: null });
+    abrirAsistente({
+      titulo: "Zona nueva", orig: null,
+      d: { nombre: "", titulo: "", lugares: "", dias: [], franjas: [franjaVacia()] },
+      pasos: ["nombre", "barrios", "dias", "horario", "revisar"],
+      guardar: (d) => guardarCambio((datos) => { datos.zonas.push(armar(d)); }, "Agregó la zona " + d.nombre),
+      listo: "Zona agregada. Felipe ya la muestra.",
+      vista: (datos, d) => { const z = armar(d); datos.zonas.push(z); return z.id; },
+    });
+  }
+  function abrirNombre(z) {
+    abrirAsistente({
+      titulo: z.nombre, orig: { nombre: z.nombre }, d: { nombre: z.nombre }, pasos: ["nombre"],
+      guardar: (d) => guardarCambio((datos) => { zonaDe(datos, z.id).nombre = d.nombre; }, `Cambió el nombre de ${z.nombre} a ${d.nombre}`),
+      listo: "Nombre cambiado.",
+    });
+  }
+
+  // Motivos frecuentes: el texto se arma solo según los días elegidos, y al final se puede corregir
+  const MOTIVOS = [
+    ["lluvia", "rainy", "Lluvia", "no hay recolección por la lluvia"],
+    ["feriado", "event", "Feriado", "no hay recolección por el feriado"],
+    ["camion", "build", "Problema con el camión", "no hay recolección por un problema con el camión"],
+    ["demora", "schedule", "El camión se atrasa", "el camión pasa más tarde de lo habitual"],
+    ["otro", "edit", "Otra cosa", ""],
+  ];
+  function textoAviso(d) {
+    if (d.texto != null) return d.texto;
+    const m = MOTIVOS.find((x) => x[0] === d.motivo);
+    return (d.desde === d.hasta ? "Hoy " : `Hasta el ${diaLargo(d.hasta)} `) + m[3] + ".";
+  }
+  function abrirAvisoGuiado() {
+    abrirAsistente({
+      titulo: "Publicar un aviso", orig: null, esAviso: true,
+      d: { motivo: "", texto: null, cuando: "hoy", desde: hoyISO(), hasta: hoyISO(), zona: "" },
+      pasos: ["motivo", "cuando", "donde", "revisar"],
+      guardar: async (d) => {
+        await enviar("/api/recoleccion/avisos", "POST", { texto: textoAviso(d), zona: d.zona, desde: d.desde, hasta: d.hasta });
+        await cargar();
+      },
+      listo: "Aviso publicado.",
+    });
+  }
+
+  const CAMPOS = { titulo: "el nombre", lugares: "los barrios", dias: "los días", franjas: "el horario", calles: "las calles", contenedores: "los contenedores", mapa: "el mapa" };
+  const cambiosDe = (a, b) => unirY(Object.keys(CAMPOS).filter((k) => k in b && !igual(a[k], b[k])).map((k) => CAMPOS[k])) || "los datos";
+  // Lo escrito, prolijo: sin renglones vacíos ni espacios de más
+  function limpio(d) {
+    const l = copia(d);
+    for (const k of ["nombre", "titulo", "lugares"]) if (k in l) l[k] = l[k].replace(/\s+/g, " ").trim();
+    for (const k of ["calles", "contenedores"]) if (k in l) l[k] = l[k].map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+    return l;
+  }
+  function textoError(e) {
+    return e instanceof TypeError ? "Sin conexión a internet. Lo que cargaste sigue acá: cuando vuelva la señal, tocá el botón otra vez." : e.message;
+  }
+
+  // Cada paso: la pregunta, la ayuda, cómo se dibuja y qué falta para seguir
+  const PASOS = {
+    nombre: {
+      titulo: () => "¿Cómo se llama la zona?",
+      pintar: (d) => [campoTexto("Nombre de la zona", d, "nombre", { maxLength: 60, placeholder: "Ejemplo: Zona Sur" })],
+      falta: (d) => (d.nombre.trim().length < 2 ? "Escribí el nombre de la zona." : ""),
+    },
+    barrios: {
+      titulo: () => "¿Por qué barrios pasa?",
+      ayuda: () => "Escribí los nombres separados por comas. Así los lee el vecino.",
+      pintar: (d) => [
+        campoTexto("Barrios o lugares", d, "lugares", { maxLength: 400, placeholder: "Ejemplo: Villa Dolores, Polcos y Santa Rosa" }, true),
+        campoTexto("Nombre del recorrido (opcional)", d, "titulo", { maxLength: 80, placeholder: "Ejemplo: Zona comercial" }),
+      ],
+      falta: (d) => (!d.lugares.trim() && !d.titulo.trim() ? "Escribí al menos un barrio." : ""),
+    },
+    dias: {
+      titulo: () => "¿Qué días pasa el camión?",
+      pintar: (d) => {
+        const resumen = el("p", { className: "m-resumen", ariaLive: "polite" });
+        const lista = el("div", { className: "m-lista" });
+        const contar = () => { resumen.textContent = d.dias.length ? "Pasa: " + textoDias(d.dias).toLowerCase() + "." : "Todavía no marcaste ningún día."; };
+        const cajas = ORDEN.map((n) => {
+          const cb = el("input", { type: "checkbox", checked: d.dias.includes(n), value: n });
+          cb.onchange = () => { d.dias = ORDEN.filter((x, i) => cajas[i].checked); contar(); sinError(); };
+          lista.appendChild(el("label", { className: "m-op" }, [cb, el("span", { textContent: mayuscula(NOMBRE_DIA[n]) })]));
+          return cb;
+        });
+        contar();
+        return [resumen, lista];
+      },
+      falta: (d) => (d.dias.length ? "" : "Marcá al menos un día."),
+    },
+    horario: {
+      titulo: () => (asis.finde ? "¿En qué horario pasa los fines de semana y feriados?" : "¿En qué horario pasa?"),
+      ayuda: () => "Con − y + cambiás de a media hora. Si tocás la hora, podés elegir otra.",
+      pintar: (d) => {
+        const cont = el("div", { className: "m-sec" });
+        const pintar = () => {
+          const varios = d.franjas.length > 1;
+          cont.replaceChildren(...d.franjas.map((fr, i) => el("div", { className: "m-franja" }, [
+            varios ? el("strong", { className: "m-resumen", textContent: ["Primera", "Segunda", "Tercera"][i] + " pasada" }) : null,
+            reloj("Empieza", fr, "desde", "07:00"),
+            reloj("Termina", fr, "hasta", "13:00"),
+            varios ? btn("Quitar esta pasada", "", () => { d.franjas.splice(i, 1); pintar(); sinError(); }, "delete") : null,
+          ])));
+          if (d.franjas.length < 3) cont.appendChild(btn("Pasa otra vez en el día", "btn-outlined m-grande", () => {
+            d.franjas.push(franjaVacia()); pintar();
+            cont.lastElementChild.scrollIntoView({ block: "end", behavior: FelipeUI.movimientoReducido() ? "auto" : "smooth" });
+          }, "add"));
+        };
+        pintar();
+        return [cont];
+      },
+      falta: (d) => (d.franjas.some((f) => !f.desde || !f.hasta) ? "Completá a qué hora empieza y a qué hora termina."
+        : d.franjas.some((f) => f.desde === f.hasta) ? "La hora de inicio y la de fin son iguales. Revisalas." : ""),
+    },
+    calles: {
+      titulo: () => "¿Por qué calles pasa?",
+      ayuda: () => "Una calle en cada renglón.",
+      pintar: (d) => [renglones(d, "calles", "Agregar una calle", "Nombre de la calle", 40)],
+    },
+    contenedores: {
+      titulo: () => "¿Dónde hay contenedores?",
+      ayuda: () => "Un lugar en cada renglón. Si no hay, tocá Siguiente.",
+      pintar: (d) => [renglones(d, "contenedores", "Agregar un contenedor", "Lugar del contenedor", 20)],
+    },
+    mapa: {
+      titulo: () => (asis.d.mapa ? "¿El mapa está bien?" : "¿Querés agregar un mapa?"),
+      ayuda: () => "El vecino recibe esta imagen junto con el texto. Podés usar una foto del celular.",
+      pintar: (d) => {
+        const a = asis;
+        const cont = el("div", { className: "m-sec" });
+        const archivo = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+        const pintar = () => cont.replaceChildren(
+          d.mapa ? el("img", { className: "m-mapa-ver", src: urlMapa(d.mapa), alt: "Mapa del recorrido" }) : nota("No hay mapa cargado."),
+          btn(d.mapa ? "Cambiar el mapa" : "Subir un mapa", "btn-tonal m-grande", () => archivo.click(), "add_photo_alternate"),
+          ...(d.mapa ? [btn("Quitar el mapa", "m-grande", () => { d.mapa = null; pintar(); }, "delete")] : []),
+        );
+        archivo.onchange = async () => {
+          const f = archivo.files && archivo.files[0];
+          archivo.value = "";
+          if (!f) return;
+          sinError();
+          for (const b of cont.querySelectorAll(".btn")) b.disabled = true;
+          cont.querySelector(".btn").lastChild.textContent = "Subiendo la foto…";
+          a.ocupado = true;
+          try { d.mapa = await subirImagenMapa(f); }
+          catch (e) { ponerError(textoError(e)); }
+          a.ocupado = false;
+          pintar();
+        };
+        pintar();
+        return [cont, archivo];
+      },
+      falta: () => (asis.ocupado ? "Esperá un momento: la foto se está subiendo." : ""),
+    },
+    motivo: {
+      titulo: () => "¿Qué querés avisar?",
+      pintar: (d) => {
+        const libre = el("div", { hidden: d.motivo !== "otro" }, [campoTexto("Escribí el aviso", d, "texto", { maxLength: 300, placeholder: "Ejemplo: Hoy el camión pasa una hora antes." }, true)]);
+        return [opciones("motivo", MOTIVOS.map(([id, ic, t]) => ({ valor: id, texto: t, ic })), d.motivo, (v) => {
+          d.motivo = v; d.texto = v === "otro" ? "" : null;
+          libre.querySelector("textarea").value = "";
+          libre.hidden = v !== "otro";
+          if (v === "otro") libre.scrollIntoView({ block: "nearest" });
+        }), libre];
+      },
+      falta: (d) => (!d.motivo ? "Elegí una opción para seguir." : d.texto != null && d.texto.trim().length < 5 ? "Escribí el aviso." : ""),
+    },
+    cuando: {
+      titulo: () => "¿Qué días se muestra?",
+      ayuda: () => "Cuando pasa la fecha, el aviso se borra solo.",
+      pintar: (d) => {
+        const otras = el("div", { className: "m-sec" });
+        const fecha = (texto, k) => {
+          const i = el("input", { className: "f", type: "date", value: d[k], min: hoyISO() });
+          i.onchange = () => {
+            d[k] = i.value; sinError();
+            if (k === "desde" && d.hasta < d.desde) { d.hasta = d.desde; pintarOtras(); }
+          };
+          return el("label", { className: "campo" }, [texto, i]);
+        };
+        const pintarOtras = () => { otras.hidden = d.cuando !== "otras"; otras.replaceChildren(fecha("Primer día", "desde"), fecha("Último día", "hasta")); };
+        pintarOtras();
+        return [opciones("cuando", [
+          { valor: "hoy", texto: "Solo hoy", sub: mayuscula(diaLargo(hoyISO())) },
+          { valor: "manana", texto: "Solo mañana", sub: mayuscula(diaLargo(hoyISO(1))) },
+          { valor: "semana", texto: "Toda la semana", sub: "Desde hoy hasta el " + diaLargo(hoyISO(6)) },
+          { valor: "otras", texto: "Elegir otras fechas" },
+        ], d.cuando, (v) => {
+          d.cuando = v;
+          if (v === "hoy") d.desde = d.hasta = hoyISO();
+          if (v === "manana") d.desde = d.hasta = hoyISO(1);
+          if (v === "semana") { d.desde = hoyISO(); d.hasta = hoyISO(6); }
+          pintarOtras();
+          if (v === "otras") otras.scrollIntoView({ block: "nearest" });
+        }), otras];
+      },
+      falta: (d) => (!d.desde || !d.hasta ? "Elegí el primer día y el último." : d.hasta < d.desde ? "El último día no puede ser anterior al primero." : ""),
+    },
+    donde: {
+      titulo: () => "¿A qué zona le avisás?",
+      pintar: (d) => [opciones("zona", [{ valor: "", texto: "Todas las zonas" }, ...zonas().map((z) => ({ valor: z.id, texto: z.nombre }))], d.zona, (v) => { d.zona = v; })],
+    },
+    revisar: {
+      titulo: () => (asis.esAviso ? "¿Está bien el aviso?" : "¿Está todo bien?"),
+      pintar: (d) => (asis.esAviso ? revisarAviso(d) : revisarCronograma(limpio(d))),
+      falta: (d) => (asis.esAviso && textoAviso(d).trim().length < 5 ? "Escribí el aviso." : ""),
+    },
+  };
+
+  // ── Controles de los pasos ──
+  const ponerError = (t) => { const e = $("m-err"); if (e) e.textContent = t; };
+  const sinError = () => ponerError("");
+  function campoTexto(etiqueta, d, clave, props, largo) {
+    const i = el(largo ? "textarea" : "input", { className: "f", value: d[clave] || "", ...props });
+    if (largo) i.rows = 4; else i.enterKeyHint = "done";
+    i.oninput = () => { d[clave] = i.value; sinError(); };
+    return el("label", { className: "campo" }, [etiqueta, i]);
+  }
+  function opciones(nombre, lista, elegida, alElegir) {
+    return el("div", { className: "m-lista", role: "radiogroup", ariaLabel: PASOS[pila[pila.length - 1].id].titulo() }, lista.map((o) => {
+      const r = el("input", { type: "radio", name: "m-" + nombre, value: o.valor, checked: elegida === o.valor });
+      r.onchange = () => { alElegir(o.valor); sinError(); };
+      return el("label", { className: "m-op" }, [r, el("span", {}, [o.texto, o.sub ? el("small", { textContent: o.sub }) : null]), o.ic ? icono(o.ic) : null]);
+    }));
+  }
+  let nReloj = 0;
+  function reloj(etiqueta, fr, clave, sugerida) {
+    const id = "m-reloj-" + ++nReloj;
+    const i = el("input", { className: "f", type: "time", id, value: fr[clave] });
+    i.oninput = () => { fr[clave] = i.value; sinError(); };
+    const sumar = (min) => {
+      let t = sugerida;
+      if (fr[clave]) {
+        const [h, m] = fr[clave].split(":").map(Number);
+        const total = (h * 60 + m + min + 1440) % 1440;
+        t = String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+      }
+      fr[clave] = i.value = t; sinError();
+    };
+    const b = (ic, min, texto) => {
+      const x = el("button", { type: "button", ariaLabel: `${etiqueta} ${texto}` }, [icono(ic)]);
+      x.onclick = () => sumar(min);
+      return x;
+    };
+    return el("div", {}, [
+      el("label", { htmlFor: id, textContent: etiqueta }),
+      el("div", { className: "m-reloj" }, [b("remove", -30, "media hora antes"), i, b("add", 30, "media hora después")]),
+    ]);
+  }
+  function renglones(d, clave, textoAgregar, ejemplo, maximo) {
+    const lista = el("div", { className: "m-renglones" });
+    const agregar = btn(textoAgregar, "btn-tonal m-grande", () => sumar(d[clave].length), "add");
+    const pintar = () => {
+      lista.replaceChildren(...d[clave].map((t, i) => {
+        const inp = el("input", { className: "f", value: t, maxLength: 80, placeholder: ejemplo, ariaLabel: `${ejemplo} ${i + 1}`, enterKeyHint: "next" });
+        inp.oninput = () => { d[clave][i] = inp.value; };
+        inp.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); if (inp.value.trim()) sumar(i + 1); } };
+        const q = el("button", { type: "button", className: "icon-btn", ariaLabel: `Quitar ${t || "el renglón " + (i + 1)}` }, [icono("close")]);
+        q.onclick = () => { d[clave].splice(i, 1); pintar(); };
+        return el("div", { className: "m-renglon" }, [inp, q]);
+      }));
+      agregar.hidden = d[clave].length >= maximo;
+    };
+    // Si ya hay un renglón vacío en ese lugar, se usa ese
+    const sumar = (i) => {
+      const vacio = [i, i - 1].find((k) => d[clave][k] === "");
+      if (vacio == null) {
+        if (d[clave].length >= maximo) return;
+        d[clave].splice(i, 0, "");
+        pintar();
+      }
+      lista.children[vacio == null ? i : vacio].querySelector("input").focus();
+    };
+    pintar();
+    return el("div", { className: "m-sec" }, [lista, agregar]);
+  }
+
+  // ── Revisar ──
+  function filaRevisar(etiqueta, valor, antes, paso) {
+    return el("div", { className: "m-rev" + (antes != null ? " cambio" : "") }, [
+      el("div", {}, [
+        el("span", { className: "m-et", textContent: etiqueta + (antes != null ? " (cambió)" : "") }),
+        el("span", { className: "m-val", textContent: valor.replace(/ hs$/, "\u00a0hs") }),
+        antes != null ? el("span", { className: "m-antes", textContent: antes }) : null,
+      ]),
+      Object.assign(btn("Cambiar", "", () => ir({ v: "paso", id: paso, suelto: true })), { ariaLabel: "Cambiar " + etiqueta.toLowerCase() }),
+    ]);
+  }
+  function diferenciaLista(antes, ahora) {
+    const sac = antes.filter((x) => !ahora.includes(x)), sum = ahora.filter((x) => !antes.includes(x));
+    return [sum.length ? "Agregaste: " + sum.join(", ") + "." : "", sac.length ? "Sacaste: " + sac.join(", ") + "." : ""].filter(Boolean).join(" ") || "Cambió el orden.";
+  }
+  function revisarCronograma(d) {
+    const o = asis.orig;
+    const antes = (k, texto) => (o && !igual(o[k], d[k]) ? texto(o[k]) : null);
+    const filas = [], notas = [];
+    if ("nombre" in d) filas.push(filaRevisar("Zona", d.nombre, null, "nombre"));
+    if ("lugares" in d) {
+      const t = (g) => (g.titulo && g.lugares ? `${g.titulo}: ${g.lugares}` : g.titulo || g.lugares);
+      filas.push(filaRevisar("Barrios", t(d), o && t(o) !== t(d) ? "Antes: " + t(o) : null, "barrios"));
+      filas.push(filaRevisar("Días", textoDias(d.dias), antes("dias", (x) => "Antes: " + textoDias(x)), "dias"));
+    }
+    filas.push(filaRevisar("Horario", textoFranjas(d.franjas), antes("franjas", (x) => "Antes: " + textoFranjas(x)), "horario"));
+    if ("calles" in d) {
+      filas.push(filaRevisar("Calles", d.calles.join(", ") || "Ninguna", antes("calles", (x) => diferenciaLista(x, d.calles)), "calles"));
+      filas.push(filaRevisar("Contenedores", d.contenedores.join(", ") || "Ninguno", antes("contenedores", (x) => diferenciaLista(x, d.contenedores)), "contenedores"));
+      filas.push(filaRevisar("Mapa", d.mapa ? (o && o.mapa !== d.mapa ? "Mapa nuevo" : "Con mapa") : "Sin mapa", antes("mapa", (m) => (m ? "Antes: otro mapa" : "Antes: sin mapa")), "mapa"));
+    }
+    if (o && igual(o, d)) notas.push(nota("Todavía no cambiaste nada. Tocá «Cambiar» en lo que quieras corregir."));
+    if (d.franjas.some((f) => f.hasta < f.desde)) notas.push(nota("Ojo: la hora de fin es anterior a la de inicio. Está bien solo si el camión termina al día siguiente."));
+
+    const wa = el("div", { className: "wa" });
+    const ver = el("details", { className: "m-plegar" }, [el("summary", {}, ["Ver el mensaje que va a recibir el vecino", icono("expand_more")]), wa]);
+    const a = asis;
+    ver.ontoggle = async () => {
+      if (!ver.open) return;
+      wa.replaceChildren(el("span", { className: "cargando", textContent: "Armando el mensaje…" }));
+      try {
+        const datos = crono ? copia(crono.datos) : { zonas: [], telefonos: [], pie: "" };
+        const id = a.vista(datos, d);
+        const j = await enviar("/api/recoleccion/vista-previa", "POST", { datos });
+        const z = datos.zonas.find((x) => x.id === id);
+        pintarMensaje(wa, j.mensajes[id], z.finde && z.finde.mapa);
+      } catch (e) { wa.replaceChildren(el("span", { className: "wa-error", textContent: textoError(e) })); }
+    };
+    return [...notas, el("div", { className: "m-lista" }, filas), ver];
+  }
+  function revisarAviso(d) {
+    const wa = el("div", { className: "wa" });
+    const hoy = hoyISO();
+    const ojo = nota("");
+    const pintar = () => {
+      const t = textoAviso(d).trim(), diceHoy = /(^|[^a-záéíóúñ])hoy([^a-záéíóúñ]|$)/i.test(t);
+      wa.replaceChildren(burbuja("⚠️ *Aviso:* " + t));
+      ojo.textContent = !diceHoy ? "" : d.desde !== d.hasta ? "Ojo: dice «hoy», pero se va a mostrar varios días. Conviene escribir la fecha."
+        : d.desde > hoy ? `Dice «hoy» porque el vecino recién lo ve el ${diaLargo(d.desde)}.` : "";
+      ojo.hidden = !ojo.textContent;
+    };
+    const campo = campoTexto("Texto del aviso (lo podés corregir)", { t: textoAviso(d) }, "t", { maxLength: 300 }, true);
+    const area = campo.querySelector("textarea");
+    area.rows = 3; area.style.minHeight = "96px";
+    area.oninput = () => { d.texto = area.value; pintar(); sinError(); };
+    pintar();
+    const cuando = d.desde === d.hasta ? (d.desde === hoy ? "Solo hoy, " : "El ") + diaLargo(d.desde) : `Del ${diaLargo(d.desde)} al ${diaLargo(d.hasta)}`;
+    return [
+      campo,
+      ojo,
+      el("div", { className: "m-lista" }, [
+        filaRevisar("Días", cuando, null, "cuando"),
+        filaRevisar("Zona", d.zona ? nombreZona(d.zona) || "Zona eliminada" : "Todas las zonas", null, "donde"),
+      ]),
+      el("div", { className: "m-sec" }, [nota("Así lo ve el vecino, arriba del cronograma:"), wa]),
+    ];
+  }
+
+  // ── Pantalla de un paso: una pregunta, con los botones siempre abajo ──
+  function pantallaPaso(vista) {
+    const a = asis, p = PASOS[vista.id], i = a.pasos.indexOf(vista.id), ultimo = i === a.pasos.length - 1;
+    const sinCambios = () => !!a.orig && igual(limpio(a.d), limpio(a.inicial));
+    const x = el("button", { type: "button", className: "icon-btn", ariaLabel: "Salir sin guardar" }, [icono("close")]);
+    x.onclick = salirAsistente;
+    const cuerpo = el("div", { className: "m-cuerpo" }, [
+      el("h2", { textContent: p.titulo() }),
+      p.ayuda ? nota(p.ayuda()) : null,
+      ...p.pintar(a.d),
+    ]);
+    if (i === 0 && a.quitar && !vista.suelto) {
+      cuerpo.appendChild(btn(a.quitar.texto, "m-grande m-quitar", async () => {
+        const q = a.quitar;
+        if (!await FelipeUI.confirmar({ titulo: q.titulo, texto: q.detalle, aceptar: "Sí, quitar", peligro: true })) return;
+        try { await q.hacer(); cerrarAsistente(); FelipeUI.avisar("Listo: ya no se muestra."); }
+        catch (e) { ponerError(textoError(e)); }
+      }, "delete"));
+    }
+    const textoSeguir = vista.suelto ? "Listo" : !ultimo ? "Siguiente" : a.esAviso ? "Publicar" : a.pasos.length > 1 && sinCambios() ? "Salir sin cambios" : "Guardar";
+    const seguir = btn(textoSeguir, "btn-filled", async () => {
+      const f = p.falta ? p.falta(a.d) : "";
+      if (f) { ponerError(f); return; }
+      sinError();
+      if (vista.suelto) return history.back();
+      if (!ultimo) return ir({ v: "paso", id: a.pasos[i + 1] });
+      if (sinCambios()) return cerrarAsistente(); // nada que guardar
+      const controles = [seguir, atras, x].filter(Boolean);
+      for (const b of controles) b.disabled = true;
+      seguir.textContent = a.esAviso ? "Publicando…" : "Guardando…";
+      try { await a.guardar(limpio(a.d)); cerrarAsistente(); FelipeUI.avisar(a.listo); }
+      catch (e) {
+        for (const b of controles) b.disabled = false;
+        seguir.textContent = textoSeguir;
+        ponerError(textoError(e));
+      }
+    });
+    const atras = i > 0 && !vista.suelto ? btn("Atrás", "btn-outlined", () => history.back()) : null;
+    return [el("div", { className: "m-asis" }, [
+      el("header", { className: "m-cab" }, [x, el("div", {}, [
+        el("strong", { textContent: a.titulo }),
+        a.pasos.length > 1 ? el("span", { className: "m-num", textContent: `Paso ${i + 1} de ${a.pasos.length}` }) : null,
+      ])]),
+      a.pasos.length > 1 ? el("div", { className: "m-avance", ariaHidden: "true" }, a.pasos.map((_, n) => el("i", { className: n <= i ? "si" : "" }))) : null,
+      cuerpo,
+      el("footer", { className: "m-pie" }, [el("div", { className: "err", id: "m-err", role: "alert" }), el("div", {}, [atras, seguir])]),
+    ])];
   }
 
   // ══ App instalable ════════════════════════════════════════════
