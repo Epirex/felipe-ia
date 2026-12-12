@@ -139,9 +139,13 @@ db.exec(`
 // cargados y en los permisos de cada usuario de área, para que cada área siga viendo lo mismo.
 // El nombre viejo de cada reclamo queda guardado en "categoria_anterior" (no se pierde, p. ej., qué era
 // alumbrado y qué era bacheo dentro de "Obras públicas"). Es idempotente: si ya se aplicó, no cambia nada.
+// Una categoría dividida en varias se escribe como lista: los reclamos ya cargados pasan a la PRIMERA y los
+// usuarios que la tenían reciben TODAS (p. ej. Servicios públicos sigue viendo luminaria y recolección).
 const RENOMBRES_CATEGORIAS = {
   "Salud":             "Secretaría de Salud",
-  "Recolección":       "Servicios públicos",
+  "Recolección":       "Servicios públicos (Recolección)",
+  // Diciembre 2026: Servicios públicos se divide en dos. Lo cargado hasta ahora era recolección.
+  "Servicios públicos": ["Servicios públicos (Recolección)", "Servicios públicos (Luminaria)"],
   "Alumbrado público": "Obras públicas",
   "Cloacas":           "Obras públicas",
   "Bacheo":            "Obras públicas",
@@ -159,13 +163,13 @@ const RENOMBRES_CATEGORIAS = {
   try {
     let reclamosMovidos = 0, usuariosMovidos = 0;
     for (const [vieja, nueva] of Object.entries(RENOMBRES_CATEGORIAS)) {
-      reclamosMovidos += renombrarReclamos.run(nueva, vieja).changes;
+      reclamosMovidos += renombrarReclamos.run([].concat(nueva)[0], vieja).changes;
     }
     for (const u of db.prepare("SELECT id, categorias FROM usuarios_reclamos").all()) {
       let cats;
       try { cats = JSON.parse(u.categorias || "[]"); } catch { continue; }
       if (!Array.isArray(cats) || !cats.some((c) => c in RENOMBRES_CATEGORIAS)) continue;
-      const nuevas = [...new Set(cats.map((c) => RENOMBRES_CATEGORIAS[c] || c))];
+      const nuevas = [...new Set(cats.flatMap((c) => RENOMBRES_CATEGORIAS[c] || c))];
       actualizarPermisos.run(JSON.stringify(nuevas), u.id);
       usuariosMovidos++;
     }

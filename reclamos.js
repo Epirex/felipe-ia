@@ -22,7 +22,8 @@ const fallosConsulta = new Map(); // jid → { n, hasta }
 // para que los reclamos ya cargados y los permisos de cada área pasen al nombre nuevo.
 const CATEGORIAS = [
   "Obras públicas",
-  "Servicios públicos",
+  "Servicios públicos (Luminaria)",
+  "Servicios públicos (Recolección)",
   "Secretaría de Salud",
   "Tránsito",
   "Desmalezamiento",
@@ -34,9 +35,11 @@ const CATEGORIAS = [
 
 // Palabras con las que el vecino puede nombrar cada categoría (por texto o audio) en vez de usar el número.
 // Incluye los nombres viejos, que la gente ya conoce ("alumbrado", "bacheo", "recolección"...).
+// "servicios publicos" solo no elige ninguna de las dos: el vecino tiene que decir luminaria o recolección.
 const ALIAS_CATEGORIAS = {
-  "Obras públicas":                ["obras publicas", "obra publica", "alumbrado", "luz", "luminaria", "cloaca", "cloacas", "bache", "baches", "bacheo"],
-  "Servicios públicos":            ["servicios publicos", "servicio publico", "recoleccion", "basura", "residuos"],
+  "Obras públicas":                   ["obras publicas", "obra publica", "cloaca", "cloacas", "bache", "baches", "bacheo"],
+  "Servicios públicos (Luminaria)":   ["luminaria", "luminarias", "alumbrado", "luz", "luces", "foco", "focos"],
+  "Servicios públicos (Recolección)": ["recoleccion", "basura", "residuos"],
   "Secretaría de Salud":           ["secretaria de salud", "salud"],
   "Tránsito":                      ["transito"],
   "Desmalezamiento":               ["desmalezamiento", "maleza", "malezas", "yuyos"],
@@ -239,7 +242,7 @@ function procesarReclamo(jid, texto, telefono, { viaAudio = false } = {}) {
       if (/^\d+$/.test(n)) {
         categoria = CATEGORIAS[Number(n) - 1] || null;
       } else if (n.length >= 3) {
-        // Por palabra completa, no por pedazos: "la luz de mi cuadra" => Obras públicas, pero "saludos" no es Salud
+        // Por palabra completa, no por pedazos: "la luz de mi cuadra" => Servicios públicos (Luminaria), pero "saludos" no es Salud
         const tiene = (alias) => new RegExp(`(^| )${alias}( |$)`).test(n);
         categoria = CATEGORIAS.find((cat) => (ALIAS_CATEGORIAS[cat] || [normalizar(cat)]).some(tiene)) || null;
       }
