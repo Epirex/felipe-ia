@@ -111,7 +111,19 @@
   /* Detalle: segunda fila de cada reclamo, a lo ancho y con largo de renglón cómodo */
   .tabla tr.con-detalle td:not([rowspan]) { padding-bottom: 6px; }
   .tabla tr.fila-detalle td { border-top: 0; padding-top: 0; padding-bottom: 18px; }
-  .tabla td.detalle p { margin: 0; max-width: 78ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* El mensaje del vecino va en un recuadro propio para que se distinga del resto de la fila */
+  .tabla td.detalle .msg {
+    width: fit-content; min-width: 280px; max-width: 78ch; padding: 12px 16px 14px;
+    background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-medium);
+  }
+  .tabla tbody tr:hover td.detalle .msg,
+  .tabla tbody tr.con-detalle:hover + tr.fila-detalle td.detalle .msg { background: var(--md-sys-color-surface-container-high); }
+  .tabla td.detalle .msg-tit {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+    font-size: 13px; line-height: 18px; font-weight: 500; color: var(--md-sys-color-on-surface-variant);
+  }
+  .tabla td.detalle .msg-tit .material-symbols-outlined { font-size: 16px; }
+  .tabla td.detalle p { margin: 0; color: var(--md-sys-color-on-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Las dos filas de un reclamo se marcan juntas al pasar el mouse */
   .tabla tbody tr.con-detalle:has(+ tr.fila-detalle:hover) td,
   .tabla tbody tr.con-detalle:hover + tr.fila-detalle td { background: var(--md-sys-color-surface-container-low); }
@@ -1095,7 +1107,10 @@
       // El detalle va en una segunda fila, debajo de Estado → Domicilio: se lee como un párrafo y no como una columna angosta
       const trD = el("tr", { className: tr.className.replace("con-detalle", "fila-detalle") });
       if (tr.onclick) { trD.title = tr.title; trD.onclick = tr.onclick; }
-      trD.appendChild(el("td", { className: "detalle", colSpan: 4 }, [el("p", { textContent: r.detalle })]));
+      trD.appendChild(el("td", { className: "detalle", colSpan: 4 }, [el("div", { className: "msg" }, [
+        el("div", { className: "msg-tit" }, [el("span", { className: "material-symbols-outlined", textContent: "chat_bubble" }), "Mensaje del vecino"]),
+        el("p", { textContent: r.detalle }),
+      ])]));
       tbody.appendChild(trD);
     }
     $("vacio").hidden = lista.length > 0;
