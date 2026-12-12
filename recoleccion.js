@@ -278,8 +278,8 @@ function elegirZona(p) {
   return ids.length === 1 ? { zonaId: ids[0] } : { ambiguo: mejor };
 }
 
-// Mapas de una zona, en el orden en que los manda Felipe: primero los recorridos de la semana, al final el
-// del fin de semana. Cada uno con un epígrafe corto, para cuando va en su propio mensaje.
+// Mapas de una zona, en el orden en que los manda Felipe (después del horario): primero los recorridos de la
+// semana, al final el del fin de semana. Cada uno va en su propio mensaje, con un epígrafe corto.
 function mapasDeZona(z) {
   const l = [];
   for (const g of z.grupos) {
@@ -291,7 +291,8 @@ function mapasDeZona(z) {
   return l;
 }
 
-// Mensaje de una zona listo para mandar: { texto, mapas: [{ imagen: Buffer, mime, epigrafe }], zona } o null
+// Mensaje de una zona listo para mandar: { texto, cuerpo, pie, mapas: [{ imagen: Buffer, mime, epigrafe }], zona } o null
+// texto = cuerpo + pie. Con mapas, Felipe manda el cuerpo, después los mapas y el pie al final (en el último mapa).
 function respuestaZona(zonaId, pie = "") {
   const c = cronogramaVigente();
   if (!c) return null;
@@ -304,7 +305,7 @@ function respuestaZona(zonaId, pie = "") {
     const m = getMapaRecoleccion(id);
     if (m) mapas.push({ imagen: Buffer.from(m.datos), mime: m.mime, epigrafe });
   }
-  return { texto: pie ? `${texto}\n\n${pie}` : texto, mapas, zona: z.nombre };
+  return { texto: pie ? `${texto}\n\n${pie}` : texto, cuerpo: texto, pie, mapas, zona: z.nombre };
 }
 
 // ── Carga inicial (folleto impreso de la Dirección de Servicios Públicos) ──

@@ -1284,25 +1284,18 @@
     b.appendChild(el("span", { className: "wa-hora", textContent: String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0") }));
     return b;
   }
-  // Mapas de una zona en el orden en que los manda Felipe (igual que mapasDeZona en recoleccion.js):
-  // primero los recorridos de la semana y al final el del fin de semana
+  // Mapas de una zona en el orden en que los manda Felipe, después del horario (igual que mapasDeZona en
+  // recoleccion.js): primero los recorridos de la semana y al final el del fin de semana
   function mapasDe(z) {
     if (!z) return [];
     const l = z.grupos.filter((g) => g.mapa).map((g) => ({ id: g.mapa, epigrafe: `🗺️ Recorrido de *${(g.titulo || g.lugares).slice(0, 120)}* · ${z.nombre}` }));
     if (z.finde && z.finde.mapa) l.push({ id: z.finde.mapa, epigrafe: `🗺️ Recorrido de fines de semana y feriados · *${z.nombre}*` });
     return l;
   }
-  // Igual que Felipe: un mapa va con el texto en un solo mensaje; varios van cada uno con su título y después el texto
-  const MAX_EPIGRAFE = 1000;
+  // Igual que Felipe: primero el horario y después cada mapa en su propio mensaje
   function pintarMensaje(cont, texto, mapas = []) {
-    texto = texto || "";
-    if (mapas.length === 1 && texto.length <= MAX_EPIGRAFE) {
-      cont.replaceChildren(burbuja(texto, mapas[0].id));
-      cont.appendChild(el("span", { className: "wa-nota", textContent: "La foto del mapa va con el texto debajo, en un solo mensaje." }));
-      return;
-    }
-    cont.replaceChildren(...mapas.map((m) => burbuja(m.epigrafe, m.id)), burbuja(texto));
-    if (mapas.length) cont.appendChild(el("span", { className: "wa-nota", textContent: mapas.length === 1 ? "El texto es largo: el mapa va primero, en su propio mensaje." : `Felipe manda primero los ${mapas.length} mapas y después el horario.` }));
+    cont.replaceChildren(burbuja(texto || ""), ...mapas.map((m) => burbuja(m.epigrafe, m.id)));
+    if (mapas.length) cont.appendChild(el("span", { className: "wa-nota", textContent: mapas.length === 1 ? "Felipe manda primero el horario y después el mapa." : `Felipe manda primero el horario y después los ${mapas.length} mapas.` }));
   }
 
   function verMensaje(z) {

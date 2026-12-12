@@ -610,9 +610,6 @@ const RESPALDO_RECOLECCION = {
   archivos: ["recoleccion1.jpg", "recoleccion2.jpg"],
 };
 const PIE_ZONA = "↩️ Escribí el número de otra zona para verla, o *menú* para volver al inicio.";
-// Un epígrafe de foto largo puede cortarse en algunos celulares: pasado este largo, el mapa va con un
-// epígrafe corto y el cronograma en un mensaje de texto aparte.
-const MAX_EPIGRAFE = 1000;
 
 async function enviarRecoleccion(sock, jid, respuesta, pie) {
   let r = null;
@@ -637,17 +634,14 @@ async function enviarRecoleccion(sock, jid, respuesta, pie) {
     await sock.sendMessage(jid, { text: r.texto });
     return;
   }
-  // Un solo mapa: mapa + cronograma en un solo mensaje (foto con el texto como epígrafe)
-  if (mapas.length === 1 && r.texto.length <= MAX_EPIGRAFE) {
-    await sock.sendMessage(jid, { image: mapas[0].imagen, mimetype: mapas[0].mime, caption: r.texto });
-    return;
-  }
-  // Varios mapas (o un texto muy largo): cada mapa con su epígrafe corto y después el cronograma
-  for (const m of mapas) {
-    await sock.sendMessage(jid, { image: m.imagen, mimetype: m.mime, caption: m.epigrafe });
+  // Primero el horario y después los mapas, cada uno en su mensaje con un epígrafe corto.
+  // El pie ("escribí el número de otra zona…") va en el último mapa, para que siga siendo lo último que lee el vecino.
+  await sock.sendMessage(jid, { text: r.cuerpo });
+  for (let i = 0; i < mapas.length; i++) {
+    const m = mapas[i], ultimo = i === mapas.length - 1;
     await new Promise((res) => setTimeout(res, 400));
+    await sock.sendMessage(jid, { image: m.imagen, mimetype: m.mime, caption: ultimo && r.pie ? `${m.epigrafe}\n\n${r.pie}` : m.epigrafe });
   }
-  await sock.sendMessage(jid, { text: r.texto });
 }
 
 // El panel web solo debe iniciarse una vez, no en cada reconexión de WhatsApp
