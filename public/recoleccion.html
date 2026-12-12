@@ -258,6 +258,25 @@
     .r-acc .btn { min-height: 48px; }
   }
 
+  /* ══ Grupo de prensa ══ */
+  .p-estado { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--md-sys-shape-large); background: var(--md-sys-color-surface-container); }
+  .p-estado .material-symbols-outlined { font-size: 24px; color: var(--md-sys-color-primary); }
+  .p-estado.apagado .material-symbols-outlined { color: var(--md-sys-color-on-surface-variant); }
+  .p-estado strong { display: block; font-size: 16px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+  .p-estado span.sec { display: block; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); }
+  .p-grupos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large); overflow: hidden; }
+  .p-grupos li + li { border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .p-grupos button {
+    width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border: 0; background: transparent;
+    font: inherit; text-align: left; color: var(--md-sys-color-on-surface); cursor: pointer;
+  }
+  .p-grupos button:hover { background: var(--md-sys-color-surface-container-low); }
+  .p-grupos .txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .p-grupos .txt strong { font-weight: 500; overflow-wrap: anywhere; }
+  .p-grupos .txt span { font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
+  .p-grupos .elegido { color: var(--md-sys-color-primary); }
+  .p-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+
   /* ══ Celular y app instalada ══ */
   .acc-movil { display: none; }
   html { -webkit-tap-highlight-color: transparent; }
@@ -503,6 +522,7 @@
     <nav class="appbar-actions" id="acciones-header" aria-label="Acciones de la sesión" hidden>
       <a class="btn btn-tonal con-icono" id="btn-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Panel principal</a>
       <button type="button" class="btn btn-tonal con-icono" id="btn-reclamos" onclick="abrirReclamos()" title="Reclamos de los vecinos sobre recolección"><span class="material-symbols-outlined" aria-hidden="true">feedback</span> Reclamos <span class="badge" id="badge-reclamos" hidden></span></button>
+      <button type="button" class="btn btn-tonal con-icono" id="btn-prensa" onclick="abrirPrensa()" title="Grupo de WhatsApp de Prensa al que Felipe manda los avisos" hidden><span class="material-symbols-outlined" aria-hidden="true">newspaper</span> Prensa</button>
       <button type="button" class="btn btn-tonal con-icono" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
       <button type="button" class="btn btn-tonal con-icono" id="btn-instalar" onclick="instalarApp()" title="Instalar Recolección como aplicación en esta computadora" hidden><span class="material-symbols-outlined" aria-hidden="true">install_desktop</span> Instalar app</button>
       <button type="button" class="icon-btn" onclick="cargar()" title="Actualizar" aria-label="Actualizar"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
@@ -517,6 +537,7 @@
         <summary class="icon-btn" aria-label="Más opciones"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></summary>
         <div class="menu-list">
           <a class="menu-item" id="mi-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Panel principal</a>
+          <button type="button" class="menu-item" id="mi-prensa" onclick="abrirPrensa()" hidden><span class="material-symbols-outlined" aria-hidden="true">newspaper</span> Grupo de prensa</button>
           <button type="button" class="menu-item" id="mi-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
           <button type="button" class="menu-item" id="mi-zona" onclick="abrirZonaNueva()" hidden><span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span> Agregar una zona</button>
           <button type="button" class="menu-item" id="mi-contacto" onclick="abrirContacto()" hidden><span class="material-symbols-outlined" aria-hidden="true">call</span> Teléfonos del mensaje</button>
@@ -795,6 +816,20 @@
   </div>
 </dialog>
 
+<!-- Grupo de prensa (solo administrador) -->
+<dialog id="dlg-prensa" aria-labelledby="p-titulo">
+  <div class="dlg">
+    <h3 id="p-titulo">Grupo de prensa</h3>
+    <p class="info">Cada vez que se publica un aviso de Recolección, Felipe lo manda a este grupo de WhatsApp. Primero alguien de Prensa tiene que agregar a Felipe al grupo desde su celular.</p>
+    <div id="p-estado"></div>
+    <div class="p-acc" id="p-acc"></div>
+    <ul class="p-grupos" id="p-grupos" hidden></ul>
+    <p class="info" id="p-ayuda"></p>
+    <div class="err" id="p-err" role="alert"></div>
+    <div class="pie"><button type="button" class="btn btn-filled" onclick="document.getElementById('dlg-prensa').close()">Cerrar</button></div>
+  </div>
+</dialog>
+
 <!-- Usuarios (solo administrador) -->
 <dialog id="dlg-usuarios" class="ancho" aria-labelledby="u-titulo">
   <!-- Vista 1: lista de usuarios creados -->
@@ -940,7 +975,7 @@
     $("acciones-header").hidden = false; $("acciones-movil").hidden = false;
     document.body.classList.remove("vista-login");
     $("quien").textContent = esAdmin() ? "Administrador — acceso total" : sesion.nombre;
-    for (const id of ["btn-usuarios", "btn-panel", "mi-usuarios", "mi-panel"]) $(id).hidden = !esAdmin();
+    for (const id of ["btn-usuarios", "btn-panel", "mi-usuarios", "mi-panel", "btn-prensa", "mi-prensa"]) $(id).hidden = !esAdmin();
     $("btn-aviso").hidden = !puede("avisos");
     $("btn-zona").hidden = !puede("cronograma");
     for (const id of ["btn-contacto", "mi-zona", "mi-contacto"]) $(id).hidden = !puede("cronograma");
@@ -1349,10 +1384,95 @@
   }
   async function guardarAviso(ev) {
     ev.preventDefault();
+    const b = ev.submitter || $("dlg-aviso").querySelector('button[type="submit"]'), t = b.textContent;
+    b.disabled = true; b.textContent = "Publicando…";
     try {
-      await enviar("/api/recoleccion/avisos", "POST", { texto: $("a-texto").value, zona: $("a-zona").value, desde: $("a-desde").value, hasta: $("a-hasta").value });
-      $("dlg-aviso").close(); await cargar(); FelipeUI.avisar("Aviso publicado.");
+      const j = await enviar("/api/recoleccion/avisos", "POST", { texto: $("a-texto").value, zona: $("a-zona").value, desde: $("a-desde").value, hasta: $("a-hasta").value });
+      $("dlg-aviso").close(); await cargar(); FelipeUI.avisar("Aviso publicado." + textoPrensa(j.prensa));
     } catch (e) { $("a-err").textContent = e.message; }
+    finally { b.disabled = false; b.textContent = t; }
+  }
+  // Qué pasó con el aviso al grupo de prensa (null: no hay grupo elegido)
+  function textoPrensa(p) {
+    if (!p) return "";
+    return p.enviado ? " También se avisó al grupo de prensa." : " No se avisó a prensa: " + p.motivo;
+  }
+
+  // ── Grupo de prensa (solo administrador) ──
+  let prensaEstado = null;
+  async function abrirPrensa() {
+    $("p-err").textContent = ""; $("p-grupos").hidden = true;
+    $("dlg-prensa").showModal();
+    try { prensaEstado = await enviar("/api/recoleccion/prensa", "GET"); }
+    catch (e) { $("p-err").textContent = e.message; }
+    pintarPrensa();
+  }
+  function pintarPrensa() {
+    const e = prensaEstado || {};
+    const g = e.grupo;
+    $("p-estado").replaceChildren(el("div", { className: "p-estado" + (g ? "" : " apagado") }, [
+      icono(g ? "forum" : "speaker_notes_off"),
+      el("div", {}, [
+        el("strong", { textContent: g ? g.nombre : "Sin grupo elegido" }),
+        el("span", { className: "sec", textContent: g
+          ? `Mensajes de hoy: ${e.enviosHoy} de ${e.maxPorDia} (tope por día para cuidar el número de Felipe).`
+          : "Los avisos se publican para los vecinos, pero no se mandan a Prensa." }),
+        e.conectado === false ? el("span", { className: "sec", textContent: "Ojo: Felipe no está conectado a WhatsApp en este momento." }) : null,
+      ]),
+    ]));
+    const acc = [btn(g ? "Cambiar de grupo" : "Elegir el grupo", "btn-tonal", buscarGruposPrensa, "group_add")];
+    if (g) {
+      acc.push(btn("Mandar un saludo de prueba", "btn-outlined", pruebaPrensa, "send"));
+      acc.push(btn("Dejar de avisar", "", () => elegirGrupoPrensa(null), "notifications_off"));
+    }
+    $("p-acc").replaceChildren(...acc);
+    $("p-ayuda").textContent = "Felipe no responde nada dentro del grupo: solo manda los avisos.";
+  }
+  async function buscarGruposPrensa() {
+    $("p-err").textContent = "";
+    const lista = $("p-grupos");
+    lista.hidden = false;
+    lista.replaceChildren(el("li", {}, [el("div", { className: "info", style: "padding:16px", textContent: "Buscando los grupos de Felipe…" })]));
+    try {
+      const { grupos } = await enviar("/api/recoleccion/prensa/grupos", "GET");
+      if (!grupos.length) {
+        lista.replaceChildren(el("li", {}, [el("div", { className: "info", style: "padding:16px", textContent: "Felipe no está en ningún grupo todavía. Pedile a alguien de Prensa que lo agregue y tocá «Elegir el grupo» de nuevo." })]));
+        return;
+      }
+      const actual = prensaEstado && prensaEstado.grupo && prensaEstado.grupo.id;
+      lista.replaceChildren(...grupos.map((g) => {
+        const b = el("button", { type: "button" }, [
+          icono("groups"),
+          el("span", { className: "txt" }, [el("strong", { textContent: g.nombre }), el("span", { textContent: g.personas + (g.personas === 1 ? " persona" : " personas") })]),
+          g.id === actual ? el("span", { className: "material-symbols-outlined elegido", textContent: "check_circle", ariaHidden: "true" }) : null,
+        ]);
+        b.onclick = () => elegirGrupoPrensa(g);
+        return el("li", {}, [b]);
+      }));
+    } catch (e) { lista.hidden = true; $("p-err").textContent = e.message; }
+  }
+  async function elegirGrupoPrensa(g) {
+    if (!g && !await FelipeUI.confirmar({ titulo: "¿Dejar de avisar a Prensa?", texto: "Los avisos se van a seguir publicando para los vecinos, pero Felipe ya no los manda al grupo.", aceptar: "Sí, dejar de avisar" })) return;
+    $("p-err").textContent = "";
+    try {
+      prensaEstado = await enviar("/api/recoleccion/prensa", "PUT", { id: g ? g.id : null });
+      $("p-grupos").hidden = true;
+      pintarPrensa();
+      FelipeUI.avisar(g ? "Listo: los avisos van a llegar a «" + g.nombre + "»." : "Listo: Felipe ya no avisa a Prensa.");
+    } catch (e) { $("p-err").textContent = e.message; }
+  }
+  async function pruebaPrensa() {
+    const e = prensaEstado || {};
+    if (!await FelipeUI.confirmar({ titulo: "¿Mandar un saludo de prueba?", texto: `Felipe va a escribir en «${e.grupo.nombre}» que desde ahora comparte ahí los avisos. Cuenta para el tope de ${e.maxPorDia} mensajes por día.`, aceptar: "Sí, mandar" })) return;
+    $("p-err").textContent = "";
+    for (const b of $("p-acc").querySelectorAll("button")) b.disabled = true;
+    FelipeUI.avisar("Mandando el saludo…");
+    try {
+      const r = await enviar("/api/recoleccion/prensa/prueba", "POST");
+      prensaEstado = r.estado;
+      if (r.enviado) FelipeUI.avisar("Saludo enviado al grupo."); else $("p-err").textContent = r.motivo;
+    } catch (err) { $("p-err").textContent = err.message; }
+    pintarPrensa();
   }
   async function quitarAviso(a) {
     const ok = await FelipeUI.confirmar({ titulo: "¿Quitar este aviso?", texto: "«" + a.texto + "»\n\nFelipe deja de mostrarlo de inmediato.", aceptar: "Sí, quitar", peligro: true });
@@ -2109,8 +2229,9 @@
       titulo: "Publicar un aviso", orig: null, esAviso: true,
       d: { motivo: "", texto: null, cuando: "hoy", desde: hoyISO(), hasta: hoyISO(), zona: "" },
       pasos: ["motivo", "cuando", "donde", "revisar"],
-      guardar: async (d) => {
-        await enviar("/api/recoleccion/avisos", "POST", { texto: textoAviso(d), zona: d.zona, desde: d.desde, hasta: d.hasta });
+      async guardar(d) {
+        const j = await enviar("/api/recoleccion/avisos", "POST", { texto: textoAviso(d), zona: d.zona, desde: d.desde, hasta: d.hasta });
+        this.listo = "Aviso publicado." + textoPrensa(j.prensa);
         await cargar();
       },
       listo: "Aviso publicado.",

@@ -37,6 +37,29 @@ const {
 } = require("./db");
 const { validarCronograma, mensajeZona, sembrarCronogramaInicial } = require("./recoleccion");
 const { CATEGORIAS } = require("./reclamos");
+const prensa = require("./prensa");
+
+const NOMBRE_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+// "2026-12-14" → "lunes 14/12"
+function diaCorto(iso) {
+  const d = new Date(iso + "T12:00:00");
+  return `${NOMBRE_DIA[d.getDay()]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+}
+// Mensaje para el grupo de Prensa cuando se publica un aviso de Recolección
+function mensajePrensa({ texto, zona, desde, hasta, por }) {
+  const cuando = desde === hasta ? diaCorto(desde) : `del ${diaCorto(desde)} al ${diaCorto(hasta)}`;
+  return [
+    "🚛 *Aviso de Recolección*",
+    "",
+    texto,
+    "",
+    `📍 ${zona || "Todas las zonas"}`,
+    `🗓️ ${cuando.charAt(0).toUpperCase() + cuando.slice(1)}`,
+    `✍️ Lo cargó ${por}`,
+    "",
+    "_Mensaje automático de Felipe. Los vecinos lo ven cuando consultan el cronograma._",
+  ].join("\n");
+}
 
 // Reclamos que ve Recolección: solo esta categoría. Todos los usuarios de Recolección pueden verlos,
 // cambiarles el estado y compartirlos (no editarlos, borrarlos ni pasarlos a otra categoría).
@@ -324,7 +347,7 @@ function crearRouterRecoleccion(getAdmin, logger = console) {
   });
 
   // ── Avisos del día ──
-  router.post("/api/recoleccion/avisos", requerirSesion, requerirPermiso("avisos"), jsonParser, (req, res) => {
+  router.post("/api/recoleccion/avisos", requerirSesion, requerirPermiso("avisos"), jsonParser, async (req, res) => {
     try {
       const b = req.body || {};
       const texto = typeof b.texto === "string" ? b.texto.replace(/\s+/g, " ").trim().slice(0, 300) : "";
@@ -332,12 +355,20 @@ function crearRouterRecoleccion(getAdmin, logger = console) {
       if (texto.length < 5) return res.status(400).json({ error: "Escribí el aviso (mínimo 5 caracteres)." });
       if (!fechaValida(b.desde) || !fechaValida(b.hasta)) return res.status(400).json({ error: "Revisá las fechas del aviso." });
       if (b.hasta < b.desde) return res.status(400).json({ error: "La fecha de fin no puede ser anterior a la de inicio." });
+      let nombreZona = null;
       if (zona) {
         const c = getCronogramaRecoleccion();
-        if (!c || !c.datos.zonas.some((z) => z.id === zona)) return res.status(400).json({ error: "Esa zona no existe." });
+        const z = c && c.datos.zonas.find((x) => x.id === zona);
+        if (!z) return res.status(400).json({ error: "Esa zona no existe." });
+        nombreZona = z.nombre;
       }
       const id = crearAvisoRecoleccion({ texto, zona, desde: b.desde, hasta: b.hasta, por: req.sesion.nombre });
-      res.json({ ok: true, id });
+      // El aviso ya quedó publicado para los vecinos. Además se avisa al grupo de Prensa (si hay uno elegido):
+      // nunca tira error, devuelve si se mandó y, si no, por qué.
+      const aPrensa = prensa.estado().grupo
+        ? await prensa.avisar(mensajePrensa({ texto, zona: nombreZona, desde: b.desde, hasta: b.hasta, por: req.sesion.nombre }), logger)
+        : null;
+      res.json({ ok: true, id, prensa: aPrensa });
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -373,6 +404,31 @@ function crearRouterRecoleccion(getAdmin, logger = console) {
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
+  });
+
+  // ── Grupo de Prensa (SOLO admin): a qué grupo de WhatsApp avisa Felipe cuando se publica un aviso ──
+  router.get("/api/recoleccion/prensa", requerirSesion, requerirAdmin, (req, res) => {
+    res.json(prensa.estado());
+  });
+  router.get("/api/recoleccion/prensa/grupos", requerirSesion, requerirAdmin, async (req, res) => {
+    try { res.json({ grupos: await prensa.listarGrupos() }); }
+    catch (err) { res.status(503).json({ error: err.message }); }
+  });
+  router.put("/api/recoleccion/prensa", requerirSesion, requerirAdmin, jsonParser, async (req, res) => {
+    try {
+      const id = typeof req.body?.id === "string" ? req.body.id : null;
+      if (!id) { prensa.elegirGrupo(null); return res.json(prensa.estado()); }
+      if (!/^[\d-]+@g\.us$/.test(id)) return res.status(400).json({ error: "Grupo inválido." });
+      // Solo se puede elegir un grupo donde Felipe está de verdad
+      const g = (await prensa.listarGrupos()).find((x) => x.id === id);
+      if (!g) return res.status(404).json({ error: "Felipe no está en ese grupo." });
+      prensa.elegirGrupo(g);
+      res.json(prensa.estado());
+    } catch (err) { res.status(503).json({ error: err.message }); }
+  });
+  router.post("/api/recoleccion/prensa/prueba", requerirSesion, requerirAdmin, async (req, res) => {
+    const r = await prensa.avisar("👋 Hola, soy Felipe. Desde ahora, cuando Recolección publique un aviso (camión roto, lluvia, feriado…), lo voy a compartir en este grupo.", logger);
+    res.json({ ...r, estado: prensa.estado() });
   });
 
   // ── Administración de usuarios (SOLO admin) ──

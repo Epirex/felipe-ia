@@ -26,6 +26,7 @@ const path = require("path");
 const { faqs, charla, submenus, bienvenida, noEntendido } = require("./faqs");
 const reclamos = require("./reclamos");
 const recoleccion = require("./recoleccion");
+const prensa = require("./prensa");
 const { registrarMensaje, registrarAlertaSaludMental, registrarAlertaViolenciaGenero } = require("./db");
 const { iniciarPanel }     = require("./panel");
 const botState             = require("./state");
@@ -609,7 +610,8 @@ const RESPALDO_RECOLECCION = {
   texto: "♻️ *Cronograma de recolección de residuos* 👇",
   archivos: ["recoleccion1.jpg", "recoleccion2.jpg"],
 };
-const PIE_ZONA = "↩️ Escribí el número de otra zona para verla, o *menú* para volver al inicio.";
+// "recolección" vuelve a mostrar la lista de todas las zonas (no coincide con ningún barrio: cae en la FAQ de Recolección)
+const PIE_ZONA = "↩️ Escribí el número de otra zona para verla, o *recolección* para ver todas las zonas.";
 
 async function enviarRecoleccion(sock, jid, respuesta, pie) {
   let r = null;
@@ -701,6 +703,8 @@ async function iniciarBot(intentosReconexion = 0) {
   });
 
   sock.ev.on("creds.update", saveCreds);
+  // El panel de Recolección avisa al grupo de Prensa con esta misma conexión (ver prensa.js)
+  prensa.usarSocket(sock);
 
   // Presencia como la de una persona: "en línea" al responder y "desconectado"
   // después de PRESENCIA_INACTIVA_MS sin mensajes.
