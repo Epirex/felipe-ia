@@ -108,7 +108,13 @@
   .lista-wrap .tabla-wrap { overflow-x: auto; }
   .lista-wrap .tabla th { padding: 14px 16px; background: var(--md-sys-color-surface-container-low); }
   .tabla tbody tr.clic { cursor: pointer; }
-  .tabla td.detalle { min-width: 240px; max-width: 380px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Detalle: segunda fila de cada reclamo, a lo ancho y con largo de renglón cómodo */
+  .tabla tr.con-detalle td:not([rowspan]) { padding-bottom: 6px; }
+  .tabla tr.fila-detalle td { border-top: 0; padding-top: 0; padding-bottom: 18px; }
+  .tabla td.detalle p { margin: 0; max-width: 78ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Las dos filas de un reclamo se marcan juntas al pasar el mouse */
+  .tabla tbody tr.con-detalle:has(+ tr.fila-detalle:hover) td,
+  .tabla tbody tr.con-detalle:hover + tr.fila-detalle td { background: var(--md-sys-color-surface-container-low); }
   .tabla td.nowrap { white-space: nowrap; }
   .tabla td[data-label="Vecino"], .tabla td[data-label="Domicilio"] { min-width: 170px; }
   .tabla td strong { font-weight: 500; font-size: 17px; }
@@ -141,7 +147,6 @@
   .acciones { display: flex; gap: 4px; flex-wrap: nowrap; }
   @media (max-width: 760px) {
     .tabla th.col-acc, .tabla td.col-acc { position: static; box-shadow: none; background: transparent; }
-    .tabla td.detalle { max-width: none; min-width: 0; }
     .tabla td.col-acc { padding-top: 8px; }
     .tabla tbody tr.clic { padding: 16px; }
     .tabla tbody tr.clic + tr.clic { border-top: 1px solid var(--md-sys-color-outline-variant); }
@@ -588,7 +593,7 @@
     <div class="tabla-wrap">
       <table class="tabla apilar">
         <thead>
-          <tr><th scope="col">Reclamo</th><th scope="col">Estado</th><th scope="col">Categoría</th><th scope="col">Vecino</th><th scope="col">Domicilio o lugar</th><th scope="col">Detalle</th><th scope="col" class="col-acc">Acciones</th></tr>
+          <tr><th scope="col">Reclamo</th><th scope="col">Estado</th><th scope="col">Categoría</th><th scope="col">Vecino</th><th scope="col">Domicilio o lugar</th><th scope="col" class="col-acc">Acciones</th></tr>
         </thead>
         <tbody id="filas"></tbody>
       </table>
@@ -1030,7 +1035,7 @@
         tr.title = "Ver y cambiar el estado";
         tr.onclick = (ev) => { if (!ev.target.closest("button, a")) abrirEstado(r); };
       } else tr.className = "";
-      const tdN = el("td", { className: "nowrap" }, [
+      const tdN = el("td", { className: "nowrap", rowSpan: 2 }, [
         el("strong", { textContent: "N° " + r.numero }),
         el("div", { className: "sec", textContent: r.fecha }),
         el("span", { className: "via", textContent: r.cargado_por ? "Funcionario" : (r.via_audio ? "Audio" : "Texto"), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
@@ -1057,15 +1062,12 @@
       const dotC = el("span", { className: "dot" });
       dotC.style.background = colorDe(r.categoria);
       const tdC = el("td", {}, [el("span", { className: "chip cat" }, [dotC, r.categoria])]);
-      // Reclamos cargados antes del cambio de categorías: mostrar cómo se llamaba (p. ej. "Bacheo" dentro de Obras públicas)
-      if (r.categoria_anterior) tdC.appendChild(el("div", { className: "sec", textContent: "Antes: " + r.categoria_anterior, title: "Categoría con la que se cargó, antes del cambio de nombres" }));
       tr.appendChild(rotular(tdC, "Categoría"));
       const tdS = el("td", {}, [el("div", { textContent: r.nombre })]);
       tdS.appendChild(el("div", { className: "sec", textContent: "DNI " + r.dni }));
       if (r.telefono) tdS.appendChild(el("div", { className: "sec", textContent: "Tel. " + r.telefono }));
       tr.appendChild(rotular(tdS, "Vecino"));
       celda(tr, r.domicilio, "", "Domicilio");
-      celda(tr, r.detalle, "detalle", "Detalle");
 
       // Cada botón aparece solo si el usuario tiene ese permiso (el servidor lo vuelve a controlar)
       const acc = el("div", { className: "acciones" });
@@ -1087,8 +1089,14 @@
         bDel.onclick = () => abrirEliminar(r);
         acc.appendChild(bDel);
       }
-      tr.appendChild(el("td", { className: "col-acc" }, [acc]));
+      tr.appendChild(el("td", { className: "col-acc", rowSpan: 2 }, [acc]));
+      tr.classList.add("con-detalle");
       tbody.appendChild(tr);
+      // El detalle va en una segunda fila, debajo de Estado → Domicilio: se lee como un párrafo y no como una columna angosta
+      const trD = el("tr", { className: tr.className.replace("con-detalle", "fila-detalle") });
+      if (tr.onclick) { trD.title = tr.title; trD.onclick = tr.onclick; }
+      trD.appendChild(el("td", { className: "detalle", colSpan: 4 }, [el("p", { textContent: r.detalle })]));
+      tbody.appendChild(trD);
     }
     $("vacio").hidden = lista.length > 0;
     $("lista-tabla").hidden = lista.length === 0;
@@ -1157,7 +1165,6 @@
       el("span", { className: "chip cat" }, [dotC, r.categoria]),
       el("span", { className: "via", textContent: origenDe(r), title: r.cargado_por ? "Cargado por " + r.cargado_por : "" }),
     ]);
-    if (r.categoria_anterior) cat.appendChild(el("span", { className: "sec", textContent: "Antes: " + r.categoria_anterior }));
     dentro.appendChild(cat);
 
     // Datos del vecino (el teléfono se puede tocar para llamar)
@@ -1569,7 +1576,6 @@
     let yy = etiqueta("Categoría", P, y);
     x.beginPath(); x.arc(P + 10, yy + 24, 10, 0, Math.PI * 2); x.fillStyle = colorDe(r.categoria); x.fill();
     yy = bloque(x, r.categoria, P + 34, yy, AN - 34, { peso: 500 });
-    if (r.categoria_anterior) yy = bloque(x, "Antes: " + r.categoria_anterior, P + 34, yy, AN - 34, { tam: 26, alto: 36, color: PALETA.textoSec });
     y = yy + 32;
 
     // Vecino y DNI / Teléfono y domicilio, en dos columnas
@@ -1839,7 +1845,11 @@
     const nodo = document.querySelector((esMovil() ? ".tarjeta" : "tr") + '[data-numero="' + CSS.escape(String(numero)) + '"]');
     if (!nodo) return;
     nodo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    nodo.classList.remove("resaltado"); void nodo.offsetWidth; nodo.classList.add("resaltado");
+    const marcar = [nodo];
+    if (nodo.nextElementSibling?.classList.contains("fila-detalle")) marcar.push(nodo.nextElementSibling);
+    for (const n of marcar) n.classList.remove("resaltado");
+    void nodo.offsetWidth;
+    for (const n of marcar) n.classList.add("resaltado");
   }
 
   if ("serviceWorker" in navigator) {
