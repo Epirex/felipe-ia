@@ -892,7 +892,12 @@ function guardarCronogramaRecoleccion(datos, por, nota = null) {
 function limpiarMapasRecoleccion() {
   const usados = new Set();
   for (const v of db.prepare("SELECT datos FROM recoleccion_versiones").all()) {
-    try { for (const z of JSON.parse(v.datos).zonas || []) if (z.finde?.mapa) usados.add(Number(z.finde.mapa)); } catch { /* versión ilegible: se ignora */ }
+    try {
+      for (const z of JSON.parse(v.datos).zonas || []) {
+        if (z.finde?.mapa) usados.add(Number(z.finde.mapa));
+        for (const g of z.grupos || []) if (g?.mapa) usados.add(Number(g.mapa));
+      }
+    } catch { /* versión ilegible: se ignora */ }
   }
   // Los mapas recién subidos (todavía sin guardar en ninguna versión) se respetan durante un día
   for (const m of db.prepare("SELECT id FROM recoleccion_mapas WHERE creado < datetime('now', 'localtime', '-1 day')").all()) {

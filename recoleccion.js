@@ -10,7 +10,7 @@
 // {
 //   zonas: [{
 //     id, nombre,
-//     grupos: [{ titulo, lugares, dias: [1..6, 0], franjas: [{ desde: "HH:MM", hasta: "HH:MM" }] }],
+//     grupos: [{ titulo, lugares, dias: [1..6, 0], franjas: [{ desde: "HH:MM", hasta: "HH:MM" }], mapa?: id }],
 //     finde: null | { franjas, calles: [texto], contenedores: [texto], mapa: id | null }
 //   }],
 //   telefonos: [texto],
@@ -51,6 +51,9 @@ function validarLista(lista, max, largo) {
   return lista.map((x) => texto(x, largo)).filter(Boolean).slice(0, max);
 }
 
+// Id de una imagen de mapa ya subida, o null
+const idMapa = (v) => (Number.isInteger(v) && v > 0 ? v : null);
+
 // Devuelve { datos } con el cronograma limpio, o { error } con un mensaje para el funcionario
 function validarCronograma(c) {
   if (!c || typeof c !== "object" || !Array.isArray(c.zonas)) return { error: "Cronograma inválido." };
@@ -75,13 +78,17 @@ function validarCronograma(c) {
       dias.sort((a, b) => ORDEN_DIAS.indexOf(a) - ORDEN_DIAS.indexOf(b));
       const f = validarFranjas(g?.franjas, `«${titulo || lugares}»`);
       if (f.error) return f;
-      grupos.push({ titulo, lugares, dias, franjas: f.franjas });
+      const grupo = { titulo, lugares, dias, franjas: f.franjas };
+      // El mapa de un recorrido de la semana es opcional: si no hay, la clave no se guarda
+      const mapa = idMapa(g?.mapa);
+      if (mapa) grupo.mapa = mapa;
+      grupos.push(grupo);
     }
     let finde = null;
     if (z.finde) {
       const f = validarFranjas(z.finde.franjas, `fines de semana y feriados de «${nombre}»`);
       if (f.error) return f;
-      const mapa = Number.isInteger(z.finde.mapa) && z.finde.mapa > 0 ? z.finde.mapa : null;
+      const mapa = idMapa(z.finde.mapa);
       finde = {
         franjas: f.franjas,
         calles: validarLista(z.finde.calles, LIMITES.calles, 80),
@@ -271,7 +278,20 @@ function elegirZona(p) {
   return ids.length === 1 ? { zonaId: ids[0] } : { ambiguo: mejor };
 }
 
-// Mensaje de una zona listo para mandar: { texto, mapa: Buffer|null, mime } o null
+// Mapas de una zona, en el orden en que los manda Felipe: primero los recorridos de la semana, al final el
+// del fin de semana. Cada uno con un epígrafe corto, para cuando va en su propio mensaje.
+function mapasDeZona(z) {
+  const l = [];
+  for (const g of z.grupos) {
+    if (!g.mapa) continue;
+    const quien = (g.titulo || g.lugares).slice(0, 120);
+    l.push({ id: g.mapa, epigrafe: `🗺️ Recorrido de *${quien}* · ${z.nombre}` });
+  }
+  if (z.finde?.mapa) l.push({ id: z.finde.mapa, epigrafe: `🗺️ Recorrido de fines de semana y feriados · *${z.nombre}*` });
+  return l;
+}
+
+// Mensaje de una zona listo para mandar: { texto, mapas: [{ imagen: Buffer, mime, epigrafe }], zona } o null
 function respuestaZona(zonaId, pie = "") {
   const c = cronogramaVigente();
   if (!c) return null;
@@ -279,12 +299,12 @@ function respuestaZona(zonaId, pie = "") {
   const texto = mensajeZona(c.datos, zonaId, { avisos, actualizado: c.fecha });
   if (!texto) return null;
   const z = c.datos.zonas.find((x) => x.id === zonaId);
-  let mapa = null, mime = null;
-  if (z?.finde?.mapa) {
-    const m = getMapaRecoleccion(z.finde.mapa);
-    if (m) { mapa = Buffer.from(m.datos); mime = m.mime; }
+  const mapas = [];
+  for (const { id, epigrafe } of mapasDeZona(z)) {
+    const m = getMapaRecoleccion(id);
+    if (m) mapas.push({ imagen: Buffer.from(m.datos), mime: m.mime, epigrafe });
   }
-  return { texto: pie ? `${texto}\n\n${pie}` : texto, mapa, mime, zona: z.nombre };
+  return { texto: pie ? `${texto}\n\n${pie}` : texto, mapas, zona: z.nombre };
 }
 
 // ── Carga inicial (folleto impreso de la Dirección de Servicios Públicos) ──

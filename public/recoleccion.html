@@ -63,6 +63,11 @@
   .z-grupo .g-quien strong { font-weight: 500; }
   .z-grupo .g-cuando { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 22px; color: var(--md-sys-color-on-surface-variant); }
   .z-grupo .g-cuando .material-symbols-outlined { font-size: 18px; }
+  .z-grupo .g-mapa {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 0; border: 0; background: none;
+    font: inherit; font-size: 15px; font-weight: 500; color: var(--md-sys-color-primary); cursor: zoom-in;
+  }
+  .z-grupo .g-mapa img { width: 40px; height: 40px; object-fit: cover; border-radius: var(--md-sys-shape-extra-small); border: 1px solid var(--md-sys-color-outline-variant); }
   .z-finde { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border-radius: var(--md-sys-shape-medium); background: var(--md-sys-color-surface-container-low); }
   .z-finde .f-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
   .z-finde .f-info strong { font-weight: 500; }
@@ -1231,6 +1236,9 @@
       partes.push(el("ul", { className: "z-grupos" }, z.grupos.map((g) => el("li", { className: "z-grupo" }, [
         el("div", { className: "g-quien" }, g.titulo ? [el("strong", { textContent: g.titulo + (g.lugares ? ": " : "") }), g.lugares] : [g.lugares]),
         el("div", { className: "g-cuando" }, [icono("schedule"), `${textoDias(g.dias)} de ${textoFranjas(g.franjas)}`]),
+        g.mapa ? Object.assign(el("button", { type: "button", className: "g-mapa", title: "Ver el mapa en grande" }, [
+          el("img", { src: urlMapa(g.mapa), alt: "", loading: "lazy" }), "Ver mapa",
+        ]), { onclick: () => verMapa(g.mapa, nombreGrupo(g) + " · " + z.nombre) }) : null,
       ]))));
     }
     if (z.finde) {
@@ -1242,7 +1250,7 @@
       const hijos = [info];
       if (z.finde.mapa) {
         const img = el("img", { src: urlMapa(z.finde.mapa), alt: "Mapa del recorrido de " + z.nombre, loading: "lazy" });
-        img.onclick = () => verMapa(z);
+        img.onclick = () => verMapa(z.finde.mapa, "Recorrido de fin de semana · " + z.nombre);
         hijos.push(img);
       }
       partes.push(el("div", { className: "z-finde" }, hijos));
@@ -1276,25 +1284,41 @@
     b.appendChild(el("span", { className: "wa-hora", textContent: String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0") }));
     return b;
   }
-  function pintarMensaje(cont, texto, mapaId) {
-    cont.replaceChildren(burbuja(texto || "", mapaId));
-    if (mapaId) cont.appendChild(el("span", { className: "wa-nota", textContent: "La foto del mapa va con el texto debajo, en un solo mensaje." }));
+  // Mapas de una zona en el orden en que los manda Felipe (igual que mapasDeZona en recoleccion.js):
+  // primero los recorridos de la semana y al final el del fin de semana
+  function mapasDe(z) {
+    if (!z) return [];
+    const l = z.grupos.filter((g) => g.mapa).map((g) => ({ id: g.mapa, epigrafe: `🗺️ Recorrido de *${(g.titulo || g.lugares).slice(0, 120)}* · ${z.nombre}` }));
+    if (z.finde && z.finde.mapa) l.push({ id: z.finde.mapa, epigrafe: `🗺️ Recorrido de fines de semana y feriados · *${z.nombre}*` });
+    return l;
+  }
+  // Igual que Felipe: un mapa va con el texto en un solo mensaje; varios van cada uno con su título y después el texto
+  const MAX_EPIGRAFE = 1000;
+  function pintarMensaje(cont, texto, mapas = []) {
+    texto = texto || "";
+    if (mapas.length === 1 && texto.length <= MAX_EPIGRAFE) {
+      cont.replaceChildren(burbuja(texto, mapas[0].id));
+      cont.appendChild(el("span", { className: "wa-nota", textContent: "La foto del mapa va con el texto debajo, en un solo mensaje." }));
+      return;
+    }
+    cont.replaceChildren(...mapas.map((m) => burbuja(m.epigrafe, m.id)), burbuja(texto));
+    if (mapas.length) cont.appendChild(el("span", { className: "wa-nota", textContent: mapas.length === 1 ? "El texto es largo: el mapa va primero, en su propio mensaje." : `Felipe manda primero los ${mapas.length} mapas y después el horario.` }));
   }
 
   function verMensaje(z) {
     $("m-titulo").textContent = z.nombre;
     mensajeVisible = mensajes[z.id] || "";
-    pintarMensaje($("m-vista"), mensajeVisible, z.finde && z.finde.mapa);
+    pintarMensaje($("m-vista"), mensajeVisible, mapasDe(z));
     $("dlg-mensaje").showModal();
   }
   async function copiarMensaje() {
     try { await navigator.clipboard.writeText(mensajeVisible); FelipeUI.avisar("Texto copiado."); }
     catch (e) { FelipeUI.avisar("No se pudo copiar el texto."); }
   }
-  function verMapa(z) {
-    $("mg-titulo").textContent = "Recorrido de fin de semana · " + z.nombre;
-    $("mg-img").src = urlMapa(z.finde.mapa);
-    $("mg-img").alt = "Mapa del recorrido de " + z.nombre;
+  function verMapa(id, titulo) {
+    $("mg-titulo").textContent = titulo;
+    $("mg-img").src = urlMapa(id);
+    $("mg-img").alt = "Mapa: " + titulo;
     $("dlg-mapa").showModal();
   }
 
@@ -1414,6 +1438,32 @@
       const franjas = el("div", { className: "franjas" });
       filaFranjas(franjas, g.franjas, vistaPrevia);
 
+      // Mapa del recorrido (opcional)
+      const mapaEd = el("div", { className: "mapa-ed" });
+      const archivo = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+      const pintarMapaGrupo = (subiendo = false) => {
+        const subir = el("button", { type: "button", className: "btn btn-tonal con-icono", disabled: subiendo }, [icono("add_photo_alternate"), subiendo ? "Subiendo…" : g.mapa ? "Cambiar mapa" : "Subir mapa"]);
+        subir.onclick = () => archivo.click();
+        const quitarMapaG = el("button", { type: "button", className: "btn con-icono", hidden: !g.mapa || subiendo }, [icono("delete"), "Quitar mapa"]);
+        quitarMapaG.onclick = () => { delete g.mapa; pintarMapaGrupo(); vistaPrevia(); };
+        mapaEd.replaceChildren(
+          g.mapa ? el("img", { src: urlMapa(g.mapa), alt: "Mapa del recorrido" }) : el("div", { className: "sin", textContent: "Sin mapa" }),
+          el("div", { className: "m-acc" }, [subir, quitarMapaG]),
+          archivo,
+        );
+      };
+      archivo.onchange = async () => {
+        const f = archivo.files && archivo.files[0];
+        archivo.value = "";
+        if (!f) return;
+        $("z-err").textContent = "";
+        pintarMapaGrupo(true);
+        try { g.mapa = await subirImagenMapa(f); vistaPrevia(); }
+        catch (e) { $("z-err").textContent = e.message; }
+        pintarMapaGrupo();
+      };
+      pintarMapaGrupo();
+
       const quitar = el("button", { type: "button", className: "btn con-icono", disabled: zonaEditando.grupos.length === 1 && !$("z-finde").checked }, [icono("delete"), "Quitar"]);
       quitar.onclick = () => { zonaEditando.grupos.splice(i, 1); pintarGrupos(); vistaPrevia(); };
 
@@ -1426,6 +1476,8 @@
         el("div", { className: "atajos" }, [atajo("Lunes a viernes", [1, 2, 3, 4, 5]), atajo("Lun, mié y vie", [1, 3, 5]), atajo("Mar y jue", [2, 4])]),
         el("div", {}, [el("span", { className: "z-sec", textContent: "Horario" })]),
         franjas,
+        el("div", {}, [el("span", { className: "z-sec", textContent: "Mapa del recorrido (opcional)" })]),
+        mapaEd,
       ]));
     });
   }
@@ -1511,7 +1563,7 @@
       try {
         const j = await enviar("/api/recoleccion/vista-previa", "POST", { datos });
         if (n !== nVista) return;
-        pintarMensaje(cont, j.mensajes[z.id], z.finde && z.finde.mapa);
+        pintarMensaje(cont, j.mensajes[z.id], mapasDe(z));
       } catch (e) {
         if (n !== nVista) return;
         cont.replaceChildren(el("span", { className: "wa-error", textContent: "Falta completar: " + e.message }));
@@ -1884,6 +1936,9 @@
           g.titulo && g.lugares ? el("p", { textContent: g.lugares }) : null,
           tiraDias(g.dias),
           horarioGrande(g.franjas),
+          g.mapa ? Object.assign(el("button", { type: "button", className: "m-mapa", ariaLabel: "Ver el mapa de " + nombreGrupo(g) + " en grande" }, [
+            el("img", { src: urlMapa(g.mapa), alt: "Mapa del recorrido de " + nombreGrupo(g) }),
+          ]), { onclick: () => verMapa(g.mapa, nombreGrupo(g) + " · " + z.nombre) }) : null,
           edita ? Object.assign(btn("Cambiar", "btn-tonal", () => abrirRecorrido(z, g), "edit"), { ariaLabel: "Cambiar " + nombreGrupo(g) }) : null,
         ])),
         z.grupos.length ? null : nota("No hay recorridos cargados en la semana."),
@@ -1915,7 +1970,7 @@
     let mapa = null;
     if (f.mapa) {
       mapa = el("button", { type: "button", className: "m-mapa", ariaLabel: "Ver el mapa en grande" }, [el("img", { src: urlMapa(f.mapa), alt: "Mapa del recorrido de " + z.nombre })]);
-      mapa.onclick = () => verMapa(z);
+      mapa.onclick = () => verMapa(f.mapa, "Recorrido de fin de semana · " + z.nombre);
     }
     return el("article", { className: "m-ficha" }, [
       horarioGrande(f.franjas),
@@ -1986,7 +2041,7 @@
     abrirAsistente({
       titulo: z.nombre, orig: g,
       d: g ? copia(g) : { titulo: "", lugares: "", dias: [], franjas: [franjaVacia()] },
-      pasos: ["barrios", "dias", "horario", "revisar"],
+      pasos: ["barrios", "dias", "horario", "mapa", "revisar"],
       quitar: g ? {
         texto: "Quitar este recorrido", titulo: "¿Quitar este recorrido?",
         detalle: `«${nombreGrupo(g)}»\n\nFelipe deja de mostrarlo. Lo podés recuperar desde el historial de cambios.`,
@@ -2070,7 +2125,7 @@
   }
 
   const CAMPOS = { titulo: "el nombre", lugares: "los barrios", dias: "los días", franjas: "el horario", calles: "las calles", contenedores: "los contenedores", mapa: "el mapa" };
-  const cambiosDe = (a, b) => unirY(Object.keys(CAMPOS).filter((k) => k in b && !igual(a[k], b[k])).map((k) => CAMPOS[k])) || "los datos";
+  const cambiosDe = (a, b) => unirY(Object.keys(CAMPOS).filter((k) => (k in b || k in a) && !igual(a[k], b[k])).map((k) => CAMPOS[k])) || "los datos";
   // Lo escrito, prolijo: sin renglones vacíos ni espacios de más
   function limpio(d) {
     const l = copia(d);
@@ -2151,7 +2206,7 @@
     },
     mapa: {
       titulo: () => (asis.d.mapa ? "¿El mapa está bien?" : "¿Querés agregar un mapa?"),
-      ayuda: () => "El vecino recibe esta imagen junto con el texto. Podés usar una foto del celular.",
+      ayuda: () => "Es opcional. El vecino recibe esta imagen cuando pregunta por su zona. Podés usar una foto del celular.",
       pintar: (d) => {
         const a = asis;
         const cont = el("div", { className: "m-sec" });
@@ -2159,7 +2214,7 @@
         const pintar = () => cont.replaceChildren(
           d.mapa ? el("img", { className: "m-mapa-ver", src: urlMapa(d.mapa), alt: "Mapa del recorrido" }) : nota("No hay mapa cargado."),
           btn(d.mapa ? "Cambiar el mapa" : "Subir un mapa", "btn-tonal m-grande", () => archivo.click(), "add_photo_alternate"),
-          ...(d.mapa ? [btn("Quitar el mapa", "m-grande", () => { d.mapa = null; pintar(); }, "delete")] : []),
+          ...(d.mapa ? [btn("Quitar el mapa", "m-grande", () => { if (a.finde) d.mapa = null; else delete d.mapa; pintar(); }, "delete")] : []),
         );
         archivo.onchange = async () => {
           const f = archivo.files && archivo.files[0];
@@ -2327,11 +2382,13 @@
       filas.push(filaRevisar("Barrios", t(d), o && t(o) !== t(d) ? "Antes: " + t(o) : null, "barrios"));
       filas.push(filaRevisar("Días", textoDias(d.dias), antes("dias", (x) => "Antes: " + textoDias(x)), "dias"));
     }
+    const filaMapa = () => filaRevisar("Mapa", d.mapa ? (o && o.mapa !== d.mapa ? "Mapa nuevo" : "Con mapa") : "Sin mapa", antes("mapa", (m) => (m ? "Antes: otro mapa" : "Antes: sin mapa")), "mapa");
     filas.push(filaRevisar("Horario", textoFranjas(d.franjas), antes("franjas", (x) => "Antes: " + textoFranjas(x)), "horario"));
+    if (!("calles" in d) && asis.pasos.includes("mapa")) filas.push(filaMapa());
     if ("calles" in d) {
       filas.push(filaRevisar("Calles", d.calles.join(", ") || "Ninguna", antes("calles", (x) => diferenciaLista(x, d.calles)), "calles"));
       filas.push(filaRevisar("Contenedores", d.contenedores.join(", ") || "Ninguno", antes("contenedores", (x) => diferenciaLista(x, d.contenedores)), "contenedores"));
-      filas.push(filaRevisar("Mapa", d.mapa ? (o && o.mapa !== d.mapa ? "Mapa nuevo" : "Con mapa") : "Sin mapa", antes("mapa", (m) => (m ? "Antes: otro mapa" : "Antes: sin mapa")), "mapa"));
+      filas.push(filaMapa());
     }
     if (o && igual(o, d)) notas.push(nota("Todavía no cambiaste nada. Tocá «Cambiar» en lo que quieras corregir."));
     if (d.franjas.some((f) => f.hasta < f.desde)) notas.push(nota("Ojo: la hora de fin es anterior a la de inicio. Está bien solo si el camión termina al día siguiente."));
@@ -2347,7 +2404,7 @@
         const id = a.vista(datos, d);
         const j = await enviar("/api/recoleccion/vista-previa", "POST", { datos });
         const z = datos.zonas.find((x) => x.id === id);
-        pintarMensaje(wa, j.mensajes[id], z.finde && z.finde.mapa);
+        pintarMensaje(wa, j.mensajes[id], mapasDe(z));
       } catch (e) { wa.replaceChildren(el("span", { className: "wa-error", textContent: textoError(e) })); }
     };
     return [...notas, el("div", { className: "m-lista" }, filas), ver];

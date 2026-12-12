@@ -632,17 +632,21 @@ async function enviarRecoleccion(sock, jid, respuesta, pie) {
     await enviarRespuesta(sock, jid, RESPALDO_RECOLECCION);
     return;
   }
-  if (!r.mapa) {
+  const mapas = r.mapas || [];
+  if (!mapas.length) {
     await sock.sendMessage(jid, { text: r.texto });
     return;
   }
-  // Mapa + cronograma en un solo mensaje (foto con el texto como epígrafe)
-  if (r.texto.length <= MAX_EPIGRAFE) {
-    await sock.sendMessage(jid, { image: r.mapa, mimetype: r.mime, caption: r.texto });
+  // Un solo mapa: mapa + cronograma en un solo mensaje (foto con el texto como epígrafe)
+  if (mapas.length === 1 && r.texto.length <= MAX_EPIGRAFE) {
+    await sock.sendMessage(jid, { image: mapas[0].imagen, mimetype: mapas[0].mime, caption: r.texto });
     return;
   }
-  await sock.sendMessage(jid, { image: r.mapa, mimetype: r.mime, caption: `🗺️ Recorrido de fines de semana y feriados · *${r.zona}*` });
-  await new Promise((res) => setTimeout(res, 400));
+  // Varios mapas (o un texto muy largo): cada mapa con su epígrafe corto y después el cronograma
+  for (const m of mapas) {
+    await sock.sendMessage(jid, { image: m.imagen, mimetype: m.mime, caption: m.epigrafe });
+    await new Promise((res) => setTimeout(res, 400));
+  }
   await sock.sendMessage(jid, { text: r.texto });
 }
 
