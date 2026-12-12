@@ -131,7 +131,27 @@ const faqs = [
   {
     palabras_clave: ["horario", "horarios", "atencion", "atienden", "abren", "cierran", "1"],
     respuesta:
-      "🕐 *Horario de atención*\nHorario del *Parador Municipal de Valle Viejo*:\nLunes a viernes de 7:00 a 13:00 hs.\nSábados, domingos y feriados: cerrado.",
+      "🕐 *Horarios de atención*\n\n" +
+      "🏢 *Parador Municipal de Valle Viejo*\n" +
+      "Lunes a viernes de 07:00 a 13:00 hs.\n" +
+      "Sábados, domingos y feriados: cerrado.\n\n" +
+      "🏛️ *Atención al Vecino*\n" +
+      "Lunes a viernes de 07:30 a 13:00 hs y de 15:00 a 19:00 hs.\n\n" +
+      "🚗 *Centro de Emisión de Licencias de Conducir*\n" +
+      "Lunes a viernes de 08:00 a 19:00 hs.\n\n" +
+      "🎬 *Cine*\n" +
+      "De jueves a domingo.\n\n" +
+      "🛒 *El Portal*\n" +
+      "Sábados de 09:00 a 18:00 hs.\n\n" +
+      "🎨 *Paseo de los Artesanos*\n" +
+      "Sábados y domingos por la tarde.\n\n" +
+      "🌿 *Medio Ambiente*\n" +
+      "Mañana: 07:00 a 13:00 hs\n" +
+      "Tarde: 14:00 a 20:00 hs\n\n" +
+      "🏠 *Casa de la Juventud*\n" +
+      "Lunes a viernes de 06:00 a 21:00 hs.\n\n" +
+      "🤝 *Conviviendo*\n" +
+      "Lunes a viernes de 08:00 a 13:00 hs y de 15:00 a 20:00 hs.",
   },
   {
     // Respuesta especial: manda ubicación en el mapa + texto
