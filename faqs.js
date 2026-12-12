@@ -153,6 +153,8 @@ const faqs = [
       "🤝 *Conviviendo*\n" +
       "Lunes a viernes de 08:00 a 13:00 hs y de 15:00 a 20:00 hs.",
   },
+  /* DESACTIVADA TEMPORALMENTE (dic 2026): la opción 2 pasó a ser Colonias de Verano.
+     Para volver a activarla, sacar este comentario y devolverle el "2" (y sacárselo a Colonias).
   {
     // Respuesta especial: manda ubicación en el mapa + texto
     palabras_clave: ["direccion", "ubicacion", "donde queda", "donde esta", "domicilio", "como llego", "llegar", "2"],
@@ -164,6 +166,17 @@ const faqs = [
       direccion: "Av. Presidente Castillo 441, Valle Viejo, Catamarca",
       texto: "📍 *Ubicación*\nEl *Parador Municipal de Valle Viejo* está en Av. Presidente Castillo 441, Valle Viejo, Catamarca.\n\nTe comparto el pin en el mapa 👇",
     },
+  },
+  */
+  {
+    palabras_clave: ["colonias de verano", "colonia de verano", "colonia", "2"],
+    respuesta:
+      "☀️ *¡Llegaron las Colonias de Verano 2027!*\n\n" +
+      "Este año las inscripciones son de forma *online* a través de este enlace:\n" +
+      "👉 https://valleviejociudad.com.ar/colonias/inscripcion\n\n" +
+      "También lo podés hacer de manera *presencial* en la Oficina de Turismo (Plaza del Aborigen) y en nuestras oficinas de Deporte (Parador Municipal).\n\n" +
+      "👦👧 Son para chicos y chicas de *8 a 12 años*.\n" +
+      "📅 Empiezan el *6 de enero*.",
   },
   {
     // Abre el submenú de trámites
@@ -410,7 +423,7 @@ const charla = [
   },
   {
     palabras_clave: ["que podes hacer", "para que servis", "que sabes hacer", "que sabes", "en que me ayudas", "en que me podes ayudar", "para que sirves", "que funciones tenes"],
-    respuesta: "🤖 Puedo darte información del municipio: horarios, ubicación, trámites, reclamos, turismo, deporte, talleres, Medio Ambiente, Casa de la Juventud, Conviviendo y postas sanitarias.\n\nEscribí *menú* para ver todas las opciones.",
+    respuesta: "🤖 Puedo darte información del municipio: horarios, colonias de verano, trámites, reclamos, turismo, deporte, talleres, Medio Ambiente, Casa de la Juventud, Conviviendo y postas sanitarias.\n\nEscribí *menú* para ver todas las opciones.",
   },
   {
     // Va antes que "sos humano / sos ia": "eres una ia? como funcionas?" pregunta las dos cosas
@@ -549,7 +562,7 @@ const bienvenida = {
     "👋 ¡Hola! Soy *Felipe*, el asistente virtual del *Municipio de Valle Viejo*.\n\n" +
     "¿En qué puedo ayudarte? Escribí el número de la opción deseada o tu consulta:\n\n" +
     "1. Horarios de atención\n" +
-    "2. Ubicación\n" +
+    "2. Colonias de Verano\n" +
     "3. Trámites\n" +
     "4. Reclamos\n" +
     "5. Turismo\n" +
