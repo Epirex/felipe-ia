@@ -8,7 +8,7 @@
 //   el service worker de Reclamos, que usa la carpeta completa.
 // Al cambiar archivos de la lista, subí el número de VERSION.
 // ============================================================
-const VERSION = "recoleccion-v3";
+const VERSION = "recoleccion-v4";
 const BASE = new URL("./", self.location).pathname; // "/felipe/dashboard/" o "/"
 const PANTALLA = BASE + "recoleccion";
 const CASCARA = [
@@ -19,6 +19,8 @@ const CASCARA = [
   BASE + "assets/recoleccion-icono-192.png",
   BASE + "assets/logo-valle-viejo.png",
   BASE + "assets/logo-valle-viejo-oscuro.png",
+  BASE + "assets/reclamo-imagen.js",
+  BASE + "assets/felipe-wordmark.svg",
 ];
 
 self.addEventListener("install", (ev) => {

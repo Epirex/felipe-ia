@@ -173,6 +173,86 @@
   /* Mapa en grande */
   .mapa-grande img { display: block; width: 100%; height: auto; border-radius: var(--md-sys-shape-medium); }
 
+  /* ══ Reclamos de recolección (los del panel de Reclamos, solo esta categoría) ══ */
+  .con-badge { position: relative; }
+  .badge {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: var(--md-sys-shape-full); background: var(--md-sys-color-error); color: var(--md-sys-color-on-error);
+    font-size: 12px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .icon-btn .badge { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; pointer-events: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--d, var(--md-sys-color-on-surface-variant)); }
+  .s-pendiente { --bg: var(--md-sys-color-warning-container); --fg: var(--md-sys-color-on-warning-container); --d: var(--md-sys-color-warning); }
+  .s-curso     { --bg: var(--md-sys-color-primary-container); --fg: var(--md-sys-color-on-primary-container); --d: var(--md-sys-color-primary); }
+  .s-resuelto  { --bg: var(--md-sys-color-success-container); --fg: var(--md-sys-color-on-success-container); --d: var(--md-sys-color-success); }
+  .s-rechazado { --bg: var(--md-sys-color-surface-container-highest); --fg: var(--md-sys-color-on-surface); --d: var(--md-sys-color-outline); }
+  .chip-e {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: var(--md-sys-shape-small);
+    font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; background: var(--bg); color: var(--fg);
+  }
+  .chip-e .dot { width: 8px; height: 8px; }
+  .r-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .r-filtros, .r-lista { flex-shrink: 0; }
+  .r-filtros { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 2px 4px; }
+  .r-filtros::-webkit-scrollbar { display: none; }
+  .r-filtros button {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-small); background: transparent;
+    color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .r-filtros button[aria-pressed="true"] { border-color: transparent; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .r-filtros .n { font-variant-numeric: tabular-nums; opacity: .8; }
+  .r-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .r-item {
+    display: flex; flex-direction: column; gap: 12px; padding: 16px;
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large);
+    background: var(--md-sys-color-surface-container-lowest);
+  }
+  .r-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .r-num { font-size: 18px; line-height: 24px; font-weight: 500; }
+  .r-fecha { display: block; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+  .r-dato { display: flex; align-items: flex-start; gap: 8px; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+  .r-dato .material-symbols-outlined { font-size: 20px; margin-top: 1px; color: var(--md-sys-color-on-surface-variant); }
+  .r-dato .sec { color: var(--md-sys-color-on-surface-variant); }
+  .r-dato a { color: var(--md-sys-color-primary); font-weight: 500; }
+  .r-msg { padding: 12px 16px 14px; background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-medium); }
+  .r-msg-tit { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+  .r-msg-tit .material-symbols-outlined { font-size: 16px; }
+  .r-msg p { margin: 0; font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .r-resp { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--md-sys-color-on-surface-variant); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .r-resp .material-symbols-outlined { font-size: 18px; margin-top: 1px; }
+  .r-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+  .r-acc .btn { flex: 1 1 0; min-width: 0; padding: 0 8px; gap: 6px; white-space: nowrap; }
+  .r-acc .btn:first-child { flex-grow: 1.4; }
+  @media (min-width: 761px) { .r-acc .btn, .r-acc .btn:first-child { flex: 0 0 auto; padding: 0 20px; } }
+  .estados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .estados label { flex-direction: row; gap: 0; color: inherit; font-size: 15px; }
+  .estados input { position: absolute; opacity: 0; pointer-events: none; }
+  .estados span {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px;
+    border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-full);
+    color: var(--md-sys-color-on-surface); font-weight: 500; cursor: pointer;
+  }
+  .estados span::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--d); }
+  .estados input:checked + span { border-color: transparent; background: var(--bg); color: var(--fg); }
+  .estados input:focus-visible + span { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .dlg fieldset.sin-borde { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dlg fieldset.sin-borde legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+  .img-prev {
+    border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-large);
+    background: #fff; max-height: min(60vh, 640px); overflow: auto; overscroll-behavior: contain;
+    min-height: 160px; display: grid; place-items: center;
+  }
+  .img-prev img { display: block; width: 100%; height: auto; }
+  .img-prev .cargando { display: flex; align-items: center; gap: 12px; color: #44474e; font-size: 16px; padding: 32px 16px; }
+  .girando { animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (max-width: 760px) {
+    .img-prev { max-height: 52dvh; }
+    .r-item { padding: 14px; }
+    .r-acc .btn { min-height: 48px; }
+  }
+
   /* ══ Celular y app instalada ══ */
   .acc-movil { display: none; }
   html { -webkit-tap-highlight-color: transparent; }
@@ -417,6 +497,7 @@
     </div>
     <nav class="appbar-actions" id="acciones-header" aria-label="Acciones de la sesión" hidden>
       <a class="btn btn-tonal con-icono" id="btn-panel" href="/" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Panel principal</a>
+      <button type="button" class="btn btn-tonal con-icono" id="btn-reclamos" onclick="abrirReclamos()" title="Reclamos de los vecinos sobre recolección"><span class="material-symbols-outlined" aria-hidden="true">feedback</span> Reclamos <span class="badge" id="badge-reclamos" hidden></span></button>
       <button type="button" class="btn btn-tonal con-icono" id="btn-usuarios" onclick="abrirUsuarios()" hidden><span class="material-symbols-outlined" aria-hidden="true">group</span> Usuarios</button>
       <button type="button" class="btn btn-tonal con-icono" id="btn-instalar" onclick="instalarApp()" title="Instalar Recolección como aplicación en esta computadora" hidden><span class="material-symbols-outlined" aria-hidden="true">install_desktop</span> Instalar app</button>
       <button type="button" class="icon-btn" onclick="cargar()" title="Actualizar" aria-label="Actualizar"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
@@ -425,6 +506,7 @@
     </nav>
     <!-- En el celular: actualizar + menú con el resto de las acciones -->
     <div class="acc-movil" id="acciones-movil" hidden>
+      <button type="button" class="icon-btn con-badge" id="mi-reclamos" onclick="abrirReclamos()" aria-label="Reclamos de recolección"><span class="material-symbols-outlined" aria-hidden="true">feedback</span><span class="badge" id="badge-reclamos-movil" hidden></span></button>
       <button type="button" class="icon-btn" onclick="cargar()" aria-label="Actualizar"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
       <details class="menu">
         <summary class="icon-btn" aria-label="Más opciones"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></summary>
@@ -651,6 +733,63 @@
   </div>
 </dialog>
 
+<!-- Reclamos de recolección -->
+<dialog id="dlg-reclamos" class="ancho" aria-labelledby="r-titulo">
+  <div class="dlg">
+    <div class="r-cab">
+      <div>
+        <h3 id="r-titulo">Reclamos de recolección</h3>
+        <p class="info">Los que hacen los vecinos por WhatsApp en «Servicios públicos (Recolección)».</p>
+      </div>
+      <button type="button" class="icon-btn" onclick="document.getElementById('dlg-reclamos').close()" aria-label="Cerrar"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+    </div>
+    <div class="r-filtros" id="r-filtros" role="group" aria-label="Filtrar por estado"></div>
+    <ul class="r-lista" id="r-lista"></ul>
+    <div class="vacio" id="r-vacio" hidden><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><p id="r-vacio-txt"></p></div>
+    <div class="err" id="r-err" role="alert"></div>
+  </div>
+</dialog>
+
+<!-- Cambiar el estado de un reclamo -->
+<dialog id="dlg-r-estado" aria-labelledby="re-titulo">
+  <form class="dlg" onsubmit="guardarEstadoReclamo(event)">
+    <h3 id="re-titulo">Cambiar estado</h3>
+    <fieldset class="sin-borde">
+      <legend>Estado del reclamo</legend>
+      <div class="estados" id="re-estados"></div>
+    </fieldset>
+    <label>Comentario para el vecino (opcional)
+      <textarea class="f" id="re-respuesta" maxlength="500" placeholder="Ejemplo: El camión pasa mañana a la mañana."></textarea>
+    </label>
+    <p class="info">El vecino va a ver el estado y este comentario cuando consulte su reclamo por WhatsApp.</p>
+    <p class="info" id="re-ultimo"></p>
+    <div class="err" id="re-err" role="alert"></div>
+    <div class="pie">
+      <button type="button" class="btn" onclick="document.getElementById('dlg-r-estado').close()">Cancelar</button>
+      <button type="submit" class="btn btn-filled" id="re-guardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Compartir el reclamo como imagen -->
+<dialog id="dlg-r-compartir" aria-labelledby="rc-titulo">
+  <div class="dlg">
+    <h3 id="rc-titulo">Compartir reclamo</h3>
+    <p class="info">Así se va a ver la imagen. Incluye los datos de contacto del vecino: compartila solo con quien tiene que resolverlo.</p>
+    <div class="img-prev">
+      <div class="cargando" id="rc-cargando"><span class="material-symbols-outlined girando" aria-hidden="true">progress_activity</span> Preparando la imagen…</div>
+      <img id="rc-img" alt="" hidden>
+    </div>
+    <div class="err" id="rc-err" role="alert"></div>
+    <div class="pie">
+      <button type="button" class="btn" onclick="document.getElementById('dlg-r-compartir').close()">Cerrar</button>
+      <button type="button" class="btn btn-outlined con-icono" id="rc-copiar" onclick="copiarImagenReclamo()" hidden><span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copiar</button>
+      <button type="button" class="btn btn-filled con-icono" id="rc-descargar" onclick="descargarImagenReclamo()" hidden><span class="material-symbols-outlined" aria-hidden="true">download</span> Descargar</button>
+      <button type="button" class="btn btn-filled con-icono" id="rc-compartir" onclick="compartirImagenReclamo()" hidden><span class="material-symbols-outlined" aria-hidden="true">share</span> Compartir</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Usuarios (solo administrador) -->
 <dialog id="dlg-usuarios" class="ancho" aria-labelledby="u-titulo">
   <!-- Vista 1: lista de usuarios creados -->
@@ -706,6 +845,7 @@
 </dialog>
 
 <script src="/assets/felipe-ui.js"></script>
+<script src="/assets/reclamo-imagen.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   // Carpeta donde está publicado el panel. En producción Cloudflare reescribe las direcciones del HTML
@@ -821,7 +961,7 @@
   }
 
   async function cerrarSesion() {
-    pila = [{ v: "inicio" }]; asis = null; diaVisto = null;
+    pila = [{ v: "inicio" }]; asis = null; diaVisto = null; reclamos = [];
     await fetch("/api/recoleccion/logout", { method: "POST" }).catch(() => {});
     crono = null; mostrarLogin();
   }
@@ -838,9 +978,174 @@
     return j;
   }
 
+  // ══ Reclamos de recolección ══════════════════════════════════
+  // Son los mismos del panel de Reclamos (categoría «Servicios públicos (Recolección)»).
+  // Acá solo se puede cambiar el estado y compartirlos como imagen.
+  let reclamos = [], estadosReclamo = ["Pendiente", "En curso", "Resuelto", "Rechazado"], filtroReclamos = "abiertos", reclamoEstado = null;
+  const CLASE_ESTADO = { "Pendiente": "s-pendiente", "En curso": "s-curso", "Resuelto": "s-resuelto", "Rechazado": "s-rechazado" };
+  const claseEstado = (e) => CLASE_ESTADO[e] || "s-rechazado";
+  const FILTROS_RECLAMOS = [
+    ["abiertos", "Sin resolver", (r) => r.estado === "Pendiente" || r.estado === "En curso"],
+    ["Pendiente", "Pendientes", (r) => r.estado === "Pendiente"],
+    ["En curso", "En curso", (r) => r.estado === "En curso"],
+    ["Resuelto", "Resueltos", (r) => r.estado === "Resuelto"],
+    ["Rechazado", "Rechazados", (r) => r.estado === "Rechazado"],
+    ["todos", "Todos", () => true],
+  ];
+
+  async function cargarReclamos() {
+    try {
+      const j = await enviar("/api/recoleccion/reclamos", "GET");
+      reclamos = j.reclamos || []; if (j.estados) estadosReclamo = j.estados;
+      $("r-err").textContent = "";
+    } catch (e) {
+      if (!sesion) return;
+      $("r-err").textContent = "No se pudieron traer los reclamos. Revisá la conexión a internet.";
+    }
+    pintarBadge();
+    if ($("dlg-reclamos").open) pintarReclamos();
+  }
+
+  // Numerito rojo con los reclamos pendientes (en la barra de la compu y del celular)
+  function pintarBadge() {
+    const n = reclamos.filter((r) => r.estado === "Pendiente").length;
+    for (const id of ["badge-reclamos", "badge-reclamos-movil"]) { $(id).hidden = !n; $(id).textContent = n > 99 ? "99+" : String(n); }
+    $("mi-reclamos").ariaLabel = "Reclamos de recolección" + (n ? ` (${n} pendiente${n === 1 ? "" : "s"})` : "");
+  }
+
+  function abrirReclamos() {
+    pintarReclamos();
+    $("dlg-reclamos").showModal();
+    cargarReclamos();
+  }
+
+  function pintarReclamos() {
+    const filtros = $("r-filtros");
+    filtros.replaceChildren(...FILTROS_RECLAMOS.map(([clave, texto, f]) => {
+      const b = el("button", { type: "button", ariaPressed: String(clave === filtroReclamos) }, [texto, el("span", { className: "n", textContent: String(reclamos.filter(f).length) })]);
+      b.onclick = () => { filtroReclamos = clave; pintarReclamos(); };
+      return b;
+    }));
+    const f = (FILTROS_RECLAMOS.find((x) => x[0] === filtroReclamos) || FILTROS_RECLAMOS[0])[2];
+    const lista = reclamos.filter(f);
+    $("r-lista").replaceChildren(...lista.map(itemReclamo));
+    $("r-vacio").hidden = lista.length > 0;
+    $("r-vacio-txt").textContent = reclamos.length ? "No hay reclamos en este estado." : "Todavía no hay reclamos de recolección.";
+  }
+
+  function itemReclamo(r) {
+    const tel = r.telefono ? String(r.telefono).replace(/[^\d]/g, "") : "";
+    return el("li", { className: "r-item" }, [
+      el("div", { className: "r-top" }, [
+        el("div", {}, [el("strong", { className: "r-num", textContent: "N° " + r.numero }), el("span", { className: "r-fecha", textContent: fechaHora(r.fecha) + " hs" })]),
+        el("span", { className: "chip-e " + claseEstado(r.estado) }, [el("span", { className: "dot" }), r.estado]),
+      ]),
+      el("div", { className: "r-dato" }, [icono("location_on"), el("span", { textContent: r.domicilio })]),
+      el("div", { className: "r-dato" }, [icono("person"), el("span", {}, [
+        r.nombre,
+        tel ? el("span", { className: "sec", textContent: " · " }) : null,
+        tel ? el("a", { href: "tel:+" + tel, textContent: r.telefono, ariaLabel: "Llamar a " + r.nombre }) : null,
+      ])]),
+      el("div", { className: "r-msg" }, [
+        el("div", { className: "r-msg-tit" }, [icono("chat_bubble"), "Mensaje del vecino"]),
+        el("p", { textContent: r.detalle }),
+      ]),
+      r.respuesta ? el("div", { className: "r-resp", title: "Comentario enviado al vecino" }, [icono("reply"), el("span", { textContent: r.respuesta })]) : null,
+      el("div", { className: "r-acc" }, [
+        btn("Cambiar estado", "btn-tonal", () => abrirEstadoReclamo(r), "published_with_changes"),
+        btn("Compartir", "btn-outlined", () => abrirCompartirReclamo(r), "share"),
+      ]),
+    ]);
+  }
+
+  function abrirEstadoReclamo(r) {
+    reclamoEstado = r;
+    $("re-titulo").textContent = "Estado del reclamo N° " + r.numero;
+    $("re-estados").replaceChildren(...estadosReclamo.map((e) => el("label", { className: claseEstado(e) }, [
+      el("input", { type: "radio", name: "re-estado", value: e, checked: e === r.estado }), el("span", { textContent: e }),
+    ])));
+    $("re-respuesta").value = r.respuesta || "";
+    $("re-ultimo").textContent = r.estado_fecha ? `Último cambio: ${fechaHora(r.estado_fecha)} hs${r.estado_por ? " — " + r.estado_por : ""}` : "";
+    $("re-err").textContent = "";
+    $("dlg-r-estado").showModal();
+  }
+
+  async function guardarEstadoReclamo(ev) {
+    ev.preventDefault();
+    const b = $("re-guardar");
+    b.disabled = true;
+    try {
+      await enviar("/api/recoleccion/reclamos/" + reclamoEstado.id + "/estado", "PATCH", {
+        estado: (document.querySelector('input[name="re-estado"]:checked') || {}).value,
+        respuesta: $("re-respuesta").value,
+      });
+      $("dlg-r-estado").close();
+      FelipeUI.avisar("Estado guardado. El vecino ya lo ve si consulta por WhatsApp.");
+      await cargarReclamos();
+    } catch (e) { $("re-err").textContent = e.message; }
+    finally { b.disabled = false; }
+  }
+
+  // Compartir como imagen (el dibujo está en /assets/reclamo-imagen.js, igual que en el panel de Reclamos)
+  let imgReclamo = null; // { r, blob, file, url }
+  async function abrirCompartirReclamo(r) {
+    $("rc-titulo").textContent = "Compartir reclamo N° " + r.numero;
+    $("rc-err").textContent = "";
+    $("rc-img").hidden = true; $("rc-cargando").hidden = false;
+    for (const id of ["rc-compartir", "rc-descargar", "rc-copiar"]) $(id).hidden = true;
+    $("dlg-r-compartir").showModal();
+    try {
+      const blob = await FelipeReclamoImagen.crear(r, () => "#0097a7");
+      if (imgReclamo) URL.revokeObjectURL(imgReclamo.url);
+      const file = new File([blob], `reclamo-${r.numero}.png`, { type: "image/png" });
+      imgReclamo = { r, blob, file, url: URL.createObjectURL(blob) };
+      $("rc-img").src = imgReclamo.url;
+      $("rc-img").alt = `Imagen del reclamo N° ${r.numero}: ${r.estado}, de ${r.nombre}.`;
+      $("rc-img").hidden = false; $("rc-cargando").hidden = true;
+      // En el teléfono: menú de compartir (WhatsApp, correo…). Si no existe (compu): descargar y copiar.
+      const puedeCompartir = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      $("rc-compartir").hidden = !puedeCompartir;
+      $("rc-descargar").hidden = puedeCompartir;
+      $("rc-copiar").hidden = puedeCompartir || !(navigator.clipboard && window.ClipboardItem);
+      ($("rc-compartir").hidden ? $("rc-descargar") : $("rc-compartir")).focus();
+    } catch (e) {
+      $("rc-cargando").hidden = true;
+      $("rc-err").textContent = "No se pudo preparar la imagen. Probá de nuevo.";
+    }
+  }
+  async function compartirImagenReclamo() {
+    if (!imgReclamo) return;
+    try {
+      await navigator.share({ files: [imgReclamo.file], title: `Reclamo N° ${imgReclamo.r.numero} — Recolección` });
+      $("dlg-r-compartir").close();
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // la persona cerró el menú sin elegir
+      $("rc-err").textContent = "No se pudo abrir el menú para compartir.";
+      $("rc-descargar").hidden = false;
+    }
+  }
+  function descargarImagenReclamo() {
+    if (!imgReclamo) return;
+    const a = el("a", { href: imgReclamo.url, download: imgReclamo.file.name });
+    document.body.appendChild(a); a.click(); a.remove();
+    FelipeUI.avisar("Imagen descargada: " + imgReclamo.file.name);
+  }
+  async function copiarImagenReclamo() {
+    if (!imgReclamo) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": imgReclamo.blob })]);
+      FelipeUI.avisar("Imagen copiada. Pegala en WhatsApp Web con Ctrl + V.");
+    } catch (e) { FelipeUI.avisar("No se pudo copiar. Usá «Descargar»."); }
+  }
+  $("dlg-r-compartir").addEventListener("close", () => {
+    if (imgReclamo) { URL.revokeObjectURL(imgReclamo.url); imgReclamo = null; }
+    $("rc-img").removeAttribute("src");
+  });
+
   // ── Datos ──
   let ultimaCarga = 0;
   async function cargar() {
+    cargarReclamos();
     try {
       const j = await enviar("/api/recoleccion", "GET");
       crono = j.cronograma; avisos = j.avisos || []; mensajes = j.mensajes || {};

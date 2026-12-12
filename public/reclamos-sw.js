@@ -9,7 +9,7 @@
 // - También muestra los avisos de reclamos nuevos (push) y abre el reclamo al tocarlos.
 // Al cambiar archivos de la lista, subí el número de VERSION.
 // ============================================================
-const VERSION = "reclamos-v4";
+const VERSION = "reclamos-v5";
 const BASE = new URL("./", self.location).pathname; // "/felipe/dashboard/" o "/"
 const PANTALLA = BASE + "reclamos";
 const CASCARA = [
@@ -21,6 +21,7 @@ const CASCARA = [
   BASE + "assets/logo-valle-viejo.png",
   BASE + "assets/logo-valle-viejo-oscuro.png",
   BASE + "assets/felipe-wordmark.svg",
+  BASE + "assets/reclamo-imagen.js",
 ];
 
 self.addEventListener("install", (ev) => {

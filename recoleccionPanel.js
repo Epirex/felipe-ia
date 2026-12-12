@@ -30,8 +30,18 @@ const {
   avisosRecoleccionDeHoy,
   crearAvisoRecoleccion,
   eliminarAvisoRecoleccion,
+  ESTADOS,
+  getReclamos,
+  getReclamoPorId,
+  cambiarEstadoReclamo,
 } = require("./db");
 const { validarCronograma, mensajeZona, sembrarCronogramaInicial } = require("./recoleccion");
+const { CATEGORIAS } = require("./reclamos");
+
+// Reclamos que ve Recolección: solo esta categoría. Todos los usuarios de Recolección pueden verlos,
+// cambiarles el estado y compartirlos (no editarlos, borrarlos ni pasarlos a otra categoría).
+const CATEGORIA_RECLAMOS = "Servicios públicos (Recolección)";
+if (!CATEGORIAS.includes(CATEGORIA_RECLAMOS)) throw new Error(`Falta la categoría "${CATEGORIA_RECLAMOS}" en reclamos.js`);
 
 const PERMISOS_ADMIN = Object.fromEntries(Object.keys(PERMISOS_RECOLECCION_DEFECTO).map((k) => [k, true]));
 const TEXTO_PERMISO = { avisos: "cargar avisos", cronograma: "cambiar el cronograma" };
@@ -338,6 +348,31 @@ function crearRouterRecoleccion(getAdmin, logger = console) {
     if (!Number.isInteger(id)) return res.status(400).json({ error: "ID inválido." });
     if (!eliminarAvisoRecoleccion(id)) return res.status(404).json({ error: "Aviso no encontrado." });
     res.json({ ok: true });
+  });
+
+  // ── Reclamos de recolección (los mismos del panel de Reclamos, solo esta categoría) ──
+  router.get("/api/recoleccion/reclamos", requerirSesion, (req, res) => {
+    try {
+      res.json({ reclamos: getReclamos(1000, [CATEGORIA_RECLAMOS]), estados: ESTADOS, categoria: CATEGORIA_RECLAMOS });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  router.patch("/api/recoleccion/reclamos/:id/estado", requerirSesion, jsonParser, (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const estado = req.body?.estado;
+      const respuesta = typeof req.body?.respuesta === "string" ? req.body.respuesta.trim().slice(0, 500) : "";
+      if (!Number.isInteger(id) || !ESTADOS.includes(estado)) return res.status(400).json({ error: "Datos inválidos." });
+      const r = getReclamoPorId(id);
+      // 404 (y no 403) si es de otra categoría, para no revelar reclamos de otras áreas
+      if (!r || r.categoria !== CATEGORIA_RECLAMOS) return res.status(404).json({ error: "Reclamo no encontrado." });
+      cambiarEstadoReclamo(id, { estado, respuesta, por: req.sesion.nombre });
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
   });
 
   // ── Administración de usuarios (SOLO admin) ──
