@@ -132,25 +132,52 @@ function paginaLogin(error) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
-${cabeceraComun("Felipe — Iniciar sesión")}
+${cabeceraComun("Felipe — Iniciar sesión", '<meta name="color-scheme" content="light dark">\n')}
+<style>
+  /* Mismo ingreso que Reclamos y Recolección: pantalla completa, sin tarjeta, con el logo de Valle Viejo */
+  body.auth {
+    min-height: 100vh; min-height: 100dvh; place-items: center; background: var(--md-sys-color-surface);
+    padding: calc(40px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+  }
+  body.auth main { width: min(440px, 100%); }
+  .auth-card { box-shadow: none; background: transparent; padding: 0; gap: 20px; width: 100%; }
+  @media (max-width: 480px) { .auth-card { padding: 0; } }
+  @media (max-width: 760px) { body.auth { place-items: start center; } }
+  .login-logo { display: block; align-self: center; margin: 8px 0 12px; }
+  .login-logo img { width: min(260px, 70vw); }
+  .auth-card h2 { font-size: 26px; line-height: 34px; }
+  .auth-card .btn-block { min-height: 56px; }
+  .logo-claro, .logo-oscuro { display: block; height: auto; }
+  .logo-oscuro { display: none; }
+  [data-theme="dark"] .logo-claro { display: none; }
+  [data-theme="dark"] .logo-oscuro { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .logo-claro { display: none; }
+    :root:not([data-theme]) .logo-oscuro { display: block; }
+  }
+</style>
 </head>
 <body class="auth">
   <main>
   <form class="auth-card" method="POST" action="/login">
-    <div class="auth-logo"><span class="material-symbols-outlined" aria-hidden="true">forum</span></div>
-    <h1>Felipe</h1>
-    <p class="lead">Panel de la Municipalidad de Valle Viejo</p>
-    ${error ? `<div class="banner" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span><p>${error}</p></div>` : ""}
+    <div class="login-logo">
+      <img class="logo-claro" src="/assets/logo-valle-viejo.png" width="1200" height="301" alt="Valle Viejo Ciudad">
+      <img class="logo-oscuro" src="/assets/logo-valle-viejo-oscuro.png" width="1200" height="301" alt="Valle Viejo Ciudad">
+    </div>
+    <h2>Panel de Felipe</h2>
+    <p class="lead">Municipalidad de Valle Viejo</p>
     <label class="campo" for="usuario">Usuario
-      <input class="f" id="usuario" name="usuario" type="text" autocomplete="username" required autofocus>
+      <input class="f" id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required autofocus>
     </label>
     <label class="campo" for="clave">Contraseña
       <span class="pass-wrap">
-        <input class="f" id="clave" name="clave" type="password" autocomplete="current-password" required>
+        <input class="f" id="clave" name="clave" type="password" autocomplete="current-password" enterkeyhint="go" required>
         <button type="button" class="ojo" data-ver-pass="clave" title="Mostrar contraseña" aria-label="Mostrar contraseña"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
       </span>
     </label>
+    <div class="err" role="alert">${error || ""}</div>
     <button class="btn btn-filled btn-block" type="submit">Ingresar</button>
+    <p class="ayuda">Si olvidaste tu contraseña, pedísela al administrador.</p>
   </form>
   </main>
   <script src="/assets/felipe-ui.js"></script>
