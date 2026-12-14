@@ -132,7 +132,7 @@ function paginaLogin(error) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
-${cabeceraComun("Felipe — Iniciar sesión", '<meta name="color-scheme" content="light dark">\n')}
+${cabeceraComun("Felipe — Iniciar sesión", '<meta name="color-scheme" content="light dark">\n<link rel="manifest" href="/panel.webmanifest">\n<meta name="theme-color" content="#f9f9ff">\n')}
 <style>
   /* Mismo ingreso que Reclamos y Recolección: pantalla completa, sin tarjeta, con el logo de Valle Viejo */
   body.auth {
@@ -245,6 +245,33 @@ function requerirSesion(req, res, next) {
 app.use("/audio", express.static(path.join(__dirname, "public", "audio")));
 // Estilos y scripts compartidos del panel (los usa también la pantalla de login, por eso son públicos)
 app.use("/assets", express.static(path.join(__dirname, "public", "assets")));
+// ── App instalable del panel principal (PWA) ──
+// Público a propósito: el navegador pide el manifiesto sin la cookie de sesión.
+// Alcance "./" = /felipe/dashboard/ en producción: no se pisa con Reclamos (/felipe/reclamos)
+// ni con Recolección (/felipe/recoleccion), así Android deja instalar las tres por separado.
+// Sin service worker propio: el de Reclamos ya ocupa esta carpeta y reemplazarlo cortaría sus avisos.
+// Direcciones siempre relativas (ver la nota en reclamosPanel.js).
+app.get("/panel.webmanifest", (req, res) => {
+  res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache");
+  res.json({
+    id: "panel",
+    name: "Felipe · Panel de la Municipalidad de Valle Viejo",
+    short_name: "Felipe",
+    description: "Panel principal de Felipe, el asistente de la Municipalidad de Valle Viejo.",
+    lang: "es-AR",
+    start_url: "./",
+    scope: "./",
+    display: "standalone",
+    background_color: "#f9f9ff",
+    theme_color: "#ededf4",
+    icons: [
+      { src: "assets/panel-icono-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "assets/panel-icono-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "assets/panel-icono-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  });
+});
 // Los navegadores piden /favicon.ico por su cuenta: se manda el ícono de Felipe
 app.get("/favicon.ico", (req, res) => res.redirect(301, "/assets/favicon-32.png"));
 

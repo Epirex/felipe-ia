@@ -9,9 +9,12 @@
 // - También muestra los avisos de reclamos nuevos (push) y abre el reclamo al tocarlos.
 // Al cambiar archivos de la lista, subí el número de VERSION.
 // ============================================================
-const VERSION = "reclamos-v5";
+const VERSION = "reclamos-v6";
 const BASE = new URL("./", self.location).pathname; // "/felipe/dashboard/" o "/"
 const PANTALLA = BASE + "reclamos";
+// Dirección de la app instalada: /felipe/reclamos en producción, /reclamos en local (igual que el manifiesto).
+// Los avisos abren acá y no en /felipe/dashboard/reclamos, que pertenece a la app del panel principal.
+const APP = new URL("../reclamos", self.location).pathname;
 const CASCARA = [
   PANTALLA,
   BASE + "assets/felipe-m3.css",
@@ -94,7 +97,7 @@ self.addEventListener("push", (ev) => {
 self.addEventListener("notificationclick", (ev) => {
   ev.notification.close();
   const numero = (ev.notification.data && ev.notification.data.numero) || "";
-  const destino = PANTALLA + (numero ? "?n=" + encodeURIComponent(numero) : "");
+  const destino = APP + (numero ? "?n=" + encodeURIComponent(numero) : "");
   ev.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
       const abierta = ventanas.find((v) => new URL(v.url).pathname.endsWith("/reclamos"));

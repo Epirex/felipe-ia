@@ -138,9 +138,11 @@ function crearRouterReclamos(getAdmin) {
       short_name: "Reclamos",
       description: "Panel de reclamos de vecinos de la Municipalidad de Valle Viejo.",
       lang: "es-AR",
-      start_url: "reclamos",
-      // "../" abarca también /felipe/reclamos, desde donde la gente abre e instala la app
-      scope: "../",
+      // La app vive en /felipe/reclamos (producción) o /reclamos (local): "../reclamos" resuelve a eso.
+      // El alcance es SOLO esa dirección, para no pisarse con Recolección ni con el panel principal:
+      // en Android, si dos apps comparten alcance, la segunda no se deja instalar.
+      start_url: "../reclamos",
+      scope: "../reclamos",
       display: "standalone",
       background_color: "#f9f9ff",
       theme_color: "#ededf4",

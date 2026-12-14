@@ -176,9 +176,10 @@ function crearRouterRecoleccion(getAdmin, logger = console) {
       short_name: "Recolección",
       description: "Cronograma de recolección de residuos de la Municipalidad de Valle Viejo.",
       lang: "es-AR",
-      start_url: "recoleccion",
-      // "../" abarca también /felipe/recoleccion, desde donde la gente abre e instala la app
-      scope: "../",
+      // La app vive en /felipe/recoleccion (producción) o /recoleccion (local). Alcance propio,
+      // separado de Reclamos y del panel principal (si se comparte, Android no deja instalar la segunda).
+      start_url: "../recoleccion",
+      scope: "../recoleccion",
       display: "standalone",
       background_color: "#f9f9ff",
       theme_color: "#ededf4",
