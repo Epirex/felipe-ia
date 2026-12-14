@@ -174,9 +174,15 @@ const faqs = [
       "☀️ *¡Llegaron las Colonias de Verano 2027!*\n\n" +
       "Este año las inscripciones son de forma *online* a través de este enlace:\n" +
       "👉 https://valleviejociudad.com.ar/colonias/inscripcion\n\n" +
-      "También lo podés hacer de manera *presencial* en la Oficina de Turismo (Plaza del Aborigen) y en nuestras oficinas de Deporte (Parador Municipal).\n\n" +
-      "👦👧 Son para chicos y chicas de *8 a 12 años*.\n" +
-      "📅 Empiezan el *6 de enero*.",
+      "También lo podés hacer de manera *presencial* en las Oficinas de Deporte (Parador Municipal), de *09:00 a 13:00* y de *17:00 a 20:00*.\n\n" +
+      "📝 Inscripciones: *del 14 al 18 de diciembre*.\n\n" +
+      "¿Quiénes pueden inscribirse?\n" +
+      "👦👧 Niños y niñas de *5 a 14 años*\n" +
+      "👵👴 Adultos mayores\n" +
+      "♿ Personas con discapacidad\n\n" +
+      "📅 Inicio:\n" +
+      "• Complejo UTHGRA: *6 de enero*\n" +
+      "• Complejo Social y Deportivo Las Tejas: *7 de enero*",
   },
   {
     // Abre el submenú de trámites
