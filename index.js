@@ -677,6 +677,41 @@ async function versionWhatsApp() {
   return candidatas.reduce((a, b) => (b[2] > a[2] ? b : a));
 }
 
+// Motivo real de un corte, para el log. El código solo no alcanza: Baileys pone 500 cuando no
+// reconoce el motivo. Acá se arma el mensaje del error y lo que mandó WhatsApp, por ejemplo:
+//   Stream Errored (ack) | WhatsApp mandó: <stream:error><ack class="message" id="..."/></stream:error>
+// Nunca tira error: un problema al armar el texto no puede impedir la reconexión.
+function detalleCorte(error) {
+  try {
+    if (!error) return "sin detalle";
+    const nodoATexto = (n, nivel = 0) => {
+      if (!n?.tag) return "";
+      const attrs = Object.entries(n.attrs || {}).map(([k, v]) => ` ${k}="${v}"`).join("");
+      const c = n.content;
+      let dentro = "";
+      if (Array.isArray(c)) dentro = nivel < 4 ? c.map((h) => nodoATexto(h, nivel + 1)).join("") : "…";
+      else if (typeof c === "string") dentro = c;
+      else if (c?.length) dentro = `[${c.length} bytes]`;
+      return dentro ? `<${n.tag}${attrs}>${dentro}</${n.tag}>` : `<${n.tag}${attrs}/>`;
+    };
+    const partes = [error.message || String(error)];
+    const data = error.data;
+    if (data?.tag) partes.push(`WhatsApp mandó: ${nodoATexto(data)}`);
+    else if (data instanceof Error) partes.push(`Origen: ${data.code ? `${data.code} ` : ""}${data.message}`);
+    else if (data) partes.push(`Datos: ${JSON.stringify(data)}`);
+    return partes.join(" | ").slice(0, 1000);
+  } catch (e) {
+    return `no se pudo leer el detalle (${e?.message || e})`;
+  }
+}
+
+// Duración legible de una conexión: "50 min 2 s"
+function duracionConexion(desde) {
+  if (!desde) return "no llegó a conectarse";
+  const seg = Math.round((Date.now() - desde) / 1000);
+  return `${Math.floor(seg / 60)} min ${seg % 60} s`;
+}
+
 async function iniciarBot(intentosReconexion = 0) {
   // Guarda la sesión en la carpeta ./auth para no tener que escanear
   // el QR cada vez que reinicies el bot.
@@ -763,6 +798,7 @@ async function iniciarBot(intentosReconexion = 0) {
     }
 
     if (connection === "close") {
+      const duracion = duracionConexion(botState.connectedAt); // antes de borrar connectedAt
       botState.online      = false;
       botState.connectedAt = null;
       // Solo fijar el inicio de la caída la primera vez; los reintentos fallidos no deben reiniciar el contador de 5 min
@@ -784,6 +820,7 @@ async function iniciarBot(intentosReconexion = 0) {
       botState.detenido = detenido;
 
       logger.warn(`❌ Conexión cerrada. Código: ${motivo} | Reconectar: ${debeReconectar}`);
+      logger.warn(`🔎 Motivo del corte: ${detalleCorte(lastDisconnect?.error)} | Duró conectado: ${duracion}`);
       if (motivo === 405) {
         logger.warn(`WhatsApp rechazó la conexión (405): casi siempre es porque la versión ${version.join(".")} quedó vieja. En el próximo intento se vuelve a consultar la vigente.`);
       }
