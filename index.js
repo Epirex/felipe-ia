@@ -6,7 +6,7 @@
 
 // Baileys 7 es un módulo ESM: se carga con import() dinámico dentro de iniciarBot().
 let makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
-    fetchLatestWaWebVersion, downloadMediaMessage, normalizeMessageContent;
+    fetchLatestWaWebVersion, downloadMediaMessage, normalizeMessageContent, WAMessageStubType;
 async function cargarBaileys() {
   if (makeWASocket) return;
   const b = await import("@whiskeysockets/baileys");
@@ -17,6 +17,7 @@ async function cargarBaileys() {
   fetchLatestWaWebVersion   = b.fetchLatestWaWebVersion;
   downloadMediaMessage      = b.downloadMediaMessage;
   normalizeMessageContent   = b.normalizeMessageContent;
+  WAMessageStubType         = b.WAMessageStubType;
 }
 const qrcode         = require("qrcode-terminal");
 const QRCode         = require("qrcode");          // genera imagen PNG del QR para el panel
@@ -705,6 +706,67 @@ function detalleCorte(error) {
   }
 }
 
+// ── Confirmaciones que a Baileys se le escapan ────────────────
+// WhatsApp exige confirmar todo lo que entrega. Lo que queda sin confirmar lo vuelve a mandar en
+// cada conexión y, a los 50 minutos, corta con "Stream Errored (ack)". Baileys 6.7 deja dos casos así:
+//  1. Los estados que llegan como <status>: no los atiende. Se confirman sin abrirlos.
+//  2. Los mensajes que no puede descifrar: antes de pedirle el reenvío a quien escribió le pide una
+//     copia al celular de Felipe; WhatsApp rechaza ese pedido (bad-request) y el reenvío nunca sale.
+const ESPERA_CONFIRMAR_MS = 3000; // da tiempo a que salga primero el pedido de reenvío
+
+// Caché que Baileys consulta antes de pedirle una copia al celular: si get() da true, saltea ese
+// pedido y va directo al reenvío. Solo para los mensajes cifrados; el resto funciona como siempre.
+function crearCacheCopias() {
+  const pedidas = new Map();
+  const cifrados = new Map(); // id → nodo recibido (hace falta entero para confirmarlo)
+  return {
+    cifrados,
+    get: (id) => cifrados.has(id) || pedidas.get(id),
+    set: (id, v) => { pedidas.set(id, v); },
+    del: (id) => { pedidas.delete(id); },
+    flushAll: () => { pedidas.clear(); },
+    anotarCifrado(nodo) {
+      cifrados.set(nodo.attrs.id, nodo);
+      if (cifrados.size > 1000) cifrados.delete(cifrados.keys().next().value);
+    },
+  };
+}
+
+function confirmarLoPendiente(sock, cacheCopias) {
+  const confirmar = (nodo) => sock.sendMessageAck(nodo)
+    .catch((e) => logger.warn(`No se pudo confirmar a WhatsApp (${nodo.tag}): ${e?.message || e}`));
+
+  sock.ws.on("CB:status", (nodo) => {
+    if (nodo?.attrs?.id && nodo.attrs.from) confirmar(nodo);
+  });
+
+  sock.ws.on("CB:message", (nodo) => {
+    const hijos = Array.isArray(nodo?.content) ? nodo.content.map((h) => h.tag) : [];
+    if (nodo?.attrs?.id && hijos.includes("enc") && !hijos.includes("unavailable")) cacheCopias.anotarCifrado(nodo);
+  });
+
+  // Llega tanto "notify" como "append": los trabados vuelven a entrar al reconectar
+  sock.ev.on("messages.upsert", ({ messages }) => {
+    for (const msg of messages || []) {
+      if (msg?.messageStubType !== WAMessageStubType.CIPHERTEXT) continue;
+      const nodo = cacheCopias.cifrados.get(msg.key?.id);
+      if (!nodo) continue;
+      logger.warn(`🔐 No se pudo descifrar un mensaje de ${msg.key.participant || msg.key.remoteJid} (${msg.key.remoteJid === "status@broadcast" ? "estado" : "chat"}). Se le pide a su WhatsApp que lo reenvíe.`);
+      setTimeout(() => confirmar(nodo), ESPERA_CONFIRMAR_MS);
+    }
+  });
+}
+
+// Un mensaje reenviado trae el mismo id: si ya se atendió, no se responde de nuevo.
+const idsAtendidos = new Set();
+function yaAtendido(key) {
+  const clave = `${key.remoteJid}:${key.id}`;
+  if (idsAtendidos.has(clave)) return true;
+  idsAtendidos.add(clave);
+  if (idsAtendidos.size > 5000) idsAtendidos.delete(idsAtendidos.values().next().value);
+  return false;
+}
+
 // Duración legible de una conexión: "50 min 2 s"
 function duracionConexion(desde) {
   if (!desde) return "no llegó a conectarse";
@@ -727,8 +789,10 @@ async function iniciarBot(intentosReconexion = 0) {
     consoleLogOriginal(...args);
   };
 
+  const cacheCopias = crearCacheCopias();
   const sock = makeWASocket({
     version,
+    placeholderResendCache: cacheCopias,
     auth: state,
     logger: pino({ level: "silent" }),
     printQRInTerminal: false,
@@ -738,6 +802,7 @@ async function iniciarBot(intentosReconexion = 0) {
   });
 
   sock.ev.on("creds.update", saveCreds);
+  confirmarLoPendiente(sock, cacheCopias);
   // El panel de Recolección avisa al grupo de Prensa con esta misma conexión (ver prensa.js)
   prensa.usarSocket(sock);
 
@@ -892,6 +957,7 @@ async function iniciarBot(intentosReconexion = 0) {
       const jid = msg?.key?.remoteJid || "";
       if (!msg?.message || msg.key.fromMe) continue;
       if (!jid.endsWith("@s.whatsapp.net") && !jid.endsWith("@lid")) continue;
+      if (yaAtendido(msg.key)) continue;
       if (!porVecino.has(jid)) porVecino.set(jid, []);
       porVecino.get(jid).push(msg);
     }
